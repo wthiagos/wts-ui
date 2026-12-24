@@ -1,0 +1,270 @@
+/* wts-ui motion — subtle, purposeful animations only */
+
+@media (prefers-reduced-motion: no-preference) {
+  .wts-page-enter {
+    animation: wts-page-enter var(--wts-dur-slow) var(--wts-ease-out) both;
+  }
+
+  .wts-enter {
+    animation: wts-fade-up var(--wts-dur-slow) var(--wts-ease-out) both;
+  }
+
+  .wts-stagger > * {
+    animation: wts-fade-up var(--wts-dur-slow) var(--wts-ease-out) both;
+  }
+
+  .wts-stagger > *:nth-child(1) { animation-delay: 0ms; }
+  .wts-stagger > *:nth-child(2) { animation-delay: 40ms; }
+  .wts-stagger > *:nth-child(3) { animation-delay: 80ms; }
+  .wts-stagger > *:nth-child(4) { animation-delay: 120ms; }
+  .wts-stagger > *:nth-child(5) { animation-delay: 160ms; }
+  .wts-stagger > *:nth-child(6) { animation-delay: 200ms; }
+
+  .wts-lift {
+    transition:
+      transform var(--wts-dur-base) var(--wts-ease),
+      border-color var(--wts-dur-base) var(--wts-ease),
+      box-shadow var(--wts-dur-base) var(--wts-ease);
+  }
+
+  .wts-lift:hover {
+    transform: translateY(-2px);
+    border-color: color-mix(in srgb, var(--wts-accent) 55%, var(--wts-line));
+    box-shadow: var(--wts-shadow-md);
+  }
+
+  .wts-press:active {
+    transform: scale(0.97);
+  }
+
+  .wts-dock-item[aria-current="page"]::before,
+  .wts-dock-item.is-active::before {
+    animation: wts-dock-rise var(--wts-dur-slow) var(--wts-ease-spring) both;
+  }
+
+  .wts-dock-item[aria-current="page"]::after,
+  .wts-dock-item.is-active::after {
+    animation: wts-dock-dot var(--wts-dur-slow) var(--wts-ease-spring) both;
+  }
+
+  .wts-toast {
+    animation: wts-toast-in var(--wts-dur-base) var(--wts-ease-out) backwards;
+  }
+
+  .wts-toast.is-leaving {
+    animation: wts-toast-out var(--wts-dur-fast) var(--wts-ease) forwards;
+  }
+
+  .wts-autocomplete-panel:not([hidden]) {
+    animation: wts-autocomplete-in var(--wts-dur-fast) var(--wts-ease-out) backwards;
+  }
+
+  .wts-autocomplete.is-picked .wts-float-field {
+    animation: wts-picked-pop var(--wts-dur-slow) var(--wts-ease-out);
+  }
+
+  .wts-float-field.is-invalid {
+    animation: wts-shake var(--wts-dur-slow) var(--wts-ease);
+  }
+
+  dialog.wts-dialog[open] {
+    animation: wts-dialog-in var(--wts-dur-base) var(--wts-ease-out) both;
+  }
+
+  dialog.wts-command[open] {
+    animation: wts-command-in var(--wts-dur-base) var(--wts-ease-out) both;
+  }
+
+  .wts-chart .wts-chart-bar {
+    animation: wts-chart-grow var(--wts-dur-slower) var(--wts-ease-out) both;
+  }
+
+  .wts-chart .wts-chart-bar:nth-of-type(2) { animation-delay: 40ms; }
+  .wts-chart .wts-chart-bar:nth-of-type(3) { animation-delay: 80ms; }
+  .wts-chart .wts-chart-bar:nth-of-type(4) { animation-delay: 120ms; }
+  .wts-chart .wts-chart-bar:nth-of-type(5) { animation-delay: 160ms; }
+  .wts-chart .wts-chart-bar:nth-of-type(6) { animation-delay: 200ms; }
+
+  .wts-chart .wts-chart-line {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: wts-chart-draw 900ms var(--wts-ease-out) 180ms both;
+  }
+
+  .wts-chart .wts-chart-dot {
+    animation: wts-fade-in var(--wts-dur-base) var(--wts-ease-out) 700ms both;
+  }
+
+  .wts-number-flow-pulse {
+    animation: wts-number-pop var(--wts-dur-base) var(--wts-ease-spring);
+  }
+}
+
+@keyframes wts-page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes wts-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes wts-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes wts-dock-rise {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(7px) scale(0.82);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0) scale(1);
+  }
+}
+
+@keyframes wts-dock-dot {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(7px) scale(0.4);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0) scale(1);
+  }
+}
+
+@keyframes wts-toast-in {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+    scale: 0.96;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+  }
+}
+
+@keyframes wts-toast-out {
+  from {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+  }
+  to {
+    opacity: 0;
+    translate: 0 8px;
+    scale: 0.96;
+  }
+}
+
+@keyframes wts-autocomplete-in {
+  from {
+    opacity: 0;
+    transform: translateY(-5px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes wts-picked-pop {
+  0% {
+    transform: scale(0.995);
+  }
+  45% {
+    transform: scale(1.01);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes wts-shake {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  25% {
+    translate: -3px 0;
+  }
+  55% {
+    translate: 3px 0;
+  }
+  80% {
+    translate: -2px 0;
+  }
+}
+
+@keyframes wts-dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes wts-command-in {
+  from {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes wts-chart-grow {
+  from {
+    transform: scaleY(0);
+    opacity: 0.2;
+  }
+  to {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+@keyframes wts-chart-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes wts-number-pop {
+  50% {
+    transform: translateY(-2px);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}

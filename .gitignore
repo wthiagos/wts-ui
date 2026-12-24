@@ -1,0 +1,17 @@
+# Dependencies / build artifacts
+node_modules/
+dist/
+coverage/
+*.tgz
+
+# Local environment / editor
+.env
+.env.*
+!.env.example
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Synced consumer copies (keep source of truth in this repo)
+tmp/

@@ -1,0 +1,111 @@
+/*
+ * wts-ui locale primitives — pt-BR and en-US.
+ * Components fall back to <html lang="..."> (or navigator.language) and refresh
+ * when the host calls setWtsLocale() or updates the component's locale attr.
+ */
+export const WTS_LOCALES = ['pt-BR', 'en-US'];
+
+const STRINGS = {
+  'pt-BR': {
+    'toast.dismiss': 'Fechar',
+    'sidebar.menu': 'Menu',
+    'sidebar.close': 'Fechar',
+    'fab.label': 'Ações',
+    'carousel.label': 'Carrossel',
+    'carousel.prev': 'Anterior',
+    'carousel.next': 'Próximo',
+    'carousel.dot': 'Ir para o item',
+    'carousel.slide': '{label} — {index}/{total}',
+    'command.label': 'Paleta de comandos',
+    'command.placeholder': 'Buscar comandos…',
+    'command.empty': 'Nenhum comando encontrado',
+    'otp.label': 'Código de verificação',
+    'otp.digit': '{label} — dígito {index} de {total}',
+    'dropzone.label': 'Arraste arquivos ou clique para escolher',
+    'dropzone.hint': 'Ou solte os arquivos aqui',
+    'dropzone.input': 'Selecionar arquivos',
+    'calendar.label': 'Calendário',
+    'calendar.prev': 'Mês anterior',
+    'calendar.next': 'Próximo mês',
+    'sortable.handle': 'Reordenar',
+    'autocomplete.label': 'Buscar',
+    'autocomplete.empty': 'Nenhuma sugestão',
+    'autocomplete.list': 'Sugestões de {label}',
+  },
+  'en-US': {
+    'toast.dismiss': 'Dismiss',
+    'sidebar.menu': 'Menu',
+    'sidebar.close': 'Close',
+    'fab.label': 'Actions',
+    'carousel.label': 'Carousel',
+    'carousel.prev': 'Previous',
+    'carousel.next': 'Next',
+    'carousel.dot': 'Go to item',
+    'carousel.slide': '{label} — {index}/{total}',
+    'command.label': 'Command palette',
+    'command.placeholder': 'Search commands…',
+    'command.empty': 'No commands found',
+    'otp.label': 'Verification code',
+    'otp.digit': '{label} — digit {index} of {total}',
+    'dropzone.label': 'Drag files here or click to browse',
+    'dropzone.hint': 'Or drop files here',
+    'dropzone.input': 'Choose files',
+    'calendar.label': 'Calendar',
+    'calendar.prev': 'Previous month',
+    'calendar.next': 'Next month',
+    'sortable.handle': 'Reorder',
+    'autocomplete.label': 'Search',
+    'autocomplete.empty': 'No suggestions',
+    'autocomplete.list': 'Suggestions for {label}',
+  },
+};
+
+export function normalizeLocale(locale) {
+  const value = String(locale ?? '').trim().toLowerCase().replace('_', '-');
+  if (value.startsWith('pt')) return 'pt-BR';
+  if (value.startsWith('en')) return 'en-US';
+  return null;
+}
+
+export function resolveLocale(locale) {
+  const explicit = normalizeLocale(locale);
+  if (explicit) return explicit;
+  if (typeof document !== 'undefined') {
+    const docLocale = normalizeLocale(document.documentElement?.lang);
+    if (docLocale) return docLocale;
+  }
+  if (typeof navigator !== 'undefined') {
+    const navLocale = normalizeLocale(navigator.language);
+    if (navLocale) return navLocale;
+  }
+  return 'pt-BR';
+}
+
+export function getStrings(locale) {
+  return STRINGS[resolveLocale(locale)];
+}
+
+export function translate(locale, key, values = {}) {
+  const template = getStrings(locale)[key] ?? key;
+  return String(template).replace(/\{(\w+)\}/g, (_, name) =>
+    values[name] === undefined ? `{${name}}` : String(values[name])
+  );
+}
+
+export function setWtsLocale(locale) {
+  const normalized = normalizeLocale(locale) ?? 'pt-BR';
+  if (typeof document !== 'undefined') {
+    document.documentElement.lang = normalized;
+    document.dispatchEvent(
+      new CustomEvent('wts-locale-change', { detail: { locale: normalized } })
+    );
+  }
+  return normalized;
+}
+
+export function watchWtsLocale(element, callback) {
+  if (typeof document === 'undefined') return () => {};
+  const handler = () => callback(resolveLocale(element?.getAttribute?.('locale')));
+  document.addEventListener('wts-locale-change', handler);
+  return () => document.removeEventListener('wts-locale-change', handler);
+}

@@ -1,0 +1,153 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+
+import { formatNumber } from '../src/components/number-flow.js';
+import { sanitizeOtp } from '../src/components/otp-input.js';
+import {
+  toIsoDate,
+  parseIsoDate,
+  buildMonthMatrix,
+} from '../src/components/calendar.js';
+import { filterCommandItems } from '../src/components/command-palette.js';
+import { formatBytes } from '../src/components/dropzone.js';
+import { compareCells } from '../src/components/table.js';
+import { getRippleGeometry } from '../src/components/ripple.js';
+import {
+  normalizeAutocompleteText,
+  normalizeAutocompleteItems,
+  filterAutocompleteItems,
+} from '../src/components/autocomplete.js';
+
+test('formatNumber formats decimal and currency values and tolerates bad input', () => {
+  assert.equal(formatNumber(1234.5, { locale: 'pt-BR' }), '1.234,5');
+  assert.match(
+    formatNumber(50317, {
+      format: 'currency',
+      currency: 'BRL',
+      locale: 'pt-BR',
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    }),
+    /50\.317,00/
+  );
+  assert.equal(formatNumber('not-a-number'), 'not-a-number');
+});
+
+test('sanitizeOtp strips non-digits and truncates to length', () => {
+  assert.equal(sanitizeOtp('12a34-56', 6), '123456');
+  assert.equal(sanitizeOtp('12345678', 6), '123456');
+  assert.equal(sanitizeOtp(null, 4), '');
+  assert.equal(sanitizeOtp('9 8 7', 2), '98');
+});
+
+test('calendar ISO helpers round-trip Temporal.PlainDate and reject invalid dates', () => {
+  const date = Temporal.PlainDate.from('2026-12-24');
+  assert.equal(toIsoDate(date), '2026-12-24');
+  const parsed = parseIsoDate('2026-12-24');
+  assert.ok(parsed instanceof Temporal.PlainDate);
+  assert.equal(parsed.equals(date), true);
+  assert.equal(parsed.year, 2026);
+  assert.equal(parsed.month, 12);
+  assert.equal(parsed.day, 24);
+  assert.equal(parseIsoDate('2026-02-30'), null);
+  assert.equal(parseIsoDate('24/12/2026'), null);
+  assert.equal(parseIsoDate(''), null);
+  assert.equal(parseIsoDate('2026-12-24T10:00:00Z'), null);
+  assert.equal(toIsoDate(null), '');
+  assert.equal(toIsoDate('invalid'), '');
+});
+
+test('buildMonthMatrix returns full weeks with Temporal.PlainDate cells and blanks', () => {
+  const weeks = buildMonthMatrix(2026, 12, 0); // December 2026, Sunday first
+  assert.ok(weeks.length >= 4);
+  for (const week of weeks) assert.equal(week.length, 7);
+  const days = weeks.flat().filter(Boolean);
+  assert.equal(days.length, 31);
+  assert.ok(days[0] instanceof Temporal.PlainDate);
+  assert.equal(toIsoDate(days[0]), '2026-12-01');
+  assert.equal(toIsoDate(days[days.length - 1]), '2026-12-31');
+  assert.equal(weeks[0][0], null);
+  assert.equal(weeks[0][1], null);
+  assert.equal(weeks[0][2].day, 1);
+
+  const mondayFirst = buildMonthMatrix(2026, 12, 1);
+  assert.equal(mondayFirst[0][0], null);
+  assert.equal(mondayFirst[0][1].day, 1);
+});
+
+test('filterCommandItems matches label, hint, group and multiple words', () => {
+  const items = [
+    { value: 'new-workout', label: 'Novo treino', hint: 'Criar sessão', group: 'Ações' },
+    { value: 'history', label: 'Abrir histórico', hint: 'Sessões salvas', group: 'Navegação' },
+    { value: 'settings', label: 'Configurações', hint: 'Preferências locais', group: 'Sistema' },
+  ];
+  assert.equal(filterCommandItems(items, '').length, 3);
+  assert.deepEqual(
+    filterCommandItems(items, 'treino').map((item) => item.value),
+    ['new-workout']
+  );
+  assert.deepEqual(
+    filterCommandItems(items, 'navegação histórico').map((item) => item.value),
+    ['history']
+  );
+  assert.equal(filterCommandItems(items, 'inexistente').length, 0);
+  assert.equal(filterCommandItems(null, 'x').length, 0);
+});
+
+test('formatBytes renders readable file sizes', () => {
+  assert.equal(formatBytes(0), '0 B');
+  assert.equal(formatBytes(1024), '1.0 KB');
+  assert.equal(formatBytes(1536), '1.5 KB');
+  assert.equal(formatBytes(10 * 1024), '10 KB');
+  assert.equal(formatBytes(1024 * 1024), '1.0 MB');
+  assert.equal(formatBytes(-1), '');
+});
+
+test('compareCells sorts numeric and text values in both directions', () => {
+  assert.ok(compareCells('9', '10', 'number', 'asc') < 0);
+  assert.ok(compareCells('9', '10', 'number', 'desc') > 0);
+  assert.ok(compareCells('Alpha', 'beta', 'text', 'asc') < 0);
+  assert.ok(compareCells('10', '2', 'text', 'asc') > 0);
+});
+
+test('autocomplete normalizes accents, strings and object items', () => {
+  assert.equal(normalizeAutocompleteText('  Tríceps  '), 'triceps');
+  const items = normalizeAutocompleteItems([
+    'Esteira',
+    { value: 'supino', label: 'Supino reto', hint: 'Peito' },
+    { value: 'remada' },
+    null,
+    { value: '', label: '' },
+  ]);
+  assert.deepEqual(
+    items.map((item) => [item.value, item.label, item.hint]),
+    [
+      ['Esteira', 'Esteira', ''],
+      ['supino', 'Supino reto', 'Peito'],
+      ['remada', 'remada', ''],
+    ]
+  );
+  assert.deepEqual(
+    filterAutocompleteItems(items, 'reto peito').map((item) => item.value),
+    ['supino']
+  );
+  assert.deepEqual(
+    filterAutocompleteItems(items, 'ESTEIRA').map((item) => item.value),
+    ['Esteira']
+  );
+  assert.equal(filterAutocompleteItems(items, 'inexistente').length, 0);
+  assert.equal(filterAutocompleteItems(null, 'x').length, 0);
+});
+
+test('getRippleGeometry centers keyboard ripples and clamps click coordinates', () => {
+  const rect = { left: 0, top: 0, width: 100, height: 40 };
+  const centered = getRippleGeometry(rect, 0, 0, true);
+  assert.equal(centered.x, 50);
+  assert.equal(centered.y, 20);
+  assert.equal(centered.radius, Math.hypot(50, 20));
+
+  const corner = getRippleGeometry(rect, -10, 999, false);
+  assert.equal(corner.x, 0);
+  assert.equal(corner.y, 40);
+  assert.equal(corner.radius, Math.hypot(100, 40));
+});

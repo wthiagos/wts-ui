@@ -1,0 +1,44 @@
+/* Public entry point: imports register all custom elements and helpers. */
+import './register.js';
+
+export { toast } from './components/toast.js';
+export { openDialog, closeDialog } from './components/dialog.js';
+export { WtsSidebar, registerWtsSidebar } from './components/sidebar.js';
+export { WtsFab, registerWtsFab } from './components/fab.js';
+export { WtsNumberFlow, formatNumber, registerWtsNumberFlow } from './components/number-flow.js';
+export { WtsOtpInput, sanitizeOtp, registerWtsOtpInput } from './components/otp-input.js';
+export { WtsCarousel, registerWtsCarousel } from './components/carousel.js';
+export { WtsSortable, registerWtsSortable } from './components/sortable.js';
+export {
+  WtsCalendar,
+  toIsoDate,
+  parseIsoDate,
+  buildMonthMatrix,
+  registerWtsCalendar,
+} from './components/calendar.js';
+export { WtsDropzone, formatBytes, registerWtsDropzone } from './components/dropzone.js';
+export {
+  WtsCommandPalette,
+  filterCommandItems,
+  registerWtsCommandPalette,
+} from './components/command-palette.js';
+export {
+  WtsAutocomplete,
+  normalizeAutocompleteText,
+  normalizeAutocompleteItems,
+  filterAutocompleteItems,
+  registerWtsAutocomplete,
+} from './components/autocomplete.js';
+export { compareCells, enhanceTable, enhanceTables } from './components/table.js';
+export { prepareChart, replayChart } from './components/chart.js';
+export { updateDockNotch, enhanceDock, enhanceDocks } from './components/dock.js';
+export { createRipple, getRippleGeometry } from './components/ripple.js';
+export {
+  WTS_LOCALES,
+  normalizeLocale,
+  resolveLocale,
+  getStrings,
+  translate,
+  setWtsLocale,
+  watchWtsLocale,
+} from './i18n.js';

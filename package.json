@@ -1,0 +1,49 @@
+{
+  "name": "wts-ui",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Personal zero-dependency vanilla UI components and design tokens for local-first projects.",
+  "type": "module",
+  "engines": {
+    "node": ">=26"
+  },
+  "files": [
+    "src",
+    "dist",
+    "playground",
+    "scripts"
+  ],
+  "exports": {
+    ".": "./src/index.js",
+    "./register": "./src/register.js",
+    "./wts-ui.css": "./src/wts-ui.css",
+    "./tokens.css": "./src/tokens.css",
+    "./base.css": "./src/base.css",
+    "./components.css": "./src/components.css",
+    "./motion.css": "./src/motion.css",
+    "./toast": "./src/components/toast.js",
+    "./dialog": "./src/components/dialog.js",
+    "./sidebar": "./src/components/sidebar.js",
+    "./fab": "./src/components/fab.js",
+    "./command-palette": "./src/components/command-palette.js",
+    "./autocomplete": "./src/components/autocomplete.js",
+    "./otp": "./src/components/otp-input.js",
+    "./number-flow": "./src/components/number-flow.js",
+    "./carousel": "./src/components/carousel.js",
+    "./sortable": "./src/components/sortable.js",
+    "./calendar": "./src/components/calendar.js",
+    "./dropzone": "./src/components/dropzone.js",
+    "./table": "./src/components/table.js",
+    "./chart": "./src/components/chart.js",
+    "./dock": "./src/components/dock.js",
+    "./ripple": "./src/components/ripple.js",
+    "./i18n": "./src/i18n.js"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "prepare": "node scripts/build.mjs",
+    "test": "node --test",
+    "serve": "node scripts/serve.mjs",
+    "sync": "node scripts/sync.mjs"
+  }
+}

@@ -1,0 +1,120 @@
+/* Registered so the dock notch can slide between items with CSS transitions. */
+@property --wts-notch-x {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: -999px;
+}
+
+/*
+ * wts-ui design tokens
+ *
+ * Dracula is the default personal theme. Override any --wts-* custom property
+ * in a host app to change the look without editing component CSS.
+ */
+:root {
+  color-scheme: dark;
+
+  /* Dracula palette */
+  --wts-bg: #282a36;
+  --wts-bg-deep: #21222c;
+  --wts-surface: #2f3241;
+  --wts-surface-2: #383b4b;
+  --wts-ink: #f8f8f2;
+  --wts-muted: #bcc2d8;
+  --wts-subtle: #949bb5;
+  --wts-line: #44475a;
+  --wts-line-soft: #3b3e50;
+  --wts-accent: #bd93f9;
+  --wts-accent-ink: #1e1f29;
+  --wts-accent-soft: #433863;
+  --wts-teal: #8be9fd;
+  --wts-teal-soft: #263c4e;
+  --wts-green: #50fa7b;
+  --wts-green-soft: #234334;
+  --wts-amber: #ffb86c;
+  --wts-amber-soft: #4a382a;
+  --wts-danger: #ff5555;
+  --wts-danger-soft: #4a2a33;
+  --wts-pink: #ff79c6;
+  --wts-yellow: #f1fa8c;
+
+  /* Glass / overlays */
+  --wts-glass-bg: rgba(33, 34, 44, 0.74);
+  --wts-glass-bg-strong: rgba(33, 34, 44, 0.92);
+  --wts-glass-border: rgba(248, 248, 242, 0.14);
+  --wts-glass-sheen: rgba(248, 248, 242, 0.1);
+  --wts-scrim: rgba(15, 16, 22, 0.68);
+
+  /* Typography: one system family by default */
+  --wts-font-ui: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --wts-font-display: var(--wts-font-ui);
+  --wts-font-mono: var(--wts-font-ui);
+  --wts-text-xs: 0.75rem;
+  --wts-text-sm: 0.875rem;
+  --wts-text-base: 1rem;
+  --wts-text-lg: 1.125rem;
+  --wts-text-xl: 1.35rem;
+  --wts-text-2xl: clamp(1.75rem, 4vw, 2.5rem);
+  --wts-leading-tight: 1.15;
+  --wts-leading-normal: 1.5;
+
+  /* 4px spacing rhythm */
+  --wts-space-1: 4px;
+  --wts-space-2: 8px;
+  --wts-space-3: 12px;
+  --wts-space-4: 16px;
+  --wts-space-5: 20px;
+  --wts-space-6: 24px;
+  --wts-space-7: 32px;
+  --wts-space-8: 40px;
+  --wts-space-9: 48px;
+  --wts-space-10: 64px;
+
+  --wts-radius-xs: 8px;
+  --wts-radius-sm: 10px;
+  --wts-radius-md: 14px;
+  --wts-radius-lg: 18px;
+  --wts-radius-xl: 24px;
+  --wts-radius-pill: 999px;
+
+  --wts-shadow-sm: 0 1px 0 rgba(0, 0, 0, 0.25), 0 6px 18px -12px rgba(0, 0, 0, 0.7);
+  --wts-shadow-md: 0 1px 0 rgba(0, 0, 0, 0.28), 0 18px 36px -24px rgba(0, 0, 0, 0.85);
+  --wts-shadow-glass: 0 18px 50px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --wts-shadow-accent: 0 10px 24px -14px var(--wts-accent);
+
+  --wts-focus-width: 2px;
+  --wts-focus-offset: 2px;
+
+  /* Motion */
+  --wts-dur-fast: 120ms;
+  --wts-dur-base: 200ms;
+  --wts-dur-slow: 340ms;
+  --wts-dur-slower: 650ms;
+  --wts-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --wts-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --wts-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* Layout and stacking */
+  --wts-gutter: clamp(16px, 3vw, 32px);
+  --wts-content-max: 1120px;
+  --wts-z-dock: 45;
+  --wts-z-fab: 55;
+  --wts-z-sidebar: 65;
+  --wts-z-tooltip: 75;
+  --wts-z-toast: 100;
+  --wts-toast-bottom: 24px;
+  --wts-fab-bottom: 22px;
+  --wts-fab-right: 18px;
+
+  /* Numbers */
+  --wts-tabular: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --wts-dur-fast: 0.001ms;
+    --wts-dur-base: 0.001ms;
+    --wts-dur-slow: 0.001ms;
+    --wts-dur-slower: 0.001ms;
+  }
+}

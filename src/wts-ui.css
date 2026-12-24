@@ -1,0 +1,11 @@
+/*
+ * wts-ui main stylesheet: import once in a page.
+ * Cascade layers keep host app styles able to override the library without
+ * specificity fights; component styles remain plain modern CSS.
+ */
+@layer wts-tokens, wts-base, wts-components, wts-motion;
+
+@import url("./tokens.css") layer(wts-tokens);
+@import url("./base.css") layer(wts-base);
+@import url("./components.css") layer(wts-components);
+@import url("./motion.css") layer(wts-motion);

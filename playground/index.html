@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#bd93f9">
+  <meta name="description" content="wts-ui — playground for the personal vanilla UI kit and design tokens">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'; object-src 'none'">
+  <title>wts-ui · playground</title>
+  <link rel="stylesheet" href="../src/wts-ui.css">
+  <link rel="stylesheet" href="./playground.css">
+</head>
+<body class="demo-page">
+  <header class="wts-topbar">
+    <a class="wts-brand" href="#overview">
+      <span class="wts-brand-mark" aria-hidden="true">W</span>
+      <span class="wts-brand-text">wts-ui <span class="wts-muted">/ playground</span></span>
+    </a>
+    <div class="wts-topbar-actions">
+      <div class="demo-locale" role="group" aria-label="Idioma / Language" data-i18n-aria-label="locale.group">
+        <button class="demo-locale-btn" type="button" data-set-locale="pt-BR" aria-pressed="true" aria-label="Português (Brasil)">PT</button>
+        <button class="demo-locale-btn" type="button" data-set-locale="en-US" aria-pressed="false" aria-label="English (US)">EN</button>
+      </div>
+      <button class="wts-btn wts-btn-sm wts-btn-ghost wts-tip wts-tip-below" type="button" id="open-command" data-tip="Busca rápida — Ctrl+K" data-i18n-data-tip="top.commandsTip" aria-label="Comandos" data-i18n-aria-label="top.commands">
+        <span class="wts-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.2-4.2"/></svg>
+        </span>
+        <span class="demo-command-label" data-i18n="top.commands">Comandos</span>
+      </button>
+      <button class="wts-btn wts-btn-icon wts-btn-sm wts-btn-ghost wts-tip wts-tip-below" type="button" data-tip="Abrir menu lateral" data-i18n-data-tip="top.menuTip" data-wts-sidebar-open="demo-sidebar" aria-label="Abrir menu lateral" data-i18n-aria-label="top.menuTip">
+        <span class="wts-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
+        </span>
+      </button>
+    </div>
+  </header>
+
+  <main class="wts-container demo-main">
+    <section class="demo-hero wts-page-enter" id="overview">
+      <div class="wts-stack">
+        <p class="wts-eyebrow" data-i18n="hero.eyebrow">Playground · design tokens + vanilla web components</p>
+        <h1 data-i18n="hero.title">Um kit pequeno para UI local-first.</h1>
+        <p class="wts-muted demo-lead" data-i18n="hero.lead">Sem dependências, sem build e sem estilos inline. Este playground mostra todos os componentes em ação — feito para Firefox, mobile, PWA offline e CSP estrita.</p>
+        <div class="wts-row">
+          <button class="wts-btn wts-btn-primary" type="button" id="demo-toast" data-i18n="hero.toast">Mostrar toast</button>
+          <button class="wts-btn" type="button" data-wts-dialog-open="demo-dialog" data-i18n="hero.dialog">Abrir diálogo</button>
+          <button class="wts-btn wts-btn-ghost" type="button" id="open-palette-btn" data-i18n="hero.palette">Paleta de comandos</button>
+        </div>
+      </div>
+      <div class="wts-card demo-stats">
+        <div class="demo-stat">
+          <span class="wts-label" data-i18n="stats.sessions">Sessões</span>
+          <wts-number-flow id="stat-sessions" class="demo-stat-value" value="1287" format="decimal" suffix=" sessões" data-i18n-suffix="stats.sessionsSuffix" duration="650"></wts-number-flow>
+        </div>
+        <div class="demo-stat">
+          <span class="wts-label" data-i18n="stats.volume">Volume</span>
+          <wts-number-flow id="stat-volume" class="demo-stat-value demo-stat-accent" value="50317" format="currency" currency="BRL" duration="700"></wts-number-flow>
+        </div>
+        <button class="wts-btn wts-btn-sm" type="button" id="animate-numbers" data-i18n="stats.update">Atualizar números</button>
+      </div>
+    </section>
+
+    <section class="wts-section" id="components">
+      <div class="wts-section-head">
+        <div>
+          <p class="wts-eyebrow" data-i18n="components.eyebrow">Biblioteca</p>
+          <h2 data-i18n="components.title">Componentes</h2>
+        </div>
+        <span class="wts-badge wts-badge-accent" data-i18n="components.badge">zero runtime deps</span>
+      </div>
+
+      <div class="demo-grid wts-stagger">
+        <article class="wts-card wts-lift wts-stack">
+          <h3 data-i18n="fields.title">Formulários e botões</h3>
+          <label class="wts-float-field">
+            <input class="wts-input" type="search" placeholder=" " aria-label="Buscar exercício" data-i18n-aria-label="fields.searchLabel">
+            <span class="wts-float-label" data-i18n="fields.searchLabel">Buscar exercício</span>
+          </label>
+          <div class="wts-row">
+            <button class="wts-btn wts-btn-primary" type="button" data-i18n="fields.save">Salvar</button>
+            <button class="wts-btn" type="button" data-i18n="fields.cancel">Cancelar</button>
+            <button class="wts-btn wts-btn-danger" type="button" data-i18n="fields.delete">Excluir</button>
+            <button class="wts-btn wts-btn-icon wts-tip" type="button" aria-label="Adicionar" data-i18n-aria-label="fields.addTip" data-tip="Adicionar" data-i18n-data-tip="fields.addTip">
+              <span class="wts-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+              </span>
+            </button>
+          </div>
+          <div class="wts-row">
+            <span class="wts-badge" data-i18n="badges.strength">Força</span>
+            <span class="wts-badge wts-badge-teal" data-i18n="badges.cardio">Cardio</span>
+            <span class="wts-badge wts-badge-amber" data-i18n="badges.warmup">Aquecimento</span>
+            <span class="wts-badge wts-badge-green" data-i18n="badges.active">Ativo</span>
+            <span class="wts-badge wts-badge-danger" data-i18n="badges.attention">Atenção</span>
+          </div>
+        </article>
+
+        <article class="wts-card wts-stack">
+          <h3 data-i18n="autocomplete.title">Autocomplete / Combobox</h3>
+          <p class="wts-muted wts-small" data-i18n="autocomplete.description">Padrão: texto livre com sugestões. Marque “Seleção estrita” para exigir um item da lista.</p>
+          <wts-autocomplete id="demo-autocomplete" name="exercise" label="Exercício" data-i18n-label="autocomplete.exerciseLabel"></wts-autocomplete>
+          <label class="wts-check wts-check-animated"><input class="wts-check-input" id="demo-autocomplete-strict" type="checkbox"><span class="wts-check-box" aria-hidden="true"></span><span data-i18n="autocomplete.strict">Seleção estrita (combobox)</span></label>
+          <p class="wts-muted wts-small" data-i18n="autocomplete.hint">Digite para filtrar, use ↑ ↓ e Enter.</p>
+        </article>
+
+        <article class="wts-card wts-stack">
+          <h3 data-i18n="fields2.title">Campos e estados</h3>
+          <label class="wts-field">
+            <span class="wts-label" data-i18n="fields2.muscle">Grupo muscular</span>
+            <select class="wts-select">
+              <option data-i18n="fields2.muscleChest">Peito</option>
+              <option data-i18n="fields2.muscleBack">Costas</option>
+              <option data-i18n="fields2.muscleLegs">Pernas</option>
+            </select>
+          </label>
+          <label class="wts-field">
+            <span class="wts-label" data-i18n="fields2.notes">Observações</span>
+            <textarea class="wts-textarea" placeholder="Como foi o treino?" data-i18n-placeholder="fields2.notesPlaceholder"></textarea>
+          </label>
+          <div class="wts-row">
+            <label class="wts-check wts-check-animated"><input class="wts-check-input" type="checkbox" checked><span class="wts-check-box" aria-hidden="true"></span><span data-i18n="fields2.active">Ativo</span></label>
+            <label class="wts-check wts-check-animated"><input class="wts-check-input" type="radio" name="demo-radio" checked><span class="wts-check-box" aria-hidden="true"></span><span data-i18n="fields2.optionA">Opção A</span></label>
+            <label class="wts-check wts-check-animated"><input class="wts-check-input" type="radio" name="demo-radio"><span class="wts-check-box" aria-hidden="true"></span><span data-i18n="fields2.optionB">Opção B</span></label>
+          </div>
+          <div class="wts-row">
+            <button class="wts-btn" type="button" disabled data-i18n="fields2.disabled">Desabilitado</button>
+            <button class="wts-btn wts-btn-primary" type="button" aria-busy="true" data-i18n="fields2.saving">Salvando…</button>
+            <button class="wts-btn wts-tip" type="button" data-tip="Tooltip com hover e foco" data-i18n-data-tip="fields2.tooltip" data-i18n="fields2.tooltip">Tooltip</button>
+          </div>
+        </article>
+
+        <article class="wts-card wts-stack">
+          <h3 data-i18n="otp.title">OTP</h3>
+          <p class="wts-muted wts-small" data-i18n="otp.description">Digite ou cole um código de 6 dígitos.</p>
+          <wts-otp id="demo-otp" length="6" name="code"></wts-otp>
+        </article>
+
+        <article class="wts-card wts-stack">
+          <h3 data-i18n="calendar.title">Calendário</h3>
+          <wts-calendar id="demo-calendar" value="2026-12-24" min="2026-12-01" max="2026-12-31"></wts-calendar>
+          <p class="wts-muted wts-small"><span data-i18n="calendar.selected">Selecionado</span>: <strong id="calendar-value">2026-12-24</strong></p>
+        </article>
+
+        <article class="wts-card wts-stack">
+          <h3 data-i18n="dropzone.title">Upload</h3>
+          <wts-dropzone id="demo-dropzone" multiple name="attachments"></wts-dropzone>
+        </article>
+
+        <article class="wts-card wts-stack">
+          <h3 data-i18n="sortable.title">Lista ordenável</h3>
+          <p class="wts-muted wts-small" data-i18n="sortable.description">Arraste pela alça ou use ↑ / ↓ com o foco na alça.</p>
+          <wts-sortable id="demo-sortable">
+            <div class="wts-sortable-item" data-id="supino"><span class="wts-sortable-content" data-i18n="sortable.itemSupino">Supino reto com halteres</span><span class="wts-badge wts-badge-accent" data-i18n="muscles.chest">Peito</span></div>
+            <div class="wts-sortable-item" data-id="remada"><span class="wts-sortable-content" data-i18n="sortable.itemRemada">Remada curvada</span><span class="wts-badge wts-badge-teal" data-i18n="muscles.back">Costas</span></div>
+            <div class="wts-sortable-item" data-id="agachamento"><span class="wts-sortable-content" data-i18n="sortable.itemAgachamento">Agachamento livre</span><span class="wts-badge wts-badge-amber" data-i18n="muscles.legs">Pernas</span></div>
+          </wts-sortable>
+        </article>
+
+        <article class="wts-card wts-stack">
+          <h3 data-i18n="chart.title">Gráfico animado</h3>
+          <svg id="demo-chart" class="wts-chart" viewBox="0 0 520 210" role="img" aria-label="Exemplo de gráfico de barras com linha de RPE" data-i18n-aria-label="chart.aria">
+            <line class="wts-chart-grid" x1="30" y1="30" x2="500" y2="30"/>
+            <line class="wts-chart-grid" x1="30" y1="90" x2="500" y2="90"/>
+            <line class="wts-chart-grid" x1="30" y1="150" x2="500" y2="150"/>
+            <text class="wts-chart-axis" x="4" y="34">70</text>
+            <text class="wts-chart-axis" x="4" y="94">35</text>
+            <text class="wts-chart-axis" x="10" y="154">0</text>
+            <rect class="wts-chart-bar" x="70" y="86" width="34" height="64" rx="6"/>
+            <rect class="wts-chart-bar" x="140" y="58" width="34" height="92" rx="6"/>
+            <rect class="wts-chart-bar" x="210" y="102" width="34" height="48" rx="6"/>
+            <rect class="wts-chart-bar" x="280" y="68" width="34" height="82" rx="6"/>
+            <rect class="wts-chart-bar" x="350" y="46" width="34" height="104" rx="6"/>
+            <rect class="wts-chart-bar" x="420" y="76" width="34" height="74" rx="6"/>
+            <path class="wts-chart-line" d="M87 68 C120 54 135 92 157 82 S195 110 227 96 S280 76 297 84 S330 62 367 58 S410 76 437 66"/>
+            <circle class="wts-chart-dot" cx="87" cy="68" r="4"/>
+            <circle class="wts-chart-dot" cx="157" cy="82" r="4"/>
+            <circle class="wts-chart-dot" cx="227" cy="96" r="4"/>
+            <circle class="wts-chart-dot" cx="297" cy="84" r="4"/>
+            <circle class="wts-chart-dot" cx="367" cy="58" r="4"/>
+            <circle class="wts-chart-dot" cx="437" cy="66" r="4"/>
+          </svg>
+          <div class="wts-row">
+            <button class="wts-btn wts-btn-sm" type="button" id="replay-chart" data-i18n="chart.replay">Reproduzir gráfico</button>
+            <span class="wts-muted wts-small" data-i18n="chart.caption">Duração e RPE nas últimas 6 sessões</span>
+          </div>
+        </article>
+
+        <article class="wts-card wts-stack">
+          <h3 data-i18n="table.title">Tabela ordenável</h3>
+          <div class="wts-table-wrap">
+            <table class="wts-table" id="demo-table">
+              <thead>
+                <tr>
+                  <th aria-sort="none"><button class="wts-table-sort" type="button" data-wts-sort="text" data-i18n="table.exercise">Exercício</button></th>
+                  <th aria-sort="none"><button class="wts-table-sort" type="button" data-wts-sort="number" data-i18n="table.load">Carga (kg)</button></th>
+                  <th aria-sort="none"><button class="wts-table-sort" type="button" data-wts-sort="number" data-i18n="table.sets">Séries</button></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td data-i18n="table.exSupino">Supino reto</td><td class="wts-num" data-value="22">22</td><td class="wts-num" data-value="3">3</td></tr>
+                <tr><td data-i18n="table.exAgachamento">Agachamento livre</td><td class="wts-num" data-value="44">44</td><td class="wts-num" data-value="4">4</td></tr>
+                <tr><td data-i18n="table.exRemada">Remada curvada</td><td class="wts-num" data-value="30">30</td><td class="wts-num" data-value="3">3</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+
+        <article class="wts-card wts-stack">
+          <h3 data-i18n="empty.title">Estado vazio</h3>
+          <div class="wts-empty">
+            <span class="wts-badge wts-badge-teal" data-i18n="empty.badge">Vazio</span>
+            <h3 data-i18n="empty.heading">Nenhum treino ainda</h3>
+            <p class="wts-small" data-i18n="empty.body">Comece registrando sua primeira sessão ou importe um histórico.</p>
+            <button class="wts-btn wts-btn-primary wts-btn-sm" type="button" id="demo-empty-action" data-i18n="empty.action">Começar</button>
+          </div>
+        </article>
+
+        <article class="wts-card wts-stack">
+          <h3 data-i18n="usage.title">Como usar</h3>
+          <pre class="demo-code"><code>&lt;link rel="stylesheet" href="/vendor/wts-ui/wts-ui.css"&gt;
+&lt;script type="module" src="/vendor/wts-ui/register.js"&gt;&lt;/script&gt;
+
+&lt;wts-otp length="6" name="code"&gt;&lt;/wts-otp&gt;</code></pre>
+          <p class="wts-muted wts-small"><span data-i18n="usage.notePrefix">Ou importe funções:</span> <code>import { toast } from '/vendor/wts-ui/components/toast.js'</code>.</p>
+        </article>
+      </div>
+
+      <div class="wts-card wts-stack">
+        <h3 data-i18n="carousel.title">Carrossel</h3>
+        <wts-carousel id="demo-carousel">
+          <article class="wts-card demo-slide">
+            <span class="wts-badge wts-badge-accent">01</span>
+            <h4 data-i18n="carousel.s1.title">Scroll-snap nativo</h4>
+            <p class="wts-muted wts-small" data-i18n="carousel.s1.body">Gesto de toque, teclado e botões funcionam sem biblioteca externa.</p>
+          </article>
+          <article class="wts-card demo-slide">
+            <span class="wts-badge wts-badge-teal">02</span>
+            <h4 data-i18n="carousel.s2.title">Indicadores</h4>
+            <p class="wts-muted wts-small" data-i18n="carousel.s2.body">Pontinhos sincronizados com o slide mais próximo.</p>
+          </article>
+          <article class="wts-card demo-slide">
+            <span class="wts-badge wts-badge-amber">03</span>
+            <h4 data-i18n="carousel.s3.title">Mobile primeiro</h4>
+            <p class="wts-muted wts-small" data-i18n="carousel.s3.body">Setas escondem no celular e o swipe continua natural.</p>
+          </article>
+        </wts-carousel>
+      </div>
+    </section>
+
+    <section class="wts-section" id="motion">
+      <div class="wts-section-head">
+        <div>
+          <p class="wts-eyebrow" data-i18n="motion.eyebrow">Movimento</p>
+          <h2 data-i18n="motion.title">Animação com propósito</h2>
+        </div>
+        <button class="wts-btn wts-btn-sm" type="button" id="replay-page" data-i18n="motion.replayPage">Repetir entrada</button>
+      </div>
+      <div class="demo-grid">
+        <article class="wts-card wts-lift wts-enter">
+          <h3 data-i18n="motion.c1.title">Transições curtas</h3>
+          <p class="wts-muted wts-small" data-i18n="motion.c1.body">Página, cartões e hover usam apenas transform e opacity. Tudo respeita prefers-reduced-motion.</p>
+        </article>
+        <article class="wts-card wts-press">
+          <h3 data-i18n="motion.c2.title">Pressão tátil</h3>
+          <p class="wts-muted wts-small" data-i18n="motion.c2.body">Botões e itens do dock respondem ao toque com escala discreta e foco visível.</p>
+          <div class="wts-row">
+            <button class="wts-btn wts-btn-primary" type="button" id="demo-toast-info" data-i18n="motion.toastInfo">Toast informativo</button>
+            <button class="wts-btn wts-btn-danger" type="button" id="demo-toast-danger" data-i18n="motion.toastDanger">Toast de erro</button>
+            <button class="wts-btn" type="button" id="demo-toast-stack" data-i18n="motion.toastStack">Empilhar 3 toasts</button>
+          </div>
+        </article>
+        <article class="wts-card wts-stack">
+          <h3 data-i18n="typography.title">Tipografia e tokens</h3>
+          <span class="wts-eyebrow">Eyebrow</span>
+          <p class="demo-type-xl" data-i18n="typography.sample">Aa — título e números</p>
+          <p class="wts-muted wts-small" data-i18n="typography.note">Uma família, hierarquia por peso e tamanho.</p>
+          <p class="wts-tabular" data-i18n="typography.numbers">1.234,56 kg · 57 min · RPE 8</p>
+        </article>
+        <article class="wts-card">
+          <h3 data-i18n="colors.title">Tokens de cor</h3>
+          <div class="demo-swatches">
+            <span class="demo-swatch demo-swatch-bg" title="bg"></span>
+            <span class="demo-swatch demo-swatch-accent" title="accent"></span>
+            <span class="demo-swatch demo-swatch-teal" title="teal"></span>
+            <span class="demo-swatch demo-swatch-pink" title="pink"></span>
+            <span class="demo-swatch demo-swatch-green" title="green"></span>
+            <span class="demo-swatch demo-swatch-amber" title="amber"></span>
+            <span class="demo-swatch demo-swatch-danger" title="danger"></span>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <nav class="wts-dock" aria-label="Atalhos da página" data-i18n-aria-label="dock.aria">
+    <a class="wts-dock-item" href="#overview" aria-current="page" data-dock>
+      <span class="wts-dock-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5L12 4l8 7.5"/><path d="M6.5 10v9h11v-9"/></svg>
+      </span>
+      <span class="wts-dock-label" data-i18n="dock.overview">Visão</span>
+    </a>
+    <a class="wts-dock-item" href="#components" data-dock>
+      <span class="wts-dock-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>
+      </span>
+      <span class="wts-dock-label" data-i18n="dock.components">Componentes</span>
+    </a>
+    <a class="wts-dock-item" href="#motion" data-dock>
+      <span class="wts-dock-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16c4-9 12 5 16-8"/><circle cx="4" cy="16" r="1.5"/><circle cx="20" cy="8" r="1.5"/></svg>
+      </span>
+      <span class="wts-dock-label" data-i18n="dock.motion">Movimento</span>
+    </a>
+    <a class="wts-dock-item" href="#kit" data-dock-demo>
+      <span class="wts-dock-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg>
+      </span>
+      <span class="wts-dock-label" data-i18n="dock.kit">Kit</span>
+    </a>
+  </nav>
+
+  <wts-fab raised>
+    <button class="wts-fab-action" type="button" data-label="Novo treino" data-i18n-data-label="fab.newWorkout" aria-label="Novo treino" data-i18n-aria-label="fab.newWorkout">
+      <span class="wts-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>
+    </button>
+    <button class="wts-fab-action" type="button" data-label="Nova rotina" data-i18n-data-label="fab.newRoutine" aria-label="Nova rotina" data-i18n-aria-label="fab.newRoutine">
+      <span class="wts-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg></span>
+    </button>
+    <button class="wts-fab-action" type="button" data-label="Importar arquivo" data-i18n-data-label="fab.importFile" aria-label="Importar arquivo" data-i18n-aria-label="fab.importFile">
+      <span class="wts-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0L7 9m5-5l5 5M4 16v3h16v-3"/></svg></span>
+    </button>
+  </wts-fab>
+
+  <wts-sidebar id="demo-sidebar" heading="Navegação" side="right" data-i18n-heading="sidebar.heading">
+    <a class="wts-sidebar-link" href="#overview" data-wts-sidebar-close data-i18n="sidebar.overview">Visão geral</a>
+    <a class="wts-sidebar-link" href="#components" data-wts-sidebar-close data-i18n="sidebar.components">Componentes</a>
+    <a class="wts-sidebar-link" href="#motion" data-wts-sidebar-close data-i18n="sidebar.motion">Movimento</a>
+    <div class="wts-stack-sm demo-sidebar-note">
+      <span class="wts-label" data-i18n="sidebar.complexLabel">Menus complexos</span>
+      <p class="wts-muted wts-small" data-i18n="sidebar.complexBody">Use sidebars para menus longos; o dock fica para 3–5 destinos principais.</p>
+      <label class="wts-check wts-check-animated"><input class="wts-check-input" type="checkbox" checked><span class="wts-check-box" aria-hidden="true"></span><span data-i18n="sidebar.theme">Manter tema Dracula</span></label>
+    </div>
+  </wts-sidebar>
+
+  <dialog id="demo-dialog" class="wts-dialog" aria-labelledby="demo-dialog-title">
+    <div class="wts-dialog-inner">
+      <div class="wts-dialog-header">
+        <h2 id="demo-dialog-title" data-i18n="dialog.title">Salvar alterações?</h2>
+        <button class="wts-btn wts-btn-icon wts-btn-sm wts-btn-ghost" type="button" data-wts-dialog-close aria-label="Fechar diálogo" data-i18n-aria-label="dialog.close">&times;</button>
+      </div>
+      <div class="wts-dialog-body">
+        <p data-i18n="dialog.body">Este é um diálogo nativo com backdrop, foco e fechamento por Esc.</p>
+      </div>
+      <div class="wts-dialog-footer">
+        <button class="wts-btn wts-btn-ghost" type="button" data-wts-dialog-close data-i18n="dialog.cancel">Cancelar</button>
+        <button class="wts-btn wts-btn-primary" type="button" id="demo-dialog-confirm" data-i18n="dialog.confirm">Salvar</button>
+      </div>
+    </div>
+  </dialog>
+
+  <wts-command-palette id="demo-palette" shortcut="k"></wts-command-palette>
+
+  <script type="module" src="./playground.js"></script>
+</body>
+</html>
