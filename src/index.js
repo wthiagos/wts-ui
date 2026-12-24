@@ -29,6 +29,7 @@ export {
   filterAutocompleteItems,
   registerWtsAutocomplete,
 } from './components/autocomplete.js';
+export { WtsSelect, registerWtsSelect } from './components/select.js';
 export { compareCells, enhanceTable, enhanceTables } from './components/table.js';
 export { prepareChart, replayChart } from './components/chart.js';
 export { updateDockNotch, enhanceDock, enhanceDocks } from './components/dock.js';
@@ -47,3 +48,4 @@ export {
   setWtsLocale,
   watchWtsLocale,
 } from './i18n.js';
+export { WTS_THEMES, normalizeTheme, setWtsTheme, getWtsTheme } from './theme.js';

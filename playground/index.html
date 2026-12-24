@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-wts-theme="dracula">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -18,6 +18,12 @@
       <span class="wts-brand-text">wts-ui <span class="wts-muted">/ playground</span></span>
     </a>
     <div class="wts-topbar-actions">
+      <div class="demo-themes" role="group" aria-label="Tema" data-i18n-aria-label="theme.group">
+        <button class="demo-theme-btn demo-theme-dracula" type="button" data-set-theme="dracula" aria-pressed="true" aria-label="Dracula" data-i18n-aria-label="theme.dracula"></button>
+        <button class="demo-theme-btn demo-theme-dark" type="button" data-set-theme="dark" aria-pressed="false" aria-label="Dark" data-i18n-aria-label="theme.dark"></button>
+        <button class="demo-theme-btn demo-theme-light" type="button" data-set-theme="light" aria-pressed="false" aria-label="Light" data-i18n-aria-label="theme.light"></button>
+        <button class="demo-theme-btn demo-theme-ubuntu" type="button" data-set-theme="ubuntu" aria-pressed="false" aria-label="Ubuntu dark" data-i18n-aria-label="theme.ubuntu"></button>
+      </div>
       <div class="demo-locale" role="group" aria-label="Idioma / Language" data-i18n-aria-label="locale.group">
         <button class="demo-locale-btn" type="button" data-set-locale="pt-BR" aria-pressed="true" aria-label="Português (Brasil)">PT</button>
         <button class="demo-locale-btn" type="button" data-set-locale="en-US" aria-pressed="false" aria-label="English (US)">EN</button>
@@ -106,14 +112,7 @@
 
         <article class="wts-card wts-stack">
           <h3 data-i18n="fields2.title">Campos e estados</h3>
-          <label class="wts-field">
-            <span class="wts-label" data-i18n="fields2.muscle">Grupo muscular</span>
-            <select class="wts-select">
-              <option data-i18n="fields2.muscleChest">Peito</option>
-              <option data-i18n="fields2.muscleBack">Costas</option>
-              <option data-i18n="fields2.muscleLegs">Pernas</option>
-            </select>
-          </label>
+          <wts-select id="demo-select" name="muscle" label="Grupo muscular" value="chest" data-i18n-label="fields2.muscle"></wts-select>
           <label class="wts-field">
             <span class="wts-label" data-i18n="fields2.notes">Observações</span>
             <textarea class="wts-textarea" placeholder="Como foi o treino?" data-i18n-placeholder="fields2.notesPlaceholder"></textarea>
@@ -275,27 +274,29 @@
       <div class="demo-grid">
         <article class="wts-card wts-stack">
           <h3 data-i18n="inputStates.title">Estados de input</h3>
-          <label class="wts-field">
-            <span class="wts-label" data-i18n="inputStates.email">E-mail</span>
-            <input class="wts-input" type="email" placeholder="voce@exemplo.com" data-i18n-placeholder="inputStates.emailPlaceholder">
+          <label class="wts-float-field">
+            <input class="wts-input" type="email" placeholder=" " autocomplete="email">
+            <span class="wts-float-label" data-i18n="inputStates.email">E-mail</span>
           </label>
-          <label class="wts-field">
-            <span class="wts-label" data-i18n="inputStates.password">Senha</span>
-            <input class="wts-input" type="password" placeholder="••••••••" autocomplete="new-password">
+          <label class="wts-float-field">
+            <input class="wts-input" type="password" placeholder=" " autocomplete="new-password">
+            <span class="wts-float-label" data-i18n="inputStates.password">Senha</span>
           </label>
-          <label class="wts-field">
-            <span class="wts-label" data-i18n="inputStates.readonly">Somente leitura</span>
+          <label class="wts-float-field">
             <input class="wts-input" type="text" value="gym-obsidian" readonly>
+            <span class="wts-float-label" data-i18n="inputStates.readonly">Somente leitura</span>
           </label>
-          <label class="wts-field">
-            <span class="wts-label" data-i18n="inputStates.disabled">Desabilitado</span>
+          <label class="wts-float-field">
             <input class="wts-input" type="text" value="—" disabled>
+            <span class="wts-float-label" data-i18n="inputStates.disabled">Desabilitado</span>
           </label>
-          <label class="wts-field">
-            <span class="wts-label" data-i18n="inputStates.invalid">Inválido</span>
-            <input class="wts-input" type="email" value="not-an-email" aria-invalid="true">
+          <div class="wts-field">
+            <label class="wts-float-field is-invalid">
+              <input class="wts-input" type="email" value="not-an-email" aria-invalid="true">
+              <span class="wts-float-label" data-i18n="inputStates.invalid">Inválido</span>
+            </label>
             <span class="wts-field-message is-error" data-i18n="inputStates.error">Informe um e-mail válido.</span>
-          </label>
+          </div>
         </article>
 
         <article class="wts-card wts-stack">
@@ -460,6 +461,64 @@ toast('Saved', { type: 'success' });</code></pre>
             <div class="demo-infinite-item">Item 2</div>
             <div class="demo-infinite-item">Item 3</div>
           </wts-infinite-scroll>
+        </article>
+
+        <article class="wts-card wts-stack">
+          <h3 data-i18n="geo.title">Geométricos</h3>
+          <p class="wts-muted wts-small" data-i18n="geo.description">Cantos chanfrados, fita em setas e campo em polígono.</p>
+          <div class="wts-geo-ribbon" role="group" aria-label="Fita geométrica" data-i18n-aria-label="geo.ribbonAria">
+            <span class="wts-geo-segment">gym-obsidian</span>
+            <span class="wts-geo-segment is-pink">feat/design-scenario</span>
+            <span class="wts-geo-segment is-teal">?2 ~8</span>
+            <span class="wts-geo-segment is-green">39m 11.512s</span>
+          </div>
+          <div class="wts-row">
+            <button class="wts-btn-geo" type="button" data-i18n="geo.button">Ação geométrica</button>
+            <button class="wts-btn-geo is-teal" type="button" data-i18n="geo.buttonAlt">Secundária</button>
+            <span class="wts-geo-chip">v0.1</span>
+          </div>
+          <label class="wts-field">
+            <span class="wts-label" data-i18n="geo.inputLabel">Entrada geométrica</span>
+            <span class="wts-geo-field"><input class="wts-geo-input" type="text" placeholder="Digite algo…" data-i18n-placeholder="geo.placeholder"></span>
+          </label>
+        </article>
+
+        <article class="wts-card wts-stack">
+          <h3 data-i18n="article.title">Artigo</h3>
+          <div class="wts-article">
+            <div class="wts-article-media">
+              <span class="wts-article-placeholder" data-i18n="article.media">Capa</span>
+              <span class="wts-badge wts-badge-accent" data-i18n="article.topic">Tecnologia</span>
+            </div>
+            <div class="wts-article-body">
+              <div class="wts-article-meta">
+                <span data-i18n="article.source">News Briefs</span>
+                <span class="dot" data-i18n="article.ago">há 2 h</span>
+                <span class="dot" data-i18n="article.read">4 min de leitura</span>
+              </div>
+              <a class="wts-article-title" href="#extra" data-i18n="article.headline">Temporal chega como Baseline 2026 e simplifica datas</a>
+              <p class="wts-article-excerpt" data-i18n="article.excerpt">Resumo curto e direto sobre a novidade, com fonte e tempo de leitura.</p>
+              <div class="wts-article-footer">
+                <span class="wts-badge wts-badge-teal wts-badge-dot" data-i18n="article.brief">Resumo</span>
+                <button class="wts-btn wts-btn-sm wts-btn-ghost" type="button" data-i18n="article.save">Salvar</button>
+              </div>
+            </div>
+          </div>
+          <div class="wts-article wts-article-compact">
+            <div class="wts-article-media"><span class="wts-article-placeholder">02</span></div>
+            <div class="wts-article-body">
+              <div class="wts-article-meta">
+                <span data-i18n="article.source">News Briefs</span>
+                <span class="dot" data-i18n="article.ago">há 2 h</span>
+              </div>
+              <span class="wts-article-title" data-i18n="article.headline2">Firefox e Chromium aceleram suporte a CSS moderno</span>
+            </div>
+          </div>
+          <div class="wts-prose">
+            <h2 data-i18n="article.proseHeading">Corpo do artigo</h2>
+            <p data-i18n="article.proseBody">Texto de exemplo com tipografia confortável para leitura e links como este link.</p>
+            <blockquote data-i18n="article.proseQuote">Uma citação curta para destacar o ponto principal.</blockquote>
+          </div>
         </article>
 
         <article class="wts-card wts-stack">

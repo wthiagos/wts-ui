@@ -67,7 +67,7 @@ export function createRipple(button, event) {
 if (typeof document !== 'undefined') {
   document.addEventListener('click', (event) => {
     if (!(event.target instanceof Element)) return;
-    const button = event.target.closest('.wts-btn, .wts-ring-btn, .wts-fab-trigger, .wts-fab-action');
+    const button = event.target.closest('.wts-btn, .wts-btn-geo, .wts-ring-btn, .wts-fab-trigger, .wts-fab-action');
     if (!button) return;
     createRipple(button, event);
   });

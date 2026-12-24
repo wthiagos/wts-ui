@@ -6,6 +6,7 @@
 @layer wts-tokens, wts-base, wts-components, wts-motion;
 
 @import url("./tokens.css") layer(wts-tokens);
+@import url("./themes.css") layer(wts-tokens);
 @import url("./base.css") layer(wts-base);
 @import url("./components.css") layer(wts-components);
 @import url("./motion.css") layer(wts-motion);

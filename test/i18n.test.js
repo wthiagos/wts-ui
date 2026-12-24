@@ -53,6 +53,9 @@ test('pt-BR and en-US strings cover every component default', () => {
     'infinite.loading',
     'calendar.month',
     'calendar.year',
+    'select.label',
+    'select.placeholder',
+    'select.empty',
   ];
   for (const key of keys) {
     assert.ok(getStrings('pt-BR')[key], `pt-BR has ${key}`);

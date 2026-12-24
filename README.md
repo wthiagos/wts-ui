@@ -131,6 +131,8 @@ import { setWtsLocale } from 'wts-ui/i18n';
 | `wts-ui/fab` | `<wts-fab>` |
 | `wts-ui/command-palette` | `<wts-command-palette>` + `filterCommandItems()` |
 | `wts-ui/autocomplete` | `<wts-autocomplete>` + filtering helpers |
+| `wts-ui/select` | `<wts-select>` styled single-select combobox |
+| `wts-ui/theme` | `setWtsTheme()`, `getWtsTheme()`, `WTS_THEMES` |
 | `wts-ui/dock` | `enhanceDocks()`, `updateDockNotch()` for `.wts-dock` |
 | `wts-ui/tooltip` | `enhanceTooltips()`, `computeTooltipPosition()` |
 | `wts-ui/tabs` | `enhanceTabs()` for `.wts-tabs` / `.wts-tab` |
@@ -166,13 +168,15 @@ import { setWtsLocale } from 'wts-ui/i18n';
 ### Shell & navigation
 - **Glass topbar** (`wts-topbar`): sticky translucent header, blur with solid
   fallback, flexbox, icons centered both axes.
-- **Curved floating dock** (`wts-dock`): bottom glass pill with a **concave
-  notch cut into the dock surface itself** under the active item (36×13px
-  flatter curve), plus an outside dot placed above the icon with clear spacing
-  between them (`aria-current="page"` or `.is-active`). `src/components/dock.js`
-  measures the active item and sets `--wts-notch-x`; the registered `@property`
-  lets the cutout slide smoothly between items. Without JS it stays a clean
-  pill. Use it for 3–5 primary destinations.
+- **Curved floating dock** (`wts-dock`): bottom glass pill with a deep
+  **concave notch cut into the dock surface itself** under the active item
+  (`27×22px` radii, close to a circular scoop), plus a small dot sitting inside
+  the notch above the icon with clear spacing (`aria-current="page"` or
+  `.is-active`). `src/components/dock.js` measures the active item and sets
+  `--wts-notch-x`; the registered `@property` lets the cutout slide smoothly
+  between items. Without JS it stays a clean pill. Use it for 3–5 primary
+  destinations. Hovering any dock item wiggles its icon and adds an accent
+  drop-shadow.
 - **Sidebar** (`<wts-sidebar>`): left/right drawer with backdrop, Esc close,
   focus trap, focus restore and scroll lock — for complex menus.
 - **Expandable FAB** (`<wts-fab>`): floating action button with a smaller
@@ -183,6 +187,10 @@ import { setWtsLocale } from 'wts-ui/i18n';
   supporting **top, bottom, left and right** (`data-tip-pos`, or `.wts-tip-below`),
   automatic flip/clamp near screen edges, arrow-free text card, hover + keyboard
   focus + Escape close, and a CSS-only fallback when JS is unavailable.
+- **Icon hover motion**: every interactive component with an icon (`.wts-btn`,
+  `.wts-btn-geo`, FAB, sidebar links, tabs, command/select items, carousel,
+  dock, quantity buttons) wiggles its icon slightly on hover and adds an accent
+  drop-shadow; respects `prefers-reduced-motion`.
 
 ### Feedback & containers
 - **Toast** (`toast()`): Sonner-style **3D stack** — newer toasts sit in front,
@@ -244,7 +252,28 @@ import { setWtsLocale } from 'wts-ui/i18n';
   `setComplete()`, `refresh()`) for local/scroll-based lazy feeds.
 - **Input states**: default, filled, placeholder, password/email types,
   `readonly`, `disabled`, `aria-invalid="true"` + `.wts-field-message.is-error`,
-  floating-label focus/filled, and autofill label state.
+  floating-label focus/filled/autofill states, and `:has()` reinforcement in
+  addition to the sibling selectors. The playground demonstrates them all as
+  floating-label fields.
+- **Styled select** (`<wts-select>`): custom single-select combobox replacing
+  native dropdown chrome. Reads `<option>` children or `items`; renders a
+  themed trigger, animated glass panel, check mark on selected item, keyboard
+  navigation and `change` / `wts-select` events. It is strict by design
+  (only list values) while `<wts-autocomplete>` stays free-text by default.
+- **Themes** (`src/themes.css`, `src/theme.js`): switch between **Dracula**
+  (default), a neutral **dark** theme, a **light/white** theme and **Ubuntu
+  dark** via `setWtsTheme('dark' | 'light' | 'ubuntu' | 'dracula')` or
+  `data-wts-theme` on `<html>`. Playground has a 4-swatch switcher with
+  persistence (and `?theme=light` support).
+- **Geometric variants**: chamfered `.wts-btn-geo` buttons, `.wts-geo-field` /
+  `.wts-geo-input` polygon inputs, `.wts-geo-chip`, and an arrow-ribbon
+  `.wts-geo-ribbon` / `.wts-geo-segment` set for Powerline-like status/progress
+  strips.
+- **Article component**: `.wts-article` card (media, badges, meta, title,
+  excerpt, footer/actions), `.wts-article-compact` row variant,
+  `.wts-article-list` stack, plus `.wts-prose` reader typography for article
+  bodies (headings, links, quotes, lists, code, hr). Designed for news feeds
+  like `news-briefs`.
 - **Floating-label input** (`.wts-float-field`): CSS-only notch animation —
   label starts centered and floats to cut the top border on focus or when
   filled. Wrap an input and label with `placeholder=" "` (required for the
@@ -362,9 +391,12 @@ Open `/playground/` after `node scripts/serve.mjs`. It includes:
 - OTP, animated number stats, Temporal calendar with month/year jump, dropzone,
   sortable list with FLIP motion, sortable table, animated chart, page/card
   transitions.
-- Extras: progress bar/dots, breadcrumbs, pill + underline tabs, range slider,
-  color picker, quantity selector, weather card, glass cards, code block with
-  copy, skeleton lazy loading and infinite scroll.
+- Extras: progress bar/dots, breadcrumbs, pill + underline tabs, custom
+  `<wts-select>`, range slider, color picker, quantity selector, weather card,
+  glass cards, code block with copy, skeleton lazy loading, infinite scroll,
+  geometric ribbon/buttons/input and article card + prose.
+- Topbar switcher for **Dracula / dark / light / Ubuntu dark** themes (plus
+  `?theme=light`), persisted locally.
 - Mobile layout tuned for narrow phones (around 390–430px wide, safe-area
   insets) and current Firefox/Chromium.
 - `?lang=en-US` (or the PT/EN switch) previews English; `?lang=pt-BR` returns
@@ -418,11 +450,11 @@ are credited for inspiration only.
 
 ```text
 src/
-  tokens.css base.css components.css motion.css wts-ui.css
-  i18n.js register.js index.js
+  tokens.css themes.css base.css components.css motion.css wts-ui.css
+  theme.js i18n.js register.js index.js
   components/
-    toast.js dialog.js sidebar.js fab.js command-palette.js
-    autocomplete.js otp-input.js number-flow.js carousel.js sortable.js
+    toast.js dialog.js sidebar.js fab.js command-palette.js autocomplete.js
+    select.js otp-input.js number-flow.js carousel.js sortable.js
     calendar.js dropzone.js table.js chart.js dock.js ripple.js
     tooltip.js tabs.js quantity.js infinite-scroll.js copy.js
 playground/

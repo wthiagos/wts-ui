@@ -115,6 +115,65 @@
   background: var(--wts-surface);
 }
 
+.demo-themes {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--wts-line);
+  border-radius: var(--wts-radius-pill);
+  background: var(--wts-surface);
+}
+
+.demo-theme-btn {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  cursor: pointer;
+  transition:
+    transform var(--wts-dur-fast) var(--wts-ease-spring),
+    box-shadow var(--wts-dur-fast) var(--wts-ease);
+}
+
+.demo-theme-btn:hover {
+  transform: scale(1.1);
+}
+
+.demo-theme-btn[aria-pressed="true"] {
+  border-color: var(--wts-ink);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--wts-accent) 45%, transparent);
+}
+
+.demo-theme-dracula {
+  background: linear-gradient(135deg, #282a36 50%, #bd93f9 50%);
+}
+
+.demo-theme-dark {
+  background: linear-gradient(135deg, #111318 50%, #60a5fa 50%);
+}
+
+.demo-theme-light {
+  background: linear-gradient(135deg, #f5f6fa 50%, #7c3aed 50%);
+}
+
+.demo-theme-ubuntu {
+  background: linear-gradient(135deg, #1e1e1e 50%, #e95420 50%);
+}
+
+@media (max-width: 560px) {
+  .demo-themes {
+    gap: 2px;
+    padding: 2px;
+  }
+
+  .demo-theme-btn {
+    width: 17px;
+    height: 17px;
+  }
+}
+
 .demo-locale-btn {
   display: inline-flex;
   align-items: center;

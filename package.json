@@ -27,6 +27,7 @@
     "./fab": "./src/components/fab.js",
     "./command-palette": "./src/components/command-palette.js",
     "./autocomplete": "./src/components/autocomplete.js",
+    "./select": "./src/components/select.js",
     "./otp": "./src/components/otp-input.js",
     "./number-flow": "./src/components/number-flow.js",
     "./carousel": "./src/components/carousel.js",
@@ -42,7 +43,8 @@
     "./infinite-scroll": "./src/components/infinite-scroll.js",
     "./copy": "./src/components/copy.js",
     "./ripple": "./src/components/ripple.js",
-    "./i18n": "./src/i18n.js"
+    "./i18n": "./src/i18n.js",
+    "./theme": "./src/theme.js"
   },
   "scripts": {
     "build": "node scripts/build.mjs",

@@ -6,6 +6,8 @@ import {
   normalizeLocale,
   parseIsoDate,
   closeDialog,
+  setWtsTheme,
+  normalizeTheme,
 } from '../src/index.js';
 
 const STORAGE_KEY = 'wts-ui.playground.locale';
@@ -15,6 +17,11 @@ const DEMO_I18N = {
     'page.title': 'wts-ui · playground',
     'page.description': 'wts-ui — playground do kit vanilla e dos tokens de design.',
     'locale.group': 'Idioma / Language',
+    'theme.group': 'Tema',
+    'theme.dracula': 'Tema Dracula',
+    'theme.dark': 'Tema escuro',
+    'theme.light': 'Tema claro',
+    'theme.ubuntu': 'Tema Ubuntu escuro',
     'top.commands': 'Comandos',
     'top.commandsTip': 'Busca rápida — Ctrl+K',
     'top.menuTip': 'Abrir menu lateral',
@@ -193,6 +200,27 @@ const DEMO_I18N = {
     'tooltips.bottom': 'Tooltip abaixo',
     'tooltips.left': 'Tooltip à esquerda',
     'tooltips.right': 'Tooltip à direita',
+    'geo.title': 'Geométricos',
+    'geo.description': 'Cantos chanfrados, fita em setas e campo em polígono.',
+    'geo.ribbonAria': 'Fita geométrica de exemplo',
+    'geo.button': 'Ação geométrica',
+    'geo.buttonAlt': 'Secundária',
+    'geo.inputLabel': 'Entrada geométrica',
+    'geo.placeholder': 'Digite algo…',
+    'article.title': 'Artigo',
+    'article.media': 'Capa',
+    'article.topic': 'Tecnologia',
+    'article.source': 'News Briefs',
+    'article.ago': 'há 2 h',
+    'article.read': '4 min de leitura',
+    'article.headline': 'Temporal chega como Baseline 2026 e simplifica datas',
+    'article.excerpt': 'Resumo curto e direto sobre a novidade, com fonte e tempo de leitura.',
+    'article.brief': 'Resumo',
+    'article.save': 'Salvar',
+    'article.headline2': 'Firefox e Chromium aceleram suporte a CSS moderno',
+    'article.proseHeading': 'Corpo do artigo',
+    'article.proseBody': 'Texto de exemplo com tipografia confortável para leitura.',
+    'article.proseQuote': 'Uma citação curta para destacar o ponto principal.',
     'motion.eyebrow': 'Movimento',
     'motion.title': 'Animação com propósito',
     'motion.replayPage': 'Repetir entrada',
@@ -261,6 +289,11 @@ const DEMO_I18N = {
     'page.title': 'wts-ui · playground',
     'page.description': 'wts-ui — playground for the vanilla UI kit and design tokens.',
     'locale.group': 'Idioma / Language',
+    'theme.group': 'Theme',
+    'theme.dracula': 'Dracula theme',
+    'theme.dark': 'Dark theme',
+    'theme.light': 'Light theme',
+    'theme.ubuntu': 'Ubuntu dark theme',
     'top.commands': 'Commands',
     'top.commandsTip': 'Quick search — Ctrl+K',
     'top.menuTip': 'Open side menu',
@@ -439,6 +472,27 @@ const DEMO_I18N = {
     'tooltips.bottom': 'Tooltip below',
     'tooltips.left': 'Tooltip to the left',
     'tooltips.right': 'Tooltip to the right',
+    'geo.title': 'Geometric',
+    'geo.description': 'Chamfered corners, arrow ribbon and a polygon field.',
+    'geo.ribbonAria': 'Sample geometric ribbon',
+    'geo.button': 'Geometric action',
+    'geo.buttonAlt': 'Secondary',
+    'geo.inputLabel': 'Geometric input',
+    'geo.placeholder': 'Type something…',
+    'article.title': 'Article',
+    'article.media': 'Cover',
+    'article.topic': 'Technology',
+    'article.source': 'News Briefs',
+    'article.ago': '2 h ago',
+    'article.read': '4 min read',
+    'article.headline': 'Temporal becomes Baseline 2026 and simplifies dates',
+    'article.excerpt': 'Short, direct summary of the update, with source and reading time.',
+    'article.brief': 'Brief',
+    'article.save': 'Save',
+    'article.headline2': 'Firefox and Chromium speed up modern CSS support',
+    'article.proseHeading': 'Article body',
+    'article.proseBody': 'Sample text with comfortable reading typography.',
+    'article.proseQuote': 'A short quote to highlight the main point.',
     'motion.eyebrow': 'Motion',
     'motion.title': 'Motion with purpose',
     'motion.replayPage': 'Replay entrance',
@@ -536,6 +590,15 @@ function updateCalendarLabel() {
 }
 
 const autocomplete = document.querySelector('#demo-autocomplete');
+const demoSelect = document.querySelector('#demo-select');
+
+function muscleItems() {
+  return [
+    { value: 'chest', label: t('fields2.muscleChest') },
+    { value: 'back', label: t('fields2.muscleBack') },
+    { value: 'legs', label: t('fields2.muscleLegs') },
+  ];
+}
 
 function autocompleteItems() {
   return [
@@ -596,6 +659,7 @@ function applyLocale(locale, options = {}) {
   updateCalendarLabel();
   if (palette) palette.items = commandItems();
   if (autocomplete) autocomplete.items = autocompleteItems();
+  if (demoSelect) demoSelect.items = muscleItems();
   setWtsLocale(normalized);
   if (options.persist) {
     try {
@@ -815,20 +879,58 @@ if (infinite) {
   requestAnimationFrame(() => infinite.refresh());
 }
 
-/* ---------- Locale boot ---------- */
+/* ---------- Locale + theme boot ---------- */
 for (const button of document.querySelectorAll('[data-set-locale]')) {
   button.addEventListener('click', () => {
     applyLocale(button.getAttribute('data-set-locale'), { persist: true });
   });
 }
 
+const THEME_STORAGE_KEY = 'wts-ui.playground.theme';
+const THEME_COLORS = {
+  dracula: '#bd93f9',
+  dark: '#60a5fa',
+  light: '#f5f6fa',
+  ubuntu: '#e95420',
+};
+
+function applyTheme(theme, options = {}) {
+  const applied = setWtsTheme(theme);
+  for (const button of document.querySelectorAll('[data-set-theme]')) {
+    button.setAttribute(
+      'aria-pressed',
+      button.getAttribute('data-set-theme') === applied ? 'true' : 'false'
+    );
+  }
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute('content', THEME_COLORS[applied] ?? THEME_COLORS.dracula);
+  if (options.persist) {
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, applied);
+    } catch {
+      // Storage unavailable.
+    }
+  }
+}
+
+for (const button of document.querySelectorAll('[data-set-theme]')) {
+  button.addEventListener('click', () => {
+    applyTheme(button.getAttribute('data-set-theme'), { persist: true });
+  });
+}
+
 let savedLocale = null;
+let savedTheme = null;
 try {
   savedLocale = localStorage.getItem(STORAGE_KEY);
+  savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
 } catch {
   // Ignore storage access failures.
 }
-const queryLocale = normalizeLocale(new URLSearchParams(window.location.search).get('lang'));
+const params = new URLSearchParams(window.location.search);
+const queryLocale = normalizeLocale(params.get('lang'));
+const queryTheme = normalizeTheme(params.get('theme'));
+applyTheme(queryTheme ?? normalizeTheme(savedTheme) ?? 'dracula');
 applyLocale(
   queryLocale ??
     normalizeLocale(savedLocale) ??

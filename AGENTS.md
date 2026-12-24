@@ -43,6 +43,12 @@ local-first web UI projects (starting with `gym-obsidian` and the
   dialogs animate both open and close (prefers-reduced-motion respected).
   Code blocks use `.wts-code` + `[data-wts-copy]`; inputs include placeholder,
   password, email, readonly, disabled and invalid states in the playground.
+- Sortable FLIP uses `offsetTop` (not transformed rects) so pointer drag never
+  shakes siblings. The dock notch is 27×22px with the dot inside at `top:-8px`.
+  `<wts-select>` provides the styled strict select panel; native `.wts-select`
+  stays as fallback. Themes live in `themes.css` (`dracula` default, `dark`,
+  `light`, `ubuntu`) with `setWtsTheme()`/`data-wts-theme`. Geometric classes
+  and `.wts-article`/`.wts-prose` cover new visual styles and article UIs.
 - Locale strings live in `src/i18n.js` for both `pt-BR` and `en-US`; new
   components must add both and refresh on `wts-locale-change` / `locale` attr.
 - Floating-label inputs use `.wts-float-field` with an input that has

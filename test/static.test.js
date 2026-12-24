@@ -140,6 +140,14 @@ test('playground covers extras and form/loader states', async () => {
     'wts-badge-dot',
     'demo-save-state',
     'demo-lazy-btn',
+    'wts-article',
+    'wts-prose',
+    'wts-geo-ribbon',
+    'wts-btn-geo',
+    'wts-geo-field',
+    'demo-select',
+    'data-set-theme="ubuntu"',
+    'data-wts-theme="dracula"',
   ]) {
     assert.ok(html.includes(marker), `playground includes ${marker}`);
   }
@@ -159,8 +167,18 @@ test('playground covers extras and form/loader states', async () => {
     '.wts-skeleton',
     'wts-infinite-scroll',
     '.wts-tooltip',
+    'wts-select',
+    '.wts-select-panel',
+    '.wts-article',
+    '.wts-prose',
+    '.wts-btn-geo',
+    '.wts-geo-ribbon',
   ]) {
     assert.ok(css.includes(marker), `components.css includes ${marker}`);
+  }
+  const themes = await readFile(path.join(ROOT, 'src', 'themes.css'), 'utf8');
+  for (const theme of ['dark', 'light', 'ubuntu']) {
+    assert.ok(themes.includes(`[data-wts-theme="${theme}"]`), `theme ${theme} exists`);
   }
 });
 

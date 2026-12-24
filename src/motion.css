@@ -47,6 +47,26 @@
     animation: wts-dock-dot var(--wts-dur-slow) var(--wts-ease-spring) both;
   }
 
+  .wts-dock-item:hover .wts-dock-icon,
+  :is(
+    .wts-btn,
+    .wts-btn-geo,
+    .wts-fab-trigger,
+    .wts-fab-action,
+    .wts-sidebar-link,
+    .wts-tab,
+    .wts-command-item,
+    .wts-select-trigger,
+    .wts-carousel-btn,
+    .wts-dock-item,
+    .wts-qty-btn
+  ):hover .wts-icon svg,
+  .wts-btn:hover > svg,
+  .wts-btn-geo:hover > svg,
+  .wts-fab-action:hover > svg {
+    animation: wts-dock-wiggle 420ms var(--wts-ease-out);
+  }
+
   .wts-toast {
     animation: wts-toast-in var(--wts-dur-base) var(--wts-ease-out) backwards;
   }
@@ -55,7 +75,8 @@
     animation: wts-toast-out var(--wts-dur-fast) var(--wts-ease) forwards;
   }
 
-  .wts-autocomplete-panel:not([hidden]) {
+  .wts-autocomplete-panel:not([hidden]),
+  .wts-select-panel:not([hidden]) {
     animation: wts-autocomplete-in var(--wts-dur-fast) var(--wts-ease-out) backwards;
   }
 
@@ -162,6 +183,22 @@
   to {
     opacity: 1;
     transform: translateX(-50%) translateY(0) scale(1);
+  }
+}
+
+@keyframes wts-dock-wiggle {
+  0%,
+  100% {
+    transform: translateY(-1px) rotate(0deg);
+  }
+  25% {
+    transform: translateY(-2px) rotate(-7deg);
+  }
+  55% {
+    transform: translateY(-2px) rotate(6deg);
+  }
+  80% {
+    transform: translateY(-1px) rotate(-3deg);
   }
 }
 

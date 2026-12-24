@@ -9,6 +9,7 @@ import './components/calendar.js';
 import './components/dropzone.js';
 import './components/command-palette.js';
 import './components/autocomplete.js';
+import './components/select.js';
 import './components/dock.js';
 import './components/tooltip.js';
 import './components/dialog.js';

@@ -14,6 +14,7 @@ import { compareCells } from '../src/components/table.js';
 import { getRippleGeometry } from '../src/components/ripple.js';
 import { computeTooltipPosition } from '../src/components/tooltip.js';
 import { stepQuantity } from '../src/components/quantity.js';
+import { normalizeTheme, setWtsTheme, getWtsTheme, WTS_THEMES } from '../src/theme.js';
 import {
   normalizeAutocompleteText,
   normalizeAutocompleteItems,
@@ -180,4 +181,14 @@ test('stepQuantity increments, decrements and clamps to bounds', () => {
   assert.equal(stepQuantity(10, 1, 0, 10), 10);
   assert.equal(stepQuantity(0, -1, 0, 10), 0);
   assert.equal(stepQuantity('bad', 2, 0, 10), 2);
+});
+
+test('theme helpers normalize the four supported themes', () => {
+  assert.deepEqual(WTS_THEMES, ['dracula', 'dark', 'light', 'ubuntu']);
+  assert.equal(normalizeTheme('white'), 'light');
+  assert.equal(normalizeTheme('ubuntu-dark'), 'ubuntu');
+  assert.equal(normalizeTheme('unknown'), null);
+  assert.equal(setWtsTheme('light'), 'light');
+  assert.equal(getWtsTheme(), 'dracula');
+  assert.equal(setWtsTheme('unknown'), 'dracula');
 });

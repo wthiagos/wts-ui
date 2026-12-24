@@ -149,23 +149,19 @@ export class WtsSortable extends HTMLElementBase {
   }
 
   _withFlip(mutator, exclude = null) {
-    if (typeof this.animate !== 'function' && typeof Element === 'undefined') {
-      mutator();
-      return;
-    }
     const items = [...this.children].filter((child) =>
       child.classList.contains('wts-sortable-item')
     );
-    const before = new Map(items.map((item) => [item, item.getBoundingClientRect()]));
+    const before = new Map(items.map((item) => [item, item.offsetTop]));
     mutator();
     if (reducedMotion()) return;
 
     for (const item of items) {
       if (item === exclude) continue;
       const first = before.get(item);
-      if (!first || typeof item.animate !== 'function') continue;
-      const last = item.getBoundingClientRect();
-      const delta = first.top - last.top;
+      if (first === undefined || typeof item.animate !== 'function') continue;
+      const last = item.offsetTop;
+      const delta = first - last;
       if (Math.abs(delta) < 1) continue;
       item.getAnimations?.()
         .filter((animation) => animation.id === 'wts-sortable-flip')
@@ -186,14 +182,14 @@ export class WtsSortable extends HTMLElementBase {
     if (!drag || event.pointerId !== drag.pointerId) return;
     event.preventDefault();
     const { item } = drag;
-    const y = event.clientY;
+    const y = event.clientY - this.getBoundingClientRect().top;
     const siblings = [...this.children].filter(
       (child) => child !== item && child.classList.contains('wts-sortable-item')
     );
     let reference = null;
     for (const sibling of siblings) {
-      const rect = sibling.getBoundingClientRect();
-      if (y < rect.top + rect.height / 2) {
+      const midpoint = sibling.offsetTop + sibling.offsetHeight / 2;
+      if (y < midpoint) {
         if (item.nextElementSibling !== sibling) reference = sibling;
         break;
       }

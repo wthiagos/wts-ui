@@ -16,7 +16,7 @@ const DIST =
     ? path.resolve(process.cwd(), process.argv[outFlag + 1])
     : path.join(ROOT, 'dist');
 
-const CSS_FILES = ['tokens.css', 'base.css', 'components.css', 'motion.css'];
+const CSS_FILES = ['tokens.css', 'themes.css', 'base.css', 'components.css', 'motion.css'];
 
 function formatKb(bytes) {
   return `${(bytes / 1024).toFixed(1)} kB`;
