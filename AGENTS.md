@@ -32,10 +32,17 @@ local-first web UI projects (starting with `gym-obsidian` and the
   CSS cascade layers, `@property` for the dock notch, `color-mix`, `clamp`,
   logical properties, `text-wrap: balance/pretty`, native `<dialog>`, custom
   elements, WAAPI/FLIP and `clip-path` ripples, without inline styles.
-- Toast stack is 3D (up to 4, newest in front; hover/focus expands). FAB uses
-  a radial top-left fan, 18px trigger icon and distinct open-state color/shadow.
-  Buttons (`.wts-btn`, FAB trigger/actions) auto-get the water-drop ripple.
-  Animated check/radio markup uses `.wts-check-animated` + `.wts-check-box`.
+- Toast stack is 3D (up to 4, newest in front; hover/focus expands with
+  `align-items: stretch` and `pointer-events: auto` so gaps don't break hover).
+  FAB uses a radial top-left fan, 18px trigger icon and distinct open-state
+  color/shadow. Buttons (`.wts-btn`, `.wts-ring-btn`, FAB trigger/actions)
+  auto-get the water-drop ripple. Animated check/radio markup uses
+  `.wts-check-animated` + `.wts-check-box`; checkbox tick uses clip-path.
+- Calendar uses month/year selects to jump; tooltips are viewport-aware
+  (`top/bottom/left/right` with flip/clamp) rather than only pseudo-elements;
+  dialogs animate both open and close (prefers-reduced-motion respected).
+  Code blocks use `.wts-code` + `[data-wts-copy]`; inputs include placeholder,
+  password, email, readonly, disabled and invalid states in the playground.
 - Locale strings live in `src/i18n.js` for both `pt-BR` and `en-US`; new
   components must add both and refresh on `wts-locale-change` / `locale` attr.
 - Floating-label inputs use `.wts-float-field` with an input that has

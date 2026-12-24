@@ -71,6 +71,18 @@
     animation: wts-dialog-in var(--wts-dur-base) var(--wts-ease-out) both;
   }
 
+  dialog.wts-dialog[open]::backdrop {
+    animation: wts-backdrop-in var(--wts-dur-base) var(--wts-ease) both;
+  }
+
+  dialog.wts-dialog.is-closing {
+    animation: wts-dialog-out var(--wts-dur-fast) var(--wts-ease) forwards;
+  }
+
+  dialog.wts-dialog.is-closing::backdrop {
+    animation: wts-backdrop-out var(--wts-dur-fast) var(--wts-ease) forwards;
+  }
+
   dialog.wts-command[open] {
     animation: wts-command-in var(--wts-dur-base) var(--wts-ease-out) both;
   }
@@ -229,6 +241,35 @@
   }
 }
 
+@keyframes wts-dialog-out {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+  }
+}
+
+@keyframes wts-backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes wts-backdrop-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
 @keyframes wts-command-in {
   from {
     opacity: 0;
@@ -266,5 +307,42 @@
   }
   100% {
     transform: translateY(0);
+  }
+}
+
+@keyframes wts-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes wts-skeleton {
+  0% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: 0 0;
+  }
+}
+
+@keyframes wts-tab-indicator {
+  from {
+    transform: scaleX(0);
+    opacity: 0.4;
+  }
+  to {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wts-skeleton {
+    animation: none;
+  }
+
+  .wts-spinner,
+  .wts-btn[aria-busy="true"]::before {
+    animation-duration: 1.8s;
   }
 }

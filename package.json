@@ -36,6 +36,11 @@
     "./table": "./src/components/table.js",
     "./chart": "./src/components/chart.js",
     "./dock": "./src/components/dock.js",
+    "./tooltip": "./src/components/tooltip.js",
+    "./tabs": "./src/components/tabs.js",
+    "./quantity": "./src/components/quantity.js",
+    "./infinite-scroll": "./src/components/infinite-scroll.js",
+    "./copy": "./src/components/copy.js",
     "./ripple": "./src/components/ripple.js",
     "./i18n": "./src/i18n.js"
   },

@@ -32,6 +32,11 @@ export {
 export { compareCells, enhanceTable, enhanceTables } from './components/table.js';
 export { prepareChart, replayChart } from './components/chart.js';
 export { updateDockNotch, enhanceDock, enhanceDocks } from './components/dock.js';
+export { enhanceTooltips, computeTooltipPosition } from './components/tooltip.js';
+export { enhanceTabs } from './components/tabs.js';
+export { enhanceQuantities, stepQuantity } from './components/quantity.js';
+export { WtsInfiniteScroll, registerWtsInfiniteScroll } from './components/infinite-scroll.js';
+export { copyCode } from './components/copy.js';
 export { createRipple, getRippleGeometry } from './components/ripple.js';
 export {
   WTS_LOCALES,

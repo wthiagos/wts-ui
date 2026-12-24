@@ -105,6 +105,63 @@ test('animated controls and dock notch rules are present', async () => {
   assert.ok(motion.includes('wts-autocomplete-in'));
   assert.ok(motion.includes('wts-picked-pop'));
   assert.ok(motion.includes('wts-toast-in'));
+  assert.ok(motion.includes('wts-dialog-out'));
+  assert.ok(motion.includes('wts-spin'));
+});
+
+test('playground covers extras and form/loader states', async () => {
+  const html = await readFile(path.join(ROOT, 'playground', 'index.html'), 'utf8');
+  for (const marker of [
+    'wts-switch',
+    'wts-progress',
+    'wts-progress-dots',
+    'wts-breadcrumb',
+    'wts-tabs',
+    'wts-tabs-line',
+    'wts-range',
+    'wts-color',
+    'wts-quantity',
+    'wts-weather',
+    'wts-card-glass',
+    'wts-code',
+    'wts-skeleton',
+    'wts-ring-btn',
+    'wts-infinite-scroll',
+    'data-wts-copy',
+    'data-tip-pos="left"',
+    'type="password"',
+    'type="email"',
+    'readonly',
+    'aria-invalid="true"',
+    'wts-btn-rounded',
+    'wts-btn-sharp',
+    'wts-btn-soft',
+    'wts-btn-outline',
+    'wts-badge-dot',
+    'demo-save-state',
+    'demo-lazy-btn',
+  ]) {
+    assert.ok(html.includes(marker), `playground includes ${marker}`);
+  }
+  const css = await readFile(path.join(ROOT, 'src', 'components.css'), 'utf8');
+  for (const marker of [
+    '.wts-switch',
+    'progress.wts-progress',
+    '.wts-breadcrumb',
+    '.wts-range',
+    '.wts-color-field',
+    '.wts-tabs',
+    '.wts-quantity',
+    '.wts-weather',
+    '.wts-ring-btn',
+    '.wts-card-glass',
+    '.wts-code',
+    '.wts-skeleton',
+    'wts-infinite-scroll',
+    '.wts-tooltip',
+  ]) {
+    assert.ok(css.includes(marker), `components.css includes ${marker}`);
+  }
 });
 
 test('playground showcases all custom elements and scripts', async () => {

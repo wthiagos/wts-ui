@@ -157,6 +157,41 @@
   }
 }
 
+.demo-glass-stage {
+  background-image:
+    radial-gradient(circle at 20% 20%, color-mix(in srgb, var(--wts-accent) 26%, transparent), transparent 55%),
+    radial-gradient(circle at 80% 75%, color-mix(in srgb, var(--wts-teal) 20%, transparent), transparent 55%);
+}
+
+.demo-glass-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--wts-space-3);
+}
+
+.demo-glass-grid .wts-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: var(--wts-space-4);
+}
+
+.demo-glass-grid h4 {
+  margin: 0;
+  font-size: 0.96rem;
+}
+
+#demo-infinite {
+  --wts-infinite-max-height: 210px;
+}
+
+.demo-infinite-item {
+  padding: 8px 10px;
+  border-radius: var(--wts-radius-xs);
+  background: var(--wts-surface-2);
+  font-size: 0.85rem;
+}
+
 .demo-swatches {
   display: flex;
   flex-wrap: wrap;

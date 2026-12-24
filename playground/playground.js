@@ -5,6 +5,7 @@ import {
   setWtsLocale,
   normalizeLocale,
   parseIsoDate,
+  closeDialog,
 } from '../src/index.js';
 
 const STORAGE_KEY = 'wts-ui.playground.locale';
@@ -105,6 +106,93 @@ const DEMO_I18N = {
     'carousel.s2.body': 'Pontinhos sincronizados com o slide mais próximo.',
     'carousel.s3.title': 'Mobile primeiro',
     'carousel.s3.body': 'Setas escondem no celular e o swipe continua natural.',
+    'carousel.s4.title': 'Temporal no calendário',
+    'carousel.s4.body': 'Datas sem fuso e sem os bugs clássicos de Date.',
+    'carousel.s5.title': 'Tema por tokens',
+    'carousel.s5.body': 'Dracula por padrão, sobrescrito com CSS variables.',
+    'carousel.s6.title': 'Build em linha única',
+    'carousel.s6.body': 'CSS e JS minificados em um arquivo cada, sem dependências.',
+    'extra.eyebrow': 'Extras',
+    'extra.title': 'Mais componentes',
+    'extra.badge': 'estados completos',
+    'inputStates.title': 'Estados de input',
+    'inputStates.email': 'E-mail',
+    'inputStates.emailPlaceholder': 'voce@exemplo.com',
+    'inputStates.password': 'Senha',
+    'inputStates.readonly': 'Somente leitura',
+    'inputStates.disabled': 'Desabilitado',
+    'inputStates.invalid': 'Inválido',
+    'inputStates.error': 'Informe um e-mail válido.',
+    'btnVariants.title': 'Botões: formas e estados',
+    'btnVariants.rounded': 'Arredondado',
+    'btnVariants.sharp': 'Quadrado',
+    'btnVariants.soft': 'Suave',
+    'btnVariants.outline': 'Contorno',
+    'btnVariants.large': 'Grande',
+    'btnVariants.save': 'Salvar',
+    'btnVariants.saving': 'Salvando…',
+    'btnVariants.toggleDisabled': 'Alternar desabilitado',
+    'btnVariants.inbox': 'Caixa de entrada',
+    'btnVariants.notifications': 'Alertas',
+    'btnVariants.ring': 'Clique para alternar a porcentagem externa',
+    'toggles.title': 'Toggles',
+    'toggles.notifications': 'Notificações',
+    'toggles.offline': 'Modo offline',
+    'toggles.disabled': 'Desabilitado',
+    'progress.title': 'Progresso',
+    'progress.aria': 'Progresso 68%',
+    'progress.steps': 'Etapa 3 de 5',
+    'progress.stepLabel': 'Etapa 3 de 5',
+    'nav.title': 'Navegação e abas',
+    'nav.breadcrumbAria': 'Trilha de navegação',
+    'nav.home': 'Início',
+    'nav.library': 'Biblioteca',
+    'nav.extra': 'Extras',
+    'tabs.overview': 'Visão',
+    'tabs.activity': 'Atividade',
+    'tabs.settings': 'Ajustes',
+    'tabs.panelOne': 'Resumo do progresso recente.',
+    'tabs.panelTwo': 'Últimas sessões e anotações.',
+    'tabs.panelThree': 'Preferências locais do app.',
+    'tabs.week': 'Semana',
+    'tabs.month': 'Mês',
+    'tabs.year': 'Ano',
+    'tabs.weekBody': 'Média de 4 treinos por semana.',
+    'tabs.monthBody': '14 sessões neste mês.',
+    'tabs.yearBody': 'Resumo anual em andamento.',
+    'controls.title': 'Sliders, cor e quantidade',
+    'controls.volume': 'Volume',
+    'controls.accent': 'Cor de destaque',
+    'controls.accentColor': 'Cor de destaque',
+    'controls.quantity': 'Quantidade',
+    'controls.decrease': 'Diminuir',
+    'controls.increase': 'Aumentar',
+    'weather.title': 'Clima',
+    'weather.aria': 'Clima em São Paulo',
+    'weather.condition': 'Parcialmente nublado · São Paulo',
+    'weather.wind': 'Vento',
+    'weather.rain': 'Chuva',
+    'weather.humidity': 'Umidade',
+    'glass.title': 'Cards com efeito glass',
+    'glass.c1.title': 'Camada translúcida',
+    'glass.c1.body': 'Mesmo blur e borda suave da navbar.',
+    'glass.c2.title': 'Conteúdo legível',
+    'glass.c2.body': 'Fallback sólido para navegadores sem backdrop-filter.',
+    'code.title': 'Bloco de código',
+    'code.label': 'Exemplo',
+    'copy.label': 'Copiar',
+    'copy.copied': 'Copiado',
+    'lazy.title': 'Lazy loading',
+    'lazy.content': 'Conteúdo carregado sob demanda, sem rede.',
+    'lazy.button': 'Simular carregamento',
+    'infinite.title': 'Scroll infinito',
+    'infinite.description': 'Role o quadro para carregar mais itens (simulado localmente).',
+    'tooltips.title': 'Tooltips em 4 direções',
+    'tooltips.description': 'Posicionamento com flip/clamp nas bordas da tela.',
+    'tooltips.top': 'Tooltip acima',
+    'tooltips.bottom': 'Tooltip abaixo',
+    'tooltips.left': 'Tooltip à esquerda',
+    'tooltips.right': 'Tooltip à direita',
     'motion.eyebrow': 'Movimento',
     'motion.title': 'Animação com propósito',
     'motion.replayPage': 'Repetir entrada',
@@ -264,6 +352,93 @@ const DEMO_I18N = {
     'carousel.s2.body': 'Dots stay in sync with the nearest slide.',
     'carousel.s3.title': 'Mobile first',
     'carousel.s3.body': 'Arrows hide on phones and swipe stays natural.',
+    'carousel.s4.title': 'Temporal in the calendar',
+    'carousel.s4.body': 'Time-zone-free dates without the classic Date bugs.',
+    'carousel.s5.title': 'Theme through tokens',
+    'carousel.s5.body': 'Dracula by default, overridden with CSS variables.',
+    'carousel.s6.title': 'Single-line build',
+    'carousel.s6.body': 'CSS and JS minified into one file each, with no dependencies.',
+    'extra.eyebrow': 'Extras',
+    'extra.title': 'More components',
+    'extra.badge': 'full states',
+    'inputStates.title': 'Input states',
+    'inputStates.email': 'Email',
+    'inputStates.emailPlaceholder': 'you@example.com',
+    'inputStates.password': 'Password',
+    'inputStates.readonly': 'Read only',
+    'inputStates.disabled': 'Disabled',
+    'inputStates.invalid': 'Invalid',
+    'inputStates.error': 'Enter a valid email.',
+    'btnVariants.title': 'Buttons: shapes and states',
+    'btnVariants.rounded': 'Rounded',
+    'btnVariants.sharp': 'Sharp',
+    'btnVariants.soft': 'Soft',
+    'btnVariants.outline': 'Outline',
+    'btnVariants.large': 'Large',
+    'btnVariants.save': 'Save',
+    'btnVariants.saving': 'Saving…',
+    'btnVariants.toggleDisabled': 'Toggle disabled',
+    'btnVariants.inbox': 'Inbox',
+    'btnVariants.notifications': 'Alerts',
+    'btnVariants.ring': 'Click to cycle the outside percentage',
+    'toggles.title': 'Toggles',
+    'toggles.notifications': 'Notifications',
+    'toggles.offline': 'Offline mode',
+    'toggles.disabled': 'Disabled',
+    'progress.title': 'Progress',
+    'progress.aria': 'Progress 68%',
+    'progress.steps': 'Step 3 of 5',
+    'progress.stepLabel': 'Step 3 of 5',
+    'nav.title': 'Navigation and tabs',
+    'nav.breadcrumbAria': 'Breadcrumb',
+    'nav.home': 'Home',
+    'nav.library': 'Library',
+    'nav.extra': 'Extras',
+    'tabs.overview': 'Overview',
+    'tabs.activity': 'Activity',
+    'tabs.settings': 'Settings',
+    'tabs.panelOne': 'Recent progress summary.',
+    'tabs.panelTwo': 'Latest sessions and notes.',
+    'tabs.panelThree': 'Local app preferences.',
+    'tabs.week': 'Week',
+    'tabs.month': 'Month',
+    'tabs.year': 'Year',
+    'tabs.weekBody': 'Average of 4 workouts per week.',
+    'tabs.monthBody': '14 sessions this month.',
+    'tabs.yearBody': 'Annual summary in progress.',
+    'controls.title': 'Sliders, color and quantity',
+    'controls.volume': 'Volume',
+    'controls.accent': 'Accent color',
+    'controls.accentColor': 'Accent color',
+    'controls.quantity': 'Quantity',
+    'controls.decrease': 'Decrease',
+    'controls.increase': 'Increase',
+    'weather.title': 'Weather',
+    'weather.aria': 'Weather in São Paulo',
+    'weather.condition': 'Partly cloudy · São Paulo',
+    'weather.wind': 'Wind',
+    'weather.rain': 'Rain',
+    'weather.humidity': 'Humidity',
+    'glass.title': 'Glass cards',
+    'glass.c1.title': 'Translucent layer',
+    'glass.c1.body': 'Same blur and soft border as the navbar.',
+    'glass.c2.title': 'Readable content',
+    'glass.c2.body': 'Solid fallback for browsers without backdrop-filter.',
+    'code.title': 'Code block',
+    'code.label': 'Example',
+    'copy.label': 'Copy',
+    'copy.copied': 'Copied',
+    'lazy.title': 'Lazy loading',
+    'lazy.content': 'Content loaded on demand, without network.',
+    'lazy.button': 'Simulate loading',
+    'infinite.title': 'Infinite scroll',
+    'infinite.description': 'Scroll the frame to load more items (simulated locally).',
+    'tooltips.title': 'Tooltips in 4 directions',
+    'tooltips.description': 'Positioning with flip/clamp at viewport edges.',
+    'tooltips.top': 'Tooltip above',
+    'tooltips.bottom': 'Tooltip below',
+    'tooltips.left': 'Tooltip to the left',
+    'tooltips.right': 'Tooltip to the right',
     'motion.eyebrow': 'Motion',
     'motion.title': 'Motion with purpose',
     'motion.replayPage': 'Replay entrance',
@@ -456,7 +631,8 @@ document.querySelector('#demo-empty-action')?.addEventListener('click', () => {
 });
 document.querySelector('#demo-dialog-confirm')?.addEventListener('click', (event) => {
   toast(t('dialog.toast'), { type: 'success' });
-  event.currentTarget.closest('dialog')?.close();
+  const dialog = event.currentTarget.closest('dialog');
+  if (dialog) closeDialog(dialog);
 });
 
 const sessions = document.querySelector('#stat-sessions');
@@ -552,6 +728,92 @@ document.querySelector('#demo-table')?.addEventListener('wts-sort', (event) => {
   const direction = event.detail.direction === 'ascending' ? t('table.asc') : t('table.desc');
   toast(t('table.toast', { direction }), { type: 'info' });
 });
+
+/* ---------- Button states + ring progress button ---------- */
+const saveStateBtn = document.querySelector('#demo-save-state');
+let saveTimer = null;
+saveStateBtn?.addEventListener('click', () => {
+  if (saveStateBtn.disabled) return;
+  saveStateBtn.setAttribute('aria-busy', 'true');
+  saveStateBtn.disabled = true;
+  saveStateBtn.textContent = t('btnVariants.saving');
+  saveTimer = setTimeout(() => {
+    saveTimer = null;
+    saveStateBtn.removeAttribute('aria-busy');
+    saveStateBtn.disabled = false;
+    saveStateBtn.textContent = t('btnVariants.save');
+  }, 1400);
+});
+
+const disableToggle = document.querySelector('#demo-disable-toggle');
+disableToggle?.addEventListener('click', () => {
+  if (!saveStateBtn || saveStateBtn.hasAttribute('aria-busy')) return;
+  const next = !saveStateBtn.disabled;
+  saveStateBtn.disabled = next;
+  disableToggle.setAttribute('aria-pressed', next ? 'true' : 'false');
+});
+
+const ringBtn = document.querySelector('#demo-ring-btn');
+const ringValue = document.querySelector('#demo-ring-value');
+const ringLabel = document.querySelector('#demo-ring-label');
+const ringSteps = [35, 68, 92, 100];
+let ringIndex = 0;
+function renderRing() {
+  const value = ringSteps[ringIndex];
+  if (ringLabel) ringLabel.textContent = `${value}%`;
+  if (ringValue) ringValue.style.setProperty('--wts-ring-progress', String(value));
+  if (ringBtn) ringBtn.setAttribute('aria-label', `${value}%`);
+}
+ringBtn?.addEventListener('click', () => {
+  ringIndex = (ringIndex + 1) % ringSteps.length;
+  renderRing();
+});
+renderRing();
+
+/* ---------- Lazy loading demo ---------- */
+const lazyBtn = document.querySelector('#demo-lazy-btn');
+const lazySkeleton = document.querySelector('#demo-lazy-skeleton');
+const lazyContent = document.querySelector('#demo-lazy-content');
+let lazyTimer = null;
+lazyBtn?.addEventListener('click', () => {
+  if (lazyBtn.disabled) return;
+  lazyBtn.disabled = true;
+  lazyBtn.setAttribute('aria-busy', 'true');
+  if (lazySkeleton) lazySkeleton.hidden = false;
+  if (lazyContent) lazyContent.hidden = true;
+  lazyTimer = setTimeout(() => {
+    lazyTimer = null;
+    if (lazySkeleton) lazySkeleton.hidden = true;
+    if (lazyContent) lazyContent.hidden = false;
+    lazyBtn.removeAttribute('aria-busy');
+    lazyBtn.disabled = false;
+  }, 1100);
+});
+
+/* ---------- Infinite scroll demo ---------- */
+const infinite = document.querySelector('#demo-infinite');
+if (infinite) {
+  let itemCount = 3;
+  let loadingMore = false;
+  infinite.addEventListener('wts-load-more', () => {
+    if (loadingMore || infinite.hasAttribute('complete')) return;
+    loadingMore = true;
+    infinite.setLoading(true);
+    setTimeout(() => {
+      for (let index = 0; index < 3; index += 1) {
+        itemCount += 1;
+        const item = document.createElement('div');
+        item.className = 'demo-infinite-item';
+        item.textContent = `Item ${itemCount}`;
+        infinite.addItems(item);
+      }
+      loadingMore = false;
+      if (itemCount >= 9) infinite.setComplete(true);
+      infinite.setLoading(false);
+    }, 450);
+  });
+  requestAnimationFrame(() => infinite.refresh());
+}
 
 /* ---------- Locale boot ---------- */
 for (const button of document.querySelectorAll('[data-set-locale]')) {

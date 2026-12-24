@@ -48,6 +48,11 @@ test('pt-BR and en-US strings cover every component default', () => {
     'sortable.handle',
     'autocomplete.label',
     'autocomplete.empty',
+    'copy.label',
+    'copy.copied',
+    'infinite.loading',
+    'calendar.month',
+    'calendar.year',
   ];
   for (const key of keys) {
     assert.ok(getStrings('pt-BR')[key], `pt-BR has ${key}`);

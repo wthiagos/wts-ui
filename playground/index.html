@@ -244,7 +244,234 @@
             <h4 data-i18n="carousel.s3.title">Mobile primeiro</h4>
             <p class="wts-muted wts-small" data-i18n="carousel.s3.body">Setas escondem no celular e o swipe continua natural.</p>
           </article>
+          <article class="wts-card demo-slide">
+            <span class="wts-badge wts-badge-green">04</span>
+            <h4 data-i18n="carousel.s4.title">Temporal no calendário</h4>
+            <p class="wts-muted wts-small" data-i18n="carousel.s4.body">Datas sem fuso e sem os bugs clássicos de Date.</p>
+          </article>
+          <article class="wts-card demo-slide">
+            <span class="wts-badge wts-badge-accent">05</span>
+            <h4 data-i18n="carousel.s5.title">Tema por tokens</h4>
+            <p class="wts-muted wts-small" data-i18n="carousel.s5.body">Dracula por padrão, sobrescrito com CSS variables.</p>
+          </article>
+          <article class="wts-card demo-slide">
+            <span class="wts-badge wts-badge-teal">06</span>
+            <h4 data-i18n="carousel.s6.title">Build em linha única</h4>
+            <p class="wts-muted wts-small" data-i18n="carousel.s6.body">CSS e JS minificados em um arquivo cada, sem dependências.</p>
+          </article>
         </wts-carousel>
+      </div>
+    </section>
+
+    <section class="wts-section" id="extra">
+      <div class="wts-section-head">
+        <div>
+          <p class="wts-eyebrow" data-i18n="extra.eyebrow">Extras</p>
+          <h2 data-i18n="extra.title">Mais componentes</h2>
+        </div>
+        <span class="wts-badge wts-badge-teal" data-i18n="extra.badge">estados completos</span>
+      </div>
+
+      <div class="demo-grid">
+        <article class="wts-card wts-stack">
+          <h3 data-i18n="inputStates.title">Estados de input</h3>
+          <label class="wts-field">
+            <span class="wts-label" data-i18n="inputStates.email">E-mail</span>
+            <input class="wts-input" type="email" placeholder="voce@exemplo.com" data-i18n-placeholder="inputStates.emailPlaceholder">
+          </label>
+          <label class="wts-field">
+            <span class="wts-label" data-i18n="inputStates.password">Senha</span>
+            <input class="wts-input" type="password" placeholder="••••••••" autocomplete="new-password">
+          </label>
+          <label class="wts-field">
+            <span class="wts-label" data-i18n="inputStates.readonly">Somente leitura</span>
+            <input class="wts-input" type="text" value="gym-obsidian" readonly>
+          </label>
+          <label class="wts-field">
+            <span class="wts-label" data-i18n="inputStates.disabled">Desabilitado</span>
+            <input class="wts-input" type="text" value="—" disabled>
+          </label>
+          <label class="wts-field">
+            <span class="wts-label" data-i18n="inputStates.invalid">Inválido</span>
+            <input class="wts-input" type="email" value="not-an-email" aria-invalid="true">
+            <span class="wts-field-message is-error" data-i18n="inputStates.error">Informe um e-mail válido.</span>
+          </label>
+        </article>
+
+        <article class="wts-card wts-stack">
+          <h3 data-i18n="btnVariants.title">Botões: formas e estados</h3>
+          <div class="wts-row">
+            <button class="wts-btn wts-btn-rounded" type="button" data-i18n="btnVariants.rounded">Arredondado</button>
+            <button class="wts-btn wts-btn-sharp" type="button" data-i18n="btnVariants.sharp">Quadrado</button>
+            <button class="wts-btn wts-btn-soft" type="button" data-i18n="btnVariants.soft">Suave</button>
+            <button class="wts-btn wts-btn-outline" type="button" data-i18n="btnVariants.outline">Contorno</button>
+            <button class="wts-btn wts-btn-primary wts-btn-lg" type="button" data-i18n="btnVariants.large">Grande</button>
+          </div>
+          <div class="wts-row">
+            <button class="wts-btn wts-btn-primary" type="button" id="demo-save-state" data-i18n="btnVariants.save">Salvar</button>
+            <button class="wts-btn" type="button" id="demo-disable-toggle" aria-pressed="false" data-i18n="btnVariants.toggleDisabled">Alternar desabilitado</button>
+            <button class="wts-btn" type="button" data-i18n="btnVariants.inbox">Caixa de entrada <span class="wts-badge wts-badge-danger">3</span></button>
+            <button class="wts-btn wts-btn-outline" type="button" data-i18n="btnVariants.notifications">Alertas <span class="wts-badge wts-badge-accent wts-badge-dot">2</span></button>
+          </div>
+          <div class="wts-row">
+            <button class="wts-ring-btn" type="button" id="demo-ring-btn" aria-label="35%">
+              <svg class="wts-ring" viewBox="0 0 64 64" aria-hidden="true">
+                <circle class="wts-ring-track" cx="32" cy="32" r="28"/>
+                <circle class="wts-ring-value" id="demo-ring-value" cx="32" cy="32" r="28" pathLength="100" stroke-dasharray="35 100"/>
+              </svg>
+              <span class="wts-ring-label" id="demo-ring-label">35%</span>
+            </button>
+            <span class="wts-muted wts-small" data-i18n="btnVariants.ring">Clique para alternar a porcentagem externa</span>
+          </div>
+        </article>
+
+        <article class="wts-card wts-stack">
+          <h3 data-i18n="toggles.title">Toggles</h3>
+          <label class="wts-switch"><input type="checkbox" checked><span class="wts-switch-track" aria-hidden="true"></span><span data-i18n="toggles.notifications">Notificações</span></label>
+          <label class="wts-switch"><input type="checkbox"><span class="wts-switch-track" aria-hidden="true"></span><span data-i18n="toggles.offline">Modo offline</span></label>
+          <label class="wts-switch"><input type="checkbox" checked disabled><span class="wts-switch-track" aria-hidden="true"></span><span data-i18n="toggles.disabled">Desabilitado</span></label>
+        </article>
+
+        <article class="wts-card wts-stack">
+          <h3 data-i18n="progress.title">Progresso</h3>
+          <progress class="wts-progress" value="68" max="100" data-i18n-aria-label="progress.aria">68%</progress>
+          <div class="wts-row">
+            <span class="wts-progress-dots" role="progressbar" aria-valuenow="3" aria-valuemin="1" aria-valuemax="5" data-i18n-aria-label="progress.steps">
+              <span class="is-done"></span><span class="is-done"></span><span class="is-active"></span><span></span><span></span>
+            </span>
+            <span class="wts-muted wts-small" data-i18n="progress.stepLabel">Etapa 3 de 5</span>
+          </div>
+        </article>
+
+        <article class="wts-card wts-stack">
+          <h3 data-i18n="nav.title">Navegação e abas</h3>
+          <nav data-i18n-aria-label="nav.breadcrumbAria" aria-label="Breadcrumb">
+            <ol class="wts-breadcrumb">
+              <li><a href="#overview" data-i18n="nav.home">Início</a></li>
+              <li><a href="#components" data-i18n="nav.library">Biblioteca</a></li>
+              <li><a href="#extra" aria-current="page" data-i18n="nav.extra">Extras</a></li>
+            </ol>
+          </nav>
+          <div class="wts-tabs" id="demo-tabs-pill">
+            <button class="wts-tab" type="button" id="tab-one" aria-selected="true" aria-controls="panel-one" data-i18n="tabs.overview">Visão</button>
+            <button class="wts-tab" type="button" id="tab-two" aria-controls="panel-two" data-i18n="tabs.activity">Atividade</button>
+            <button class="wts-tab" type="button" id="tab-three" aria-controls="panel-three" data-i18n="tabs.settings">Ajustes</button>
+          </div>
+          <div class="wts-tab-panel" id="panel-one" data-i18n="tabs.panelOne">Resumo do progresso recente.</div>
+          <div class="wts-tab-panel" id="panel-two" hidden data-i18n="tabs.panelTwo">Últimas sessões e anotações.</div>
+          <div class="wts-tab-panel" id="panel-three" hidden data-i18n="tabs.panelThree">Preferências locais do app.</div>
+          <div class="wts-tabs wts-tabs-line" id="demo-tabs-line">
+            <button class="wts-tab" type="button" id="line-one" aria-selected="true" aria-controls="line-panel-one" data-i18n="tabs.week">Semana</button>
+            <button class="wts-tab" type="button" id="line-two" aria-controls="line-panel-two" data-i18n="tabs.month">Mês</button>
+            <button class="wts-tab" type="button" id="line-three" aria-controls="line-panel-three" data-i18n="tabs.year">Ano</button>
+          </div>
+          <div class="wts-tab-panel" id="line-panel-one" data-i18n="tabs.weekBody">Média de 4 treinos por semana.</div>
+          <div class="wts-tab-panel" id="line-panel-two" hidden data-i18n="tabs.monthBody">14 sessões neste mês.</div>
+          <div class="wts-tab-panel" id="line-panel-three" hidden data-i18n="tabs.yearBody">Resumo anual em andamento.</div>
+        </article>
+
+        <article class="wts-card wts-stack">
+          <h3 data-i18n="controls.title">Sliders, cor e quantidade</h3>
+          <label class="wts-field">
+            <span class="wts-label" data-i18n="controls.volume">Volume</span>
+            <input class="wts-range" type="range" min="0" max="100" value="62" aria-label="Volume" data-i18n-aria-label="controls.volume">
+          </label>
+          <div class="wts-row">
+            <label class="wts-color-field">
+              <input class="wts-color" type="color" value="#bd93f9" aria-label="Cor de destaque" data-i18n-aria-label="controls.accentColor">
+              <span data-i18n="controls.accent">Cor de destaque</span>
+            </label>
+            <div class="wts-quantity" role="group" aria-label="Quantidade" data-i18n-aria-label="controls.quantity">
+              <button class="wts-qty-btn" type="button" data-wts-qty="-1" aria-label="Diminuir" data-i18n-aria-label="controls.decrease">−</button>
+              <input class="wts-qty-input" type="number" value="3" min="0" max="10" aria-label="Quantidade" data-i18n-aria-label="controls.quantity">
+              <button class="wts-qty-btn" type="button" data-wts-qty="1" aria-label="Aumentar" data-i18n-aria-label="controls.increase">+</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="wts-card wts-stack">
+          <h3 data-i18n="weather.title">Clima</h3>
+          <div class="wts-weather" role="group" aria-label="Clima em São Paulo" data-i18n-aria-label="weather.aria">
+            <div class="wts-weather-main">
+              <div>
+                <div class="wts-weather-temp">24°C</div>
+                <div class="wts-weather-condition" data-i18n="weather.condition">Parcialmente nublado · São Paulo</div>
+              </div>
+              <div class="wts-weather-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18h10a4 4 0 000-8 5.5 5.5 0 00-10.6 1.5A3.3 3.3 0 007 18z"/><path d="M12 4v1.5M5.2 6.2l1 1M18.8 6.2l-1 1"/></svg>
+              </div>
+            </div>
+            <div class="wts-weather-metrics">
+              <div class="wts-weather-metric"><span class="wts-label" data-i18n="weather.wind">Vento</span><strong>12 km/h</strong></div>
+              <div class="wts-weather-metric"><span class="wts-label" data-i18n="weather.rain">Chuva</span><strong>40%</strong></div>
+              <div class="wts-weather-metric"><span class="wts-label" data-i18n="weather.humidity">Umidade</span><strong>68%</strong></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="wts-card wts-stack demo-glass-stage">
+          <h3 data-i18n="glass.title">Cards com efeito glass</h3>
+          <div class="demo-glass-grid">
+            <div class="wts-card wts-card-glass">
+              <span class="wts-badge wts-badge-accent">Glass</span>
+              <h4 data-i18n="glass.c1.title">Camada translúcida</h4>
+              <p class="wts-muted wts-small" data-i18n="glass.c1.body">Mesmo blur e borda suave da navbar.</p>
+            </div>
+            <div class="wts-card wts-card-glass">
+              <span class="wts-badge wts-badge-teal">Blur</span>
+              <h4 data-i18n="glass.c2.title">Conteúdo legível</h4>
+              <p class="wts-muted wts-small" data-i18n="glass.c2.body">Fallback sólido para navegadores sem backdrop-filter.</p>
+            </div>
+          </div>
+        </article>
+
+        <article class="wts-card wts-stack">
+          <h3 data-i18n="code.title">Bloco de código</h3>
+          <div class="wts-code">
+            <div class="wts-code-head">
+              <span data-i18n="code.label">Exemplo</span>
+              <button class="wts-btn wts-btn-sm wts-btn-ghost" type="button" data-wts-copy data-i18n="copy.label">Copiar</button>
+            </div>
+            <pre><code>import { toast } from 'wts-ui';
+
+toast('Saved', { type: 'success' });</code></pre>
+          </div>
+        </article>
+
+        <article class="wts-card wts-stack">
+          <h3 data-i18n="lazy.title">Lazy loading</h3>
+          <div id="demo-lazy-skeleton" hidden>
+            <span class="wts-skeleton wts-skeleton-lg"></span>
+            <span class="wts-skeleton"></span>
+            <span class="wts-skeleton wts-skeleton-sm"></span>
+            <span class="wts-skeleton wts-skeleton-block"></span>
+          </div>
+          <div id="demo-lazy-content">
+            <p class="wts-muted wts-small" data-i18n="lazy.content">Conteúdo carregado sob demanda, sem rede.</p>
+          </div>
+          <button class="wts-btn wts-btn-sm" type="button" id="demo-lazy-btn" data-i18n="lazy.button">Simular carregamento</button>
+        </article>
+
+        <article class="wts-card wts-stack">
+          <h3 data-i18n="infinite.title">Scroll infinito</h3>
+          <p class="wts-muted wts-small" data-i18n="infinite.description">Role o quadro para carregar mais itens (simulado localmente).</p>
+          <wts-infinite-scroll id="demo-infinite" root-margin="60">
+            <div class="demo-infinite-item">Item 1</div>
+            <div class="demo-infinite-item">Item 2</div>
+            <div class="demo-infinite-item">Item 3</div>
+          </wts-infinite-scroll>
+        </article>
+
+        <article class="wts-card wts-stack">
+          <h3 data-i18n="tooltips.title">Tooltips em 4 direções</h3>
+          <p class="wts-muted wts-small" data-i18n="tooltips.description">Posicionamento com flip/clamp nas bordas da tela.</p>
+          <div class="wts-row">
+            <button class="wts-btn wts-tip" type="button" data-tip="Tooltip acima" data-i18n-data-tip="tooltips.top" data-tip-pos="top" data-i18n="tooltips.top">Topo</button>
+            <button class="wts-btn wts-tip" type="button" data-tip="Tooltip abaixo" data-i18n-data-tip="tooltips.bottom" data-tip-pos="bottom" data-i18n="tooltips.bottom">Base</button>
+            <button class="wts-btn wts-tip" type="button" data-tip="Tooltip à esquerda" data-i18n-data-tip="tooltips.left" data-tip-pos="left" data-i18n="tooltips.left">Esquerda</button>
+            <button class="wts-btn wts-tip" type="button" data-tip="Tooltip à direita" data-i18n-data-tip="tooltips.right" data-tip-pos="right" data-i18n="tooltips.right">Direita</button>
+          </div>
+        </article>
       </div>
     </section>
 

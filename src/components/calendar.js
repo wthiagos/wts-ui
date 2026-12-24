@@ -126,6 +126,34 @@ export class WtsCalendar extends HTMLElementBase {
       );
     });
 
+    box.addEventListener('change', (event) => {
+      const target = event.target;
+      if (!(target instanceof HTMLSelectElement)) return;
+      let focusSelector = null;
+      if (target.matches('[data-wts-calendar-month]')) {
+        const month = Number(target.value);
+        if (Number.isInteger(month) && month >= 1 && month <= 12) {
+          this._viewMonth = month;
+          focusSelector = '[data-wts-calendar-month]';
+        }
+      } else if (target.matches('[data-wts-calendar-year]')) {
+        const year = Number(target.value);
+        if (Number.isInteger(year)) {
+          this._viewYear = year;
+          focusSelector = '[data-wts-calendar-year]';
+        }
+      }
+      if (!focusSelector) return;
+      this._render();
+      this._box.querySelector(focusSelector)?.focus?.();
+      this.dispatchEvent(
+        new CustomEvent('wts-month-change', {
+          bubbles: true,
+          detail: { year: this._viewYear, month: this._viewMonth },
+        })
+      );
+    });
+
     this._render();
     this._unwatchLocale = watchWtsLocale(this, () => {
       this._applyLocale();
@@ -225,17 +253,42 @@ export class WtsCalendar extends HTMLElementBase {
     next.setAttribute('aria-label', nextLabel);
     next.append(svgChevron(1));
 
-    const title = document.createElement('h3');
-    title.className = 'wts-calendar-title';
-    try {
-      title.textContent = monthStart.toLocaleString(locale, {
-        month: 'long',
-        year: 'numeric',
-      });
-    } catch {
-      title.textContent = `${this._viewYear}-${String(this._viewMonth).padStart(2, '0')}`;
+    const jump = document.createElement('div');
+    jump.className = 'wts-calendar-jump';
+
+    const monthSelect = document.createElement('select');
+    monthSelect.className = 'wts-calendar-select';
+    monthSelect.setAttribute('data-wts-calendar-month', '');
+    monthSelect.setAttribute('aria-label', strings['calendar.month']);
+    for (let month = 1; month <= 12; month += 1) {
+      const option = document.createElement('option');
+      option.value = String(month);
+      let name;
+      try {
+        name = Temporal.PlainDate.from({ year: this._viewYear, month, day: 1 })
+          .toLocaleString(locale, { month: 'long' });
+      } catch {
+        name = String(month);
+      }
+      option.textContent = name.charAt(0).toLocaleUpperCase(locale) + name.slice(1);
+      option.selected = month === this._viewMonth;
+      monthSelect.append(option);
     }
-    head.append(prev, title, next);
+
+    const yearSelect = document.createElement('select');
+    yearSelect.className = 'wts-calendar-select';
+    yearSelect.setAttribute('data-wts-calendar-year', '');
+    yearSelect.setAttribute('aria-label', strings['calendar.year']);
+    for (let year = this._viewYear - 10; year <= this._viewYear + 10; year += 1) {
+      const option = document.createElement('option');
+      option.value = String(year);
+      option.textContent = String(year);
+      option.selected = year === this._viewYear;
+      yearSelect.append(option);
+    }
+
+    jump.append(monthSelect, yearSelect);
+    head.append(prev, jump, next);
 
     const table = document.createElement('table');
     table.className = 'wts-calendar-grid';

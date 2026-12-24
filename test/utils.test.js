@@ -12,6 +12,8 @@ import { filterCommandItems } from '../src/components/command-palette.js';
 import { formatBytes } from '../src/components/dropzone.js';
 import { compareCells } from '../src/components/table.js';
 import { getRippleGeometry } from '../src/components/ripple.js';
+import { computeTooltipPosition } from '../src/components/tooltip.js';
+import { stepQuantity } from '../src/components/quantity.js';
 import {
   normalizeAutocompleteText,
   normalizeAutocompleteItems,
@@ -150,4 +152,32 @@ test('getRippleGeometry centers keyboard ripples and clamps click coordinates', 
   assert.equal(corner.x, 0);
   assert.equal(corner.y, 40);
   assert.equal(corner.radius, Math.hypot(100, 40));
+});
+
+test('computeTooltipPosition flips and clamps at viewport edges', () => {
+  const viewport = { width: 400, height: 300 };
+  const size = { width: 120, height: 32 };
+  const normal = computeTooltipPosition({ left: 120, top: 140, width: 80, height: 32, bottom: 172, right: 200 }, size, 'top', viewport);
+  assert.equal(normal.placement, 'top');
+  assert.equal(normal.y, 140 - 32 - 8);
+
+  const topEdge = computeTooltipPosition({ left: 60, top: 4, bottom: 36, width: 80, height: 32 }, size, 'top', viewport);
+  assert.equal(topEdge.placement, 'bottom');
+  assert.equal(topEdge.y, 36 + 8);
+
+  const rightEdge = computeTooltipPosition({ left: 380, top: 100, bottom: 132, right: 390, width: 10, height: 32 }, size, 'right', viewport);
+  assert.equal(rightEdge.placement, 'left');
+  assert.ok(rightEdge.x >= 8);
+  assert.ok(rightEdge.x + size.width <= viewport.width - 8);
+
+  const clamped = computeTooltipPosition({ left: 395, top: 150, bottom: 182, width: 10, height: 32 }, size, 'top', viewport);
+  assert.equal(clamped.x, viewport.width - size.width - 8);
+});
+
+test('stepQuantity increments, decrements and clamps to bounds', () => {
+  assert.equal(stepQuantity(3, 1, 0, 10), 4);
+  assert.equal(stepQuantity(3, -1, 0, 10), 2);
+  assert.equal(stepQuantity(10, 1, 0, 10), 10);
+  assert.equal(stepQuantity(0, -1, 0, 10), 0);
+  assert.equal(stepQuantity('bad', 2, 0, 10), 2);
 });

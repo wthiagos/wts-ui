@@ -132,7 +132,12 @@ import { setWtsLocale } from 'wts-ui/i18n';
 | `wts-ui/command-palette` | `<wts-command-palette>` + `filterCommandItems()` |
 | `wts-ui/autocomplete` | `<wts-autocomplete>` + filtering helpers |
 | `wts-ui/dock` | `enhanceDocks()`, `updateDockNotch()` for `.wts-dock` |
-| `wts-ui/ripple` | `createRipple()`, `getRippleGeometry()` (auto-bound on `.wts-btn`/FAB) |
+| `wts-ui/tooltip` | `enhanceTooltips()`, `computeTooltipPosition()` |
+| `wts-ui/tabs` | `enhanceTabs()` for `.wts-tabs` / `.wts-tab` |
+| `wts-ui/quantity` | `stepQuantity()`, `enhanceQuantities()` |
+| `wts-ui/infinite-scroll` | `<wts-infinite-scroll>` (`addItems()`, `setLoading()`, `setComplete()`) |
+| `wts-ui/copy` | `copyCode()` for `.wts-code` copy buttons |
+| `wts-ui/ripple` | `createRipple()`, `getRippleGeometry()` (auto-bound on `.wts-btn`/FAB/ring) |
 | `wts-ui/otp` | `<wts-otp>` + `sanitizeOtp()` |
 | `wts-ui/number-flow` | `<wts-number-flow>` + `formatNumber()` |
 | `wts-ui/carousel` | `<wts-carousel>` |
@@ -162,9 +167,9 @@ import { setWtsLocale } from 'wts-ui/i18n';
 - **Glass topbar** (`wts-topbar`): sticky translucent header, blur with solid
   fallback, flexbox, icons centered both axes.
 - **Curved floating dock** (`wts-dock`): bottom glass pill with a **concave
-  notch cut into the dock surface itself** under the active item (a flatter
-  curve than a full dome), plus an outside dot above the curve indicating the
-  selected item (`aria-current="page"` or `.is-active`). `src/components/dock.js`
+  notch cut into the dock surface itself** under the active item (36×13px
+  flatter curve), plus an outside dot placed above the icon with clear spacing
+  between them (`aria-current="page"` or `.is-active`). `src/components/dock.js`
   measures the active item and sets `--wts-notch-x`; the registered `@property`
   lets the cutout slide smoothly between items. Without JS it stays a clean
   pill. Use it for 3–5 primary destinations.
@@ -174,8 +179,10 @@ import { setWtsLocale } from 'wts-ui/i18n';
   18px icon that expands child actions in a **radial fan around the trigger**
   (top-left arc). The trigger changes color, border and glow shadow when open,
   and has a pressed state; actions stagger in and can show labels.
-- **Tooltip** (`.wts-tip[data-tip]`): CSS-only, works on hover and keyboard
-  focus, no positioning script.
+- **Tooltip** (`.wts-tip[data-tip]`): viewport-aware floating tooltip via JS,
+  supporting **top, bottom, left and right** (`data-tip-pos`, or `.wts-tip-below`),
+  automatic flip/clamp near screen edges, arrow-free text card, hover + keyboard
+  focus + Escape close, and a CSS-only fallback when JS is unavailable.
 
 ### Feedback & containers
 - **Toast** (`toast()`): Sonner-style **3D stack** — newer toasts sit in front,
@@ -184,7 +191,8 @@ import { setWtsLocale } from 'wts-ui/i18n';
   info/success/danger types, auto-dismiss, a smaller close icon, ARIA live host
   and motion-safe enter/leave animations.
 - **Dialog** (`dialog.wts-dialog`): native `<dialog>` with backdrop click close,
-  Esc, declarative open/close triggers.
+  Esc, declarative open/close triggers, and **animated open + close**
+  (dialog + backdrop; respects `prefers-reduced-motion`).
 - **Command palette** (`<wts-command-palette>`): cmdk-style search with
   grouped results, keyboard navigation, Ctrl/Cmd+K shortcut, accessible
   combobox/listbox attributes.
@@ -194,10 +202,14 @@ import { setWtsLocale } from 'wts-ui/i18n';
   a “drop of water” ripple inside the button using WAAPI + `clip-path` — no
   inline styles, clipped to the rounded shape without hiding tooltips.
 - **Animated checkbox/radio**: `.wts-check.wts-check-animated` with a
-  `.wts-check-box` indicator after the input. Checking draws the tick/dot with
-  a springy scale animation; press scales down; focus-visible ring and
-  disabled states are preserved. Plain `.wts-check` remains available for
-  native controls.
+  `.wts-check-box` indicator after the input. Checking draws a clip-path tick
+  or radio dot with a springy scale animation (plus indeterminate dash); press
+  scales down; focus-visible ring and disabled states are preserved. Plain
+  `.wts-check` remains available for native controls.
+- **Button shapes/states**: default pill, `.wts-btn-rounded` (10px),
+  `.wts-btn-sharp` (4px), `.wts-btn-soft`, `.wts-btn-outline`, `.wts-btn-lg`,
+  `.wts-btn-block`, animated disabled/opacity transitions, `aria-busy` spinner,
+  buttons with `.wts-badge`, and `.wts-ring-btn` (battery/percentage ring).
 
 ```html
 <label class="wts-check wts-check-animated">
@@ -206,6 +218,33 @@ import { setWtsLocale } from 'wts-ui/i18n';
   <span>Ativo</span>
 </label>
 ```
+
+### Additional components and patterns
+- **Switch** (`.wts-switch` + `.wts-switch-track`): animated toggle with
+  checked/disabled/focus states.
+- **Progress** (`progress.wts-progress`, `.wts-progress-dots`): native animated
+  progress bar and dot step indicator.
+- **Breadcrumb** (`.wts-breadcrumb`): accessible ordered list trail.
+- **Range slider** (`input.wts-range`) and **color picker** (`.wts-color-field`
+  + `input.wts-color`), styled for Firefox/Chromium with disabled/focus states.
+- **Tabs** (`.wts-tabs` + `.wts-tabs-line`): pill or underline tabs with
+  `enhanceTabs()`, keyboard Arrow/Home/End navigation, disabled tabs and
+  `wts-tab-change` event.
+- **Quantity selector** (`.wts-quantity`, `data-wts-qty`): min/max clamp,
+  input/change events and disabled buttons at bounds.
+- **Weather widget** (`.wts-weather`): temperature, condition, wind/rain/humidity
+  metric tiles (display-only pattern; no network).
+- **Code block** (`.wts-code` + copy button `data-wts-copy`): header, scrollable
+  `<pre><code>`, clipboard copy with “Copied” feedback.
+- **Glass cards** (`.wts-card.wts-card-glass` / `.wts-glass-card`): translucent
+  blur layer matching the topbar, with solid fallback and reduced-transparency
+  support.
+- **Loading**: `.wts-skeleton` shimmer, `.wts-spinner`, and
+  `<wts-infinite-scroll>` (`wts-load-more`, `addItems()`, `setLoading()`,
+  `setComplete()`, `refresh()`) for local/scroll-based lazy feeds.
+- **Input states**: default, filled, placeholder, password/email types,
+  `readonly`, `disabled`, `aria-invalid="true"` + `.wts-field-message.is-error`,
+  floating-label focus/filled, and autofill label state.
 - **Floating-label input** (`.wts-float-field`): CSS-only notch animation —
   label starts centered and floats to cut the top border on focus or when
   filled. Wrap an input and label with `placeholder=" "` (required for the
@@ -248,8 +287,10 @@ import { setWtsLocale } from 'wts-ui/i18n';
   hidden form value, `wts-complete` event.
 - **Number flow** (`<wts-number-flow>`): requestAnimationFrame counter using
   `Intl.NumberFormat`, tabular numerals, reduced-motion aware.
-- **Calendar** (`<wts-calendar>`): dependency-free month grid, min/max,
-  keyboard-friendly day buttons, locale-aware names, `change`/`wts-date-select`.
+- **Calendar** (`<wts-calendar>`): dependency-free month grid with **month and
+  year selects** to jump directly between months/years, prev/next buttons,
+  min/max, keyboard-friendly day buttons, locale-aware names,
+  `change`/`wts-date-select` and `wts-month-change`.
   Uses the modern **Temporal API** (`Temporal.PlainDate`, `Temporal.Now`)
   instead of `Date`; requires Baseline 2026 browsers / Node 26. Helpers:
   `toIsoDate()`, `parseIsoDate()` (returns `Temporal.PlainDate | null`),
@@ -308,16 +349,22 @@ yours; the playground translates its own copy through `playground.js`.
 Open `/playground/` after `node scripts/serve.mjs`. It includes:
 
 - PT / EN switch in the header (saved in `localStorage` when available).
-- Glass topbar, concave-notch dock with sliding indicator dot, sidebar,
-  radial FAB fan with open-state color/shadow, tooltips.
-- Buttons with click ripple, floating-label inputs (CSS-only animation),
-  animated checkboxes/radios, fields, select, textarea, badges, cards, empty state.
-- Free-text autocomplete plus a “Strict selection (combobox)” toggle; panel
-  animation and selection confirmation pulse.
-- Toast variants including the 3D stack (hover/focus to expand), native
-  dialog, command palette.
-- OTP, animated number stats, Temporal calendar, dropzone, sortable list with
-  FLIP motion, carousel, sortable table, animated chart, page/card transitions.
+- Glass topbar, concave-notch dock with dot above the active icon, sidebar,
+  radial FAB fan with open-state color/shadow, color/disabled refs, tooltips
+  in four directions with flip/clamp.
+- Buttons with click ripple, pill/rounded/sharp/soft/outline/large shapes,
+  busy spinner, disabled toggle, badge buttons, percentage ring button.
+- Floating-label inputs (CSS-only animation), placeholder/password/email/
+  readonly/disabled/invalid states, animated checkboxes/radios and switches.
+- 6-slide carousel, autocomplete + strict combobox toggle, toast 3D stack
+  (hover/focus to expand), native dialog with open and close animations,
+  command palette.
+- OTP, animated number stats, Temporal calendar with month/year jump, dropzone,
+  sortable list with FLIP motion, sortable table, animated chart, page/card
+  transitions.
+- Extras: progress bar/dots, breadcrumbs, pill + underline tabs, range slider,
+  color picker, quantity selector, weather card, glass cards, code block with
+  copy, skeleton lazy loading and infinite scroll.
 - Mobile layout tuned for narrow phones (around 390–430px wide, safe-area
   insets) and current Firefox/Chromium.
 - `?lang=en-US` (or the PT/EN switch) previews English; `?lang=pt-BR` returns
@@ -377,6 +424,7 @@ src/
     toast.js dialog.js sidebar.js fab.js command-palette.js
     autocomplete.js otp-input.js number-flow.js carousel.js sortable.js
     calendar.js dropzone.js table.js chart.js dock.js ripple.js
+    tooltip.js tabs.js quantity.js infinite-scroll.js copy.js
 playground/
   index.html playground.css playground.js
 scripts/

@@ -108,7 +108,7 @@ svg {
 .wts-row {
   display: flex;
   align-items: center;
-  gap: var(--wts-space-2);
+  gap: var(--wts-space-3);
   flex-wrap: wrap;
 }
 
