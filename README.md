@@ -63,6 +63,22 @@ import { toast, setWtsLocale } from '/vendor/wts-ui/wts-ui.min.js';
 `sync.mjs` runs the build automatically and copies both bundles next to the
 source tree.
 
+#### Gzipped size
+
+Measured from the current build (`node scripts/build.mjs` prints the live gzip
+sizes on every run):
+
+| Asset | Minified | Gzip | Brotli |
+|---|---|---|---|
+| `dist/wts-ui.min.css` | 130.0 KiB | 19.7 KiB | 16.0 KiB |
+| `dist/wts-ui.min.js` | 170.1 KiB | 34.8 KiB | 28.1 KiB |
+| **CSS + JS** | **300.1 KiB** | **54.4 KiB** | **44.1 KiB** |
+| Fira Code WOFF2 subsets (`src/fonts/`) | 48.4 KiB | — (already compressed) | — |
+| **Full runtime (CSS + JS + fonts)** | **348.5 KiB** | **≈ 103 KiB** | — |
+
+The generated `playground/standalone.js` (playground only, not shipped to
+consumers) is 46.0 KiB gzipped.
+
 ### Tests
 
 ```sh
@@ -506,7 +522,14 @@ yours; the playground translates its own copy through `playground.js`.
 
 ## Playground
 
-Open `/playground/` after `node scripts/serve.mjs`. It includes:
+Open `/playground/` after `node scripts/serve.mjs`. GitHub's file viewer does
+not render `playground/index.html` live (it shows the source, and
+`raw.githubusercontent.com` serves HTML as `text/plain`), so open it locally
+with the server or `file://` after the build, or use the published **GitHub
+Pages** copy at <https://wthiagos.github.io/wts-ui/playground/> (free for
+public repositories). `.github/workflows/pages.yml` builds the bundles, stages
+the playground plus the CSS/fonts it needs, and deploys to Pages on every push
+to `main`. It includes:
 
 - PT / EN switch in the header (saved in `localStorage` when available).
 - Glass topbar, concave-notch dock with dot above the active icon, sidebar,
