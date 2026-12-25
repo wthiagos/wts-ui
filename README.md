@@ -70,14 +70,14 @@ sizes on every run):
 
 | Asset | Minified | Gzip | Brotli |
 |---|---|---|---|
-| `dist/wts-ui.min.css` | 130.0 KiB | 19.7 KiB | 16.0 KiB |
-| `dist/wts-ui.min.js` | 170.1 KiB | 34.8 KiB | 28.1 KiB |
-| **CSS + JS** | **300.1 KiB** | **54.4 KiB** | **44.1 KiB** |
+| `dist/wts-ui.min.css` | 133.4 KiB | 20.2 KiB | 16.5 KiB |
+| `dist/wts-ui.min.js` | 177.7 KiB | 36.5 KiB | 29.6 KiB |
+| **CSS + JS** | **311.1 KiB** | **56.7 KiB** | **46.1 KiB** |
 | Fira Code WOFF2 subsets (`src/fonts/`) | 48.4 KiB | — (already compressed) | — |
-| **Full runtime (CSS + JS + fonts)** | **348.5 KiB** | **≈ 103 KiB** | — |
+| **Full runtime (CSS + JS + fonts)** | **359.5 KiB** | **≈ 105 KiB** | — |
 
 The generated `playground/standalone.js` (playground only, not shipped to
-consumers) is 46.0 KiB gzipped.
+consumers) is 47.9 KiB gzipped.
 
 ### Tests
 
@@ -169,7 +169,10 @@ import { setWtsLocale } from 'wts-ui/i18n';
 | `wts-ui/infinite-scroll` | `<wts-infinite-scroll>` (`addItems()`, `setLoading()`, `setComplete()`) |
 | `wts-ui/copy` | `copyCode()` for `.wts-code` copy buttons |
 | `wts-ui/ripple` | `createRipple()`, `getRippleGeometry()` (auto-bound on `.wts-btn`/FAB/ring) |
-| `wts-ui/collapse` | `<wts-collapse heading="…" open>` + `WtsCollapse` |
+| `wts-ui/lightbox` | `openLightbox()`, `closeLightbox()`, `enhanceLightboxes()` |
+| `wts-ui/numeric-input` | `sanitizeNumericInput(raw, decimals, maxIntDigits)` / options object |
+| `wts-ui/accordion` | `enhanceAccordion()`, `enhanceAccordions()` for animated `.wts-accordion-item` details |
+| `wts-ui/collapse` | `<wts-collapse heading="…" open>` + `WtsCollapse` (animated panel) |
 | `wts-ui/sidenav` | `enhanceSidenavs()`, `toggleSidenav()` for fixed `.wts-sidenav` |
 | `wts-ui/popover` | `enhancePopovers()`, `openPopover()`, `closePopover()`, `togglePopover()` |
 | `wts-ui/scrollspy` | `enhanceScrollspy()` for `.wts-scrollspy` |
@@ -180,7 +183,7 @@ import { setWtsLocale } from 'wts-ui/i18n';
 | `wts-ui/number-flow` | `<wts-number-flow>` + `formatNumber()` |
 | `wts-ui/carousel` | `<wts-carousel>` |
 | `wts-ui/sortable` | `<wts-sortable>` |
-| `wts-ui/calendar` | `<wts-calendar>` + date helpers |
+| `wts-ui/calendar` | `<wts-calendar>` + date/view/marked-day helpers |
 | `wts-ui/dropzone` | `<wts-dropzone>` + `formatBytes()` |
 | `wts-ui/table` | `enhanceTable()`, `compareCells()` |
 | `wts-ui/chart` | `prepareChart()`, `replayChart()` |
@@ -242,16 +245,28 @@ import { setWtsLocale } from 'wts-ui/i18n';
 - **Toast** (`toast()`): Sonner-style **3D stack** — newer toasts sit in front,
   older ones recede upward with reduced scale/opacity behind it (up to 4).
   Hover or keyboard focus expands the stack into a readable column. Includes
-  info/success/danger types, auto-dismiss, a smaller close icon, ARIA live host
-  and motion-safe enter/leave animations.
+  info/success/danger types, auto-dismiss, a centered close icon, ARIA live
+  host and motion-safe enter/leave animations. Geometric corner accents follow
+  each toast type's border color.
 - **Dialog** (`dialog.wts-dialog`): native `<dialog>` with backdrop click close,
   Esc, declarative open/close triggers, and **animated open + close**
   (dialog + backdrop; respects `prefers-reduced-motion`).
+- **Lightbox** (`openLightbox()` / `[data-wts-lightbox]`): native-dialog media
+  preview with title, caption, optional side panel node, backdrop/Esc close,
+  localized close label and `enhanceLightboxes()` delegation. `dialog.wts-lightbox`
+  reuses the dialog theme and geometric border.
 - **Command palette** (`<wts-command-palette>`): cmdk-style search with
   grouped results, keyboard navigation, Ctrl/Cmd+K shortcut, accessible
   combobox/listbox attributes.
 - **Button, field, select, textarea, checkbox/radio, badge, chip, card,
-  empty state** (`.wts-*` classes) with disabled, busy and focus states.
+  empty state, stat cards** (`.wts-*` classes) with disabled, busy and focus
+  states. Stat cards use `.wts-stats` + `.wts-stat` with
+  `.wts-stat-value` / `.wts-stat-label`, plus `.wts-stats-ledger` for dense
+  dashboard summaries (auto-fit columns wrap inside narrow cards without
+  clipping values) and `.is-lead` for the primary figure.
+- **Numeric input sanitizer** (`sanitizeNumericInput()`): enforces decimal
+  places (comma or dot), optional integer digit limits and optional leading
+  minus for form inputs; shared by host apps instead of reimplementing masks.
 - **Button ripple**: clicking `.wts-btn`, the FAB trigger or a FAB action plays
   a “drop of water” ripple inside the button using WAAPI + `clip-path` — no
   inline styles, clipped to the rounded shape without hiding tooltips.
@@ -262,6 +277,7 @@ import { setWtsLocale } from 'wts-ui/i18n';
   `.wts-check` remains available for native controls.
 - **Button shapes/states**: default pill, `.wts-btn-rounded` (10px),
   `.wts-btn-sharp` (4px), `.wts-btn-soft`, `.wts-btn-outline`, `.wts-btn-lg`,
+  `.wts-btn-xs` (compact mono), `.wts-btn-link` (text-only teal),
   `.wts-btn-block`, animated disabled/opacity transitions, `aria-busy` spinner,
   buttons with `.wts-badge`, and `.wts-ring-btn` (battery/percentage ring).
 
@@ -355,11 +371,15 @@ import { setWtsLocale } from 'wts-ui/i18n';
   and the pie chart clips its canvas to an inscribed octagon so the silhouette
   is visibly polygonal. Standard (rounded) mode keeps the original circles and
   pills; set `data-wts-shape="rounded"` on `<html>`. **Chart**: in geometric
-  mode bars lose `rx` and get chamfered top corners via clip-path, dots clip to
-  diamonds, and the smooth curve is hidden in favour of the straight-segment
-  `.wts-chart-line-geo` path (rounded mode shows `.wts-chart-line` and hides
-  the geo path). Geometric clip polygons include a 2px outward bleed so Firefox
-  never clips straight right/bottom borders or box edges at fractional scales.
+  mode bars lose `rx` and get chamfered top corners via clip-path, chart dots
+  should be `<polygon class="wts-chart-dot" points="...">` diamond markers
+  (circle elements do not reliably honor CSS clipping), and the smooth curve is
+  hidden in favour of the straight-segment `.wts-chart-line-geo` path (rounded
+  mode shows `.wts-chart-line` and hides the geo path). Geometric clip polygons
+  include a 2px outward bleed so Firefox never clips straight right/bottom
+  borders or box edges at fractional scales. Corner accent gradients use
+  `background-origin: border-box` so diagonal segments sit exactly on the
+  clipped border edge across buttons, inputs, badges, chips and tables.
 - **Custom color picker** (`<wts-color-picker value="#bd93f9" name="accent" label="Accent">`):
   inline swatch trigger opening a themed fixed panel with saturation/value
   area (pointer + arrow keys), hue slider, hex input, 8 quick presets and close
@@ -396,18 +416,22 @@ import { setWtsLocale } from 'wts-ui/i18n';
   `.is-away/.is-busy/.is-offline`, `.wts-avatar-group` overlap stack).
 - **Accordion** (`.wts-accordion`, `.wts-accordion-item` on native
   `<details>`/`<summary>` with `.wts-accordion-trigger` and
-  `.wts-accordion-panel`); supports exclusive `<details name="…">`.
+  `.wts-accordion-panel`); `enhanceAccordion()` animates open/close height and
+  replicates exclusive `<details name="…">` groups so closing items animate too.
 - **Collapse** (`<wts-collapse heading="…" open>`): custom element with an
   accessible trigger button, `aria-expanded`, hidden panel, `open` property,
-  `wts-collapse-change` event and localized heading fallback.
+  animated height open/close, `wts-collapse-change` event and localized heading
+  fallback.
 - **Popover** (`.wts-popover` + `[data-wts-popover-toggle="id"]`): fixed
   viewport-aware panel (`computeTooltipPosition`), click toggle, outside-click
   and Escape close, focus transfer, `aria-expanded`/`aria-controls` wiring.
-- **Scrollspy** (`.wts-scrollspy` with `#section` links): rAF-throttled scroll
+- **Scrollspy** (`.wts-scrollspy` or `[data-wts-scrollspy]` with `#section`
+  links, including `.wts-sidenav` rails): rAF-throttled scroll
   tracking sets `aria-current="location"` on the active link and emits
   `wts-scrollspy-change`.
 - **Fixed side navigation** (`.wts-sidenav`): fixed left rail with brand,
-  toggle and icon+label items; `.is-collapsed` shrinks to the icon-only width
+  toggle and icon+label items (the playground adds a grouped, scrollspy-linked
+  instance via `[data-wts-scrollspy]`); `.is-collapsed` shrinks to the icon-only width
   (`--wts-sidenav-collapsed: 68px`) with labels/badges hidden. Driven by
   `toggleSidenav()`/`[data-wts-sidenav-toggle]` plus `enhanceSidenavs()`.
 - **List** (`.wts-list`, `.wts-list-item`, `.wts-list-item-icon`,
@@ -466,11 +490,16 @@ import { setWtsLocale } from 'wts-ui/i18n';
   grid and lazy-loads 12 previous/next years when scrolling to the edges or
   using the “12 previous/next years” buttons. Prev/next month buttons, min/max
   disabled days, keyboard-friendly day buttons, `change`/`wts-date-select` and
-  `wts-month-change` all remain. Uses the modern **Temporal API**
+  `wts-month-change` all remain. `view="YYYY-MM"` sets the initial displayed
+  month without selecting a day; `marked="2026-12-02,2026-12-10"` (or the
+  `markedDates` array/Set property) marks days with a dot plus
+  `data-wts-calendar-marked` and `.is-marked`, for activity calendars and
+  dashboards. Uses the modern **Temporal API**
   (`Temporal.PlainDate`, `Temporal.Now`) instead of `Date`; requires Baseline
   2026 browsers / Node 26. Helpers:
   `toIsoDate()`, `parseIsoDate()` (returns `Temporal.PlainDate | null`),
-  `buildMonthMatrix(year, month1to12, firstDay)`.
+  `buildMonthMatrix(year, month1to12, firstDay)`, `parseViewMonth()`,
+  `parseMarkedDates()`.
 - **Dropzone** (`<wts-dropzone>`): click/drag-drop file picker, file list with
   formatted sizes, `wts-files` event, no upload/network behavior.
 - **Sortable list** (`<wts-sortable>`): pointer/touch drag handle plus
@@ -512,7 +541,8 @@ Every visible/ARIA default has both locales in `src/i18n.js`:
 | Command palette | Paleta de comandos / Buscar comandos… / Nenhum comando encontrado | Command palette / Search commands… / No commands found |
 | OTP | Código de verificação / dígito X de Y | Verification code / digit X of Y |
 | Dropzone | Arraste arquivos… / Ou solte… / Selecionar arquivos | Drag files here… / Or drop files… / Choose files |
-| Calendar | Calendário / Mês anterior / Próximo mês / Limpar data | Calendar / Previous month / Next month / Clear date |
+| Calendar | Calendário / Mês anterior / Próximo mês / Limpar data / Dia com registro | Calendar / Previous month / Next month / Clear data / Day with entries |
+| Lightbox | Visualizar imagem / Fechar imagem | Image preview / Close image |
 | Sortable | Reordenar | Reorder |
 | Autocomplete | Buscar / Nenhuma sugestão / Sugestões de … | Search / No suggestions / Suggestions for … |
 
@@ -522,7 +552,10 @@ yours; the playground translates its own copy through `playground.js`.
 
 ## Playground
 
-Open `/playground/` after `node scripts/serve.mjs`. GitHub's file viewer does
+The desktop playground now has a fixed grouped side navigation rail (with
+scrollspy highlighting and anchors to every component card), and the component
+cards keep their section anchors below the sticky topbar. Open `/playground/`
+after `node scripts/serve.mjs`. GitHub's file viewer does
 not render `playground/index.html` live (it shows the source, and
 `raw.githubusercontent.com` serves HTML as `text/plain`), so open it locally
 with the server or `file://` after the build, or use the published **GitHub
@@ -541,7 +574,7 @@ to `main`. It includes:
   readonly/disabled/invalid states, animated checkboxes/radios and switches.
 - 6-slide carousel, autocomplete + strict combobox toggle, toast 3D stack
   (hover/focus to expand), native dialog with open and close animations,
-  command palette.
+  lightbox preview, stat card/ledger samples, command palette.
 - OTP, animated number stats, Temporal calendar with month/year jump, dropzone,
   sortable list with FLIP motion, sortable table, animated chart, page/card
   transitions.
@@ -626,7 +659,7 @@ src/
     select.js otp-input.js number-flow.js carousel.js sortable.js
     calendar.js dropzone.js table.js chart.js dock.js ripple.js
     tooltip.js tabs.js quantity.js infinite-scroll.js copy.js
-    collapse.js sidenav.js popover.js scrollspy.js pie-chart.js
+    accordion.js collapse.js sidenav.js popover.js scrollspy.js pie-chart.js
     color-picker.js picker.js
 playground/
   index.html playground.css playground.js

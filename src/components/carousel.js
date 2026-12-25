@@ -98,7 +98,10 @@ export class WtsCarousel extends HTMLElementBase {
     }
 
     viewport.append(track);
-    this.append(viewport, prev, next, dots);
+    const stage = document.createElement('div');
+    stage.className = 'wts-carousel-stage';
+    stage.append(prev, viewport, next);
+    this.append(stage, dots);
     this._viewport = viewport;
     this._track = track;
     this._slides = slides;
@@ -218,8 +221,8 @@ export class WtsCarousel extends HTMLElementBase {
   _updateControls() {
     if (!this._viewport) return;
     const { scrollLeft, clientWidth, scrollWidth } = this._viewport;
-    const prevDisabled = scrollLeft <= 1;
-    const nextDisabled = scrollLeft + clientWidth >= scrollWidth - 2;
+    const prevDisabled = scrollLeft <= 4;
+    const nextDisabled = scrollLeft + clientWidth >= scrollWidth - 4;
     if (this._prev) this._prev.disabled = prevDisabled;
     if (this._next) this._next.disabled = nextDisabled;
     if (this._dots) {

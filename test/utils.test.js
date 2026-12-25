@@ -4,10 +4,15 @@ import assert from 'node:assert/strict';
 import { formatNumber } from '../src/components/number-flow.js';
 import { sanitizeOtp } from '../src/components/otp-input.js';
 import {
+  WtsCalendar,
   toIsoDate,
   parseIsoDate,
   buildMonthMatrix,
+  parseMarkedDates,
+  parseViewMonth,
 } from '../src/components/calendar.js';
+import { sanitizeNumericInput } from '../src/components/numeric-input.js';
+import { openLightbox, closeLightbox, enhanceLightboxes } from '../src/components/lightbox.js';
 import { filterCommandItems } from '../src/components/command-palette.js';
 import { formatBytes } from '../src/components/dropzone.js';
 import { compareCells } from '../src/components/table.js';
@@ -91,6 +96,47 @@ test('buildMonthMatrix returns full weeks with Temporal.PlainDate cells and blan
   const mondayFirst = buildMonthMatrix(2026, 12, 1);
   assert.equal(mondayFirst[0][0], null);
   assert.equal(mondayFirst[0][1].day, 1);
+});
+
+test('parseViewMonth validates YYYY-MM view values', () => {
+  assert.deepEqual(parseViewMonth('2026-12'), { year: 2026, month: 12 });
+  assert.equal(parseViewMonth('2026-13'), null);
+  assert.equal(parseViewMonth('2026-1'), null);
+  assert.equal(parseViewMonth(''), null);
+});
+
+test('parseMarkedDates accepts comma, whitespace, array and Set input', () => {
+  assert.deepEqual([...parseMarkedDates('2026-12-02, 2026-12-10 2026-02-30')], [
+    '2026-12-02',
+    '2026-12-10',
+  ]);
+  assert.deepEqual([...parseMarkedDates(['2026-01-01', '', null])], ['2026-01-01']);
+  assert.deepEqual([...parseMarkedDates(new Set(['2026-05-05']))], ['2026-05-05']);
+  assert.deepEqual([...parseMarkedDates('')], []);
+});
+
+test('WtsCalendar markedDates property survives the pre-connect state', () => {
+  const calendar = new WtsCalendar();
+  calendar.markedDates = ['2026-12-24', '2026-12-02', 'invalid'];
+  assert.deepEqual(calendar.markedDates, ['2026-12-02', '2026-12-24']);
+  assert.equal(calendar._markedFromProperty, true);
+  assert.equal(new WtsCalendar().markedDates.length, 0);
+});
+
+test('sanitizeNumericInput enforces decimals and integer digit limits', () => {
+  assert.equal(sanitizeNumericInput('12a34', 0, 3), '123');
+  assert.equal(sanitizeNumericInput('1.2.3', 1), '1.2');
+  assert.equal(sanitizeNumericInput('12,345', { decimals: 2, maxIntDigits: 2 }), '12,34');
+  assert.equal(sanitizeNumericInput('12.9', 0), '129');
+  assert.equal(sanitizeNumericInput('-12,5', { decimals: 1, allowNegative: true }), '-12,5');
+  assert.equal(sanitizeNumericInput('-12,5', 1), '12,5');
+  assert.equal(sanitizeNumericInput(null, 1), '');
+});
+
+test('lightbox helpers are import-safe outside the browser', () => {
+  assert.equal(openLightbox({ src: './sample.png' }), null);
+  assert.doesNotThrow(() => closeLightbox());
+  assert.doesNotThrow(() => enhanceLightboxes());
 });
 
 test('filterCommandItems matches label, hint, group and multiple words', () => {

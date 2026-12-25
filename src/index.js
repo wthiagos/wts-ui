@@ -3,6 +3,8 @@ import './register.js';
 
 export { toast } from './components/toast.js';
 export { openDialog, closeDialog } from './components/dialog.js';
+export { openLightbox, closeLightbox, enhanceLightboxes } from './components/lightbox.js';
+export { sanitizeNumericInput } from './components/numeric-input.js';
 export { WtsSidebar, registerWtsSidebar } from './components/sidebar.js';
 export { WtsFab, registerWtsFab } from './components/fab.js';
 export { WtsNumberFlow, formatNumber, registerWtsNumberFlow } from './components/number-flow.js';
@@ -14,6 +16,8 @@ export {
   toIsoDate,
   parseIsoDate,
   buildMonthMatrix,
+  parseMarkedDates,
+  parseViewMonth,
   registerWtsCalendar,
 } from './components/calendar.js';
 export { WtsDropzone, formatBytes, registerWtsDropzone } from './components/dropzone.js';
@@ -48,6 +52,7 @@ export {
   togglePopover,
 } from './components/popover.js';
 export { enhanceScrollspy } from './components/scrollspy.js';
+export { enhanceAccordion, enhanceAccordions } from './components/accordion.js';
 export {
   WtsPieChart,
   normalizePieSegments,

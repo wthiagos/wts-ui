@@ -1,8 +1,9 @@
 /*
  * wts-ui <wts-calendar> — dependency-free date picker / calendar grid.
  * Attributes: value (YYYY-MM-DD), locale, first-day (0=Sunday), min, max,
- *             prev-label, next-label, weekday-labels
- * Events: change (bubbles) and wts-date-select with { value, date }.
+ *             prev-label, next-label, weekday-labels, marked (ISO dates)
+ * Events: change (bubbles), wts-date-select with { value, date } and
+ *         wts-month-change with { year, month, direction? }.
  */
 import { getStrings, resolveLocale, watchWtsLocale } from '../i18n.js';
 
@@ -45,6 +46,30 @@ export function buildMonthMatrix(year, month, firstDay = 0) {
   return weeks;
 }
 
+export function parseViewMonth(value) {
+  const match = /^(\d{4})-(\d{2})$/.exec(String(value ?? '').trim());
+  if (!match) return null;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  if (!Number.isInteger(year) || !Number.isInteger(month) || month < 1 || month > 12) return null;
+  return { year, month };
+}
+
+export function parseMarkedDates(value) {
+  const raw =
+    value instanceof Set
+      ? [...value]
+      : Array.isArray(value)
+        ? value
+        : String(value ?? '').split(/[\s,]+/);
+  const result = new Set();
+  for (const item of raw) {
+    const iso = toIsoDate(String(item ?? '').trim());
+    if (iso) result.add(iso);
+  }
+  return result;
+}
+
 function svgChevron(direction) {
   const NS = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(NS, 'svg');
@@ -63,13 +88,15 @@ function svgChevron(direction) {
 
 export class WtsCalendar extends HTMLElementBase {
   static get observedAttributes() {
-    return ['value', 'locale', 'first-day', 'min', 'max', 'weekday-labels', 'clearable'];
+    return ['value', 'locale', 'first-day', 'min', 'max', 'weekday-labels', 'clearable', 'marked', 'view'];
   }
 
   constructor() {
     super();
     this._built = false;
     this._selected = '';
+    this._marked = new Set();
+    this._markedFromProperty = false;
     this._uid = `wts-calendar-${++calendarCounter}`;
     const today = Temporal.Now.plainDateISO();
     this._viewYear = today.year;
@@ -95,7 +122,11 @@ export class WtsCalendar extends HTMLElementBase {
     this._selected = parseIsoDate(this.getAttribute('value'))
       ? this.getAttribute('value')
       : '';
-    const initial = parseIsoDate(this._selected) ?? Temporal.Now.plainDateISO();
+    if (!this._markedFromProperty) this._marked = parseMarkedDates(this.getAttribute('marked') ?? '');
+    const initial =
+      parseIsoDate(this._selected) ??
+      parseViewMonth(this.getAttribute('view')) ??
+      Temporal.Now.plainDateISO();
     this._viewYear = initial.year;
     this._viewMonth = initial.month;
 
@@ -169,6 +200,17 @@ export class WtsCalendar extends HTMLElementBase {
         this._selected = '';
       }
     }
+    if (name === 'marked') {
+      this._markedFromProperty = false;
+      this._marked = parseMarkedDates(newValue ?? '');
+    }
+    if (name === 'view') {
+      const parsedView = parseViewMonth(newValue);
+      if (parsedView) {
+        this._viewYear = parsedView.year;
+        this._viewMonth = parsedView.month;
+      }
+    }
     if (name === 'locale') this._applyLocale();
     this._render();
   }
@@ -190,6 +232,20 @@ export class WtsCalendar extends HTMLElementBase {
       return;
     }
     this.setAttribute('value', next);
+  }
+
+  get markedDates() {
+    return [...this._marked].sort();
+  }
+
+  set markedDates(value) {
+    this._markedFromProperty = true;
+    this._marked = parseMarkedDates(value);
+    if (this._built) this._render();
+  }
+
+  get view() {
+    return { year: this._viewYear, month: this._viewMonth };
   }
 
   _locale() {
@@ -228,6 +284,16 @@ export class WtsCalendar extends HTMLElementBase {
     this._viewYear = next.year;
     this._viewMonth = next.month;
     this._render();
+    this.dispatchEvent(
+      new CustomEvent('wts-month-change', {
+        bubbles: true,
+        detail: {
+          year: this._viewYear,
+          month: this._viewMonth,
+          direction: direction < 0 ? -1 : 1,
+        },
+      })
+    );
   }
 
   _monthLabel(year, month, locale) {
@@ -561,14 +627,19 @@ export class WtsCalendar extends HTMLElementBase {
           button.dataset.wtsCalendarDay = iso;
           button.setAttribute('data-wts-calendar-day', iso);
           button.textContent = String(day.day);
-          try {
-            button.setAttribute(
-              'aria-label',
-              day.toLocaleString(locale, { dateStyle: 'full' })
-            );
-          } catch {
-            button.setAttribute('aria-label', iso);
+          const marked = this._marked.has(iso);
+          if (marked) {
+            button.classList.add('is-marked');
+            button.setAttribute('data-wts-calendar-marked', 'true');
           }
+          let ariaLabel = iso;
+          try {
+            ariaLabel = day.toLocaleString(locale, { dateStyle: 'full' });
+          } catch {
+            ariaLabel = iso;
+          }
+          if (marked) ariaLabel = `${ariaLabel} — ${strings['calendar.marked']}`;
+          button.setAttribute('aria-label', ariaLabel);
           if (iso === todayIso) button.setAttribute('aria-current', 'date');
           button.setAttribute('aria-pressed', iso === this._selected ? 'true' : 'false');
           if ((min && iso < min) || (max && iso > max)) button.disabled = true;
