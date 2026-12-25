@@ -7,15 +7,21 @@ local-first projects (starting with [gym-obsidian](../gym-obsidian) and the
 - **No runtime dependencies**, no framework, no build step.
 - **Plain ES modules + external CSS**, with light DOM custom elements (`<wts-*>`).
 - **Dracula tokens first**, easy to theme through `--wts-*` custom properties.
+- **Bundled Fira Code** (SIL OFL 1.1) with programming ligatures enabled,
+  self-hosted as small WOFF2 subsets (no font CDN requests).
 - **pt-BR + en-US** built in for every component label and ARIA string.
 - **CSP-friendly**: no inline styles or inline event handlers, so it works with
   `style-src 'self'` / `script-src 'self'`.
 - **Playground** in [`playground/`](./playground/index.html) showing every
-  component with a PT / EN switch.
+  component with a PT / EN switch. Open it via `node scripts/serve.mjs`, or
+  directly from the filesystem (`file://`) after `node scripts/build.mjs` —
+  the generated classic `playground/standalone.js` avoids the browser CORS
+  block on ES modules under `file://`.
 
 ## Quick start
 
 ```sh
+node scripts/build.mjs   # also emits playground/standalone.js for file:// use
 node scripts/serve.mjs
 # -> http://127.0.0.1:4321/playground/
 ```
@@ -30,11 +36,16 @@ set `PORT` if 4321 is busy.
 node scripts/build.mjs   # or: npm run build
 ```
 
-Produces two single-line files in `dist/` with no dependencies:
+Produces single-line files in `dist/` plus a classic playground bundle:
 
-- `dist/wts-ui.min.css` — all four stylesheets concatenated and minified.
+- `dist/wts-ui.min.css` — all stylesheets concatenated and minified.
 - `dist/wts-ui.min.js` — all modules bundled into one self-contained ES module
   (registers every custom element and exports the public helpers).
+- `playground/standalone.js` — classic IIFE bundle with all components plus the
+  playground script; `playground/index.html` loads it with a normal `<script>`
+  so opening the HTML directly from disk works in Firefox and Chromium (ES
+  modules are blocked by CORS under `file://`). `node scripts/build.mjs --out
+  <dir>` writes `wts-ui.playground.js` into `<dir>` instead.
 
 Use them directly in a raw static project:
 
@@ -71,8 +82,10 @@ For projects that cannot or should not install npm packages (for example
 node scripts/sync.mjs ../gym-obsidian/public/vendor/wts-ui
 ```
 
-The target receives the readable `src` tree plus single-line `wts-ui.min.css`
-and `wts-ui.min.js`. Minimal production usage:
+The target receives the readable `src` tree (including `src/fonts/`), plus
+single-line `wts-ui.min.css` and `wts-ui.min.js`. Keep the `fonts/` folder next
+to the CSS files so the relative `url("./fonts/…")` font loads work. Minimal
+production usage:
 
 ```html
 <link rel="stylesheet" href="/vendor/wts-ui/wts-ui.min.css">
@@ -140,6 +153,13 @@ import { setWtsLocale } from 'wts-ui/i18n';
 | `wts-ui/infinite-scroll` | `<wts-infinite-scroll>` (`addItems()`, `setLoading()`, `setComplete()`) |
 | `wts-ui/copy` | `copyCode()` for `.wts-code` copy buttons |
 | `wts-ui/ripple` | `createRipple()`, `getRippleGeometry()` (auto-bound on `.wts-btn`/FAB/ring) |
+| `wts-ui/collapse` | `<wts-collapse heading="…" open>` + `WtsCollapse` |
+| `wts-ui/sidenav` | `enhanceSidenavs()`, `toggleSidenav()` for fixed `.wts-sidenav` |
+| `wts-ui/popover` | `enhancePopovers()`, `openPopover()`, `closePopover()`, `togglePopover()` |
+| `wts-ui/scrollspy` | `enhanceScrollspy()` for `.wts-scrollspy` |
+| `wts-ui/pie-chart` | `<wts-pie-chart>` + `normalizePieSegments()`, `pieSlicePath()` |
+| `wts-ui/color-picker` | `<wts-color-picker>` + hex/RGB/HSV helpers |
+| `wts-ui/picker` | `<wts-date-picker>`, `<wts-hour-picker>`, `normalizeHourValue()`, `formatPickerDate()` |
 | `wts-ui/otp` | `<wts-otp>` + `sanitizeOtp()` |
 | `wts-ui/number-flow` | `<wts-number-flow>` + `formatNumber()` |
 | `wts-ui/carousel` | `<wts-carousel>` |
@@ -155,7 +175,11 @@ import { setWtsLocale } from 'wts-ui/i18n';
 ### Foundations
 - `src/tokens.css`: Dracula palette, spacing (4px rhythm), radii, shadows,
   type scale, motion durations/easings, z-index and safe-area-aware bottom
-  offsets.
+  offsets. It also defines the bundled **Fira Code** `@font-face` subsets
+  (`src/fonts/FiraCode-latin*.woff2`, weights 300–700, `font-display: swap`)
+  and `--wts-font-features: "calt" 1, "liga" 1`; UI, display and mono all use
+  Fira Code with contextual/common ligatures enabled. License:
+  `src/fonts/OFL.txt` (SIL OFL 1.1).
 - `src/base.css`: box sizing, focus-visible, selection, headings, utilities,
   inline SVG `.wts-icon`.
 - `src/motion.css`: page/card entrance, lift, press, toast/dialog/dock/chart
@@ -172,13 +196,19 @@ import { setWtsLocale } from 'wts-ui/i18n';
   **concave notch cut into the dock surface itself** under the active item
   (`27×22px` radii, close to a circular scoop), plus a small dot sitting inside
   the notch above the icon with clear spacing (`aria-current="page"` or
-  `.is-active`). `src/components/dock.js` measures the active item and sets
-  `--wts-notch-x`; the registered `@property` lets the cutout slide smoothly
-  between items. Without JS it stays a clean pill. Use it for 3–5 primary
-  destinations. Hovering any dock item wiggles its icon and adds an accent
-  drop-shadow.
-- **Sidebar** (`<wts-sidebar>`): left/right drawer with backdrop, Esc close,
-  focus trap, focus restore and scroll lock — for complex menus.
+  `.is-active`). A purple accent lip traces the curve just inside the cutout
+  (no straight rule across the opening). `src/components/dock.js` measures the
+  active item, sets `--wts-notch-x` and marks the dock with
+  `data-wts-has-notch` (a data attribute rather than a class so the class/aria
+  MutationObserver does not retrigger itself); the registered `@property` lets
+  the cutout and lip slide smoothly between items. In geometric mode the
+  notch becomes an angular trapezoid polygon with a theme-colored outline.
+  Without JS it stays a clean pill. Use it for 3–5 primary destinations.
+  Hovering any dock item wiggles its icon and adds an accent drop-shadow.
+- **Sidebar / drawer** (`<wts-sidebar>`): left/right drawer with backdrop, Esc
+  close, focus trap, focus restore and scroll lock — for complex menus. In
+  geometric mode each side gets its own polygon border (right side cuts its
+  left corners, left side cuts its right corners).
 - **Expandable FAB** (`<wts-fab>`): floating action button with a smaller
   18px icon that expands child actions in a **radial fan around the trigger**
   (top-left arc). The trigger changes color, border and glow shadow when open,
@@ -229,7 +259,8 @@ import { setWtsLocale } from 'wts-ui/i18n';
 
 ### Additional components and patterns
 - **Switch** (`.wts-switch` + `.wts-switch-track`): animated toggle with
-  checked/disabled/focus states.
+  checked/disabled/focus states; add `.wts-switch-geo` for a chamfered
+  geometric track/thumb variant.
 - **Progress** (`progress.wts-progress`, `.wts-progress-dots`): native animated
   progress bar and dot step indicator.
 - **Breadcrumb** (`.wts-breadcrumb`): accessible ordered list trail.
@@ -253,27 +284,124 @@ import { setWtsLocale } from 'wts-ui/i18n';
 - **Input states**: default, filled, placeholder, password/email types,
   `readonly`, `disabled`, `aria-invalid="true"` + `.wts-field-message.is-error`,
   floating-label focus/filled/autofill states, and `:has()` reinforcement in
-  addition to the sibling selectors. The playground demonstrates them all as
-  floating-label fields.
+  addition to the sibling selectors. Invalid fields turn both the border and
+  floating label to `--wts-danger` (also while focused). The playground
+  demonstrates them all as floating-label fields.
 - **Styled select** (`<wts-select>`): custom single-select combobox replacing
   native dropdown chrome. Reads `<option>` children or `items`; renders a
   themed trigger, animated glass panel, check mark on selected item, keyboard
-  navigation and `change` / `wts-select` events. It is strict by design
-  (only list values) while `<wts-autocomplete>` stays free-text by default.
+  navigation and `change` / `wts-select` events. Options are spaced with a
+  4px panel gap; hover/active uses a neutral surface while the selected option
+  keeps the tinted accent background + purple text/check (and a brighter tint
+  when hovered/focused). It is strict by design (only list values) while
+  `<wts-autocomplete>` stays free-text by default.
 - **Themes** (`src/themes.css`, `src/theme.js`): switch between **Dracula**
   (default), a neutral **dark** theme, a **light/white** theme and **Ubuntu
   dark** via `setWtsTheme('dark' | 'light' | 'ubuntu' | 'dracula')` or
   `data-wts-theme` on `<html>`. Playground has a 4-swatch switcher with
   persistence (and `?theme=light` support).
-- **Geometric variants**: chamfered `.wts-btn-geo` buttons, `.wts-geo-field` /
-  `.wts-geo-input` polygon inputs, `.wts-geo-chip`, and an arrow-ribbon
+- **Geometric variants (default)**: chamfered `.wts-btn-geo` buttons, `.wts-geo-field` /
+  `.wts-geo-input` polygon inputs, `.wts-geo-chip`, an arrow-ribbon
   `.wts-geo-ribbon` / `.wts-geo-segment` set for Powerline-like status/progress
-  strips.
+  strips, and `.wts-switch-geo` for a hexagonal-track/octagonal-thumb switch.
+  **Geometric mode is the default** for the whole kit: all geometric rules are
+  scoped with `:root:not([data-wts-shape="rounded"])`. Set
+  `data-wts-shape="rounded"` on `<html>` (or turn off the playground topbar
+  **Geométrico** switch / use `?shape=rounded`) to restore the former rounded
+  circles and pills; `?shape=geometric` and the default remain polygonal.
+  Every existing component has a polygon counterpart — buttons,
+  inputs/textareas/floating fields (via layered
+  unclipped pseudo borders), selects/panels, cards, tabs, badges, calendar,
+  toast, dialog, dock, sidebar, dropzone, progress, tooltip, carousel, tables,
+  article/prose and FAB/ring controls. **Everything circular becomes a
+  polygon**: octagons for icon buttons, FAB trigger/actions, radio buttons
+  (with inner diamond, `border-radius: 0`), weather/dropzone icons, colour
+  swatches, color picker trigger and ring button (with a conic polygon gauge);
+  diamond/honeycomb dots for carousel, progress, dock and badge indicators;
+  hexagonal tracks for switches and the range slider; polygon theme and
+  colour-token swatches in the playground; octagonal pie chart canvas and
+  legend swatches; polygon calendar dialogs/options, side navigation, popover,
+  accordion/collapse, list rows and sortable rows.
+- **Card and control cut borders**: cards/panels/list rows use layered
+  `::before`/`::after` polygon outline + fill and `filter: drop-shadow()` on
+  the host (plain clip-path clips box-shadow and borders), with the theme-tinted
+  `--wts-shape-border`. Direct-clipped controls (buttons, inputs, selects,
+  calendar buttons/options, tabs container, badges/chips, code/table/toast,
+  picker fields, etc.) draw diagonal theme-coloured border segments in the
+  clip-path cut corners using background gradients, complementing their normal
+  straight borders; octagonal shapes get four corner segments. Calendar days
+  only show diagonal borders when a visible hover/selected fill is present.
+  In geometric mode the dock notch becomes an angular trapezoid polygon with a
+  theme-coloured outline; sidebar panels use side-aware polygon corners (left
+  drawer cuts right corners, right drawer cuts left corners); the calendar
+  selected-day hover uses a brighter accent blend instead of the neutral hover
+  surface; list-row hover fills the clipped `::after` polygon (not a rectangle);
+  and the pie chart clips its canvas to an inscribed octagon so the silhouette
+  is visibly polygonal. Standard (rounded) mode keeps the original circles and
+  pills; set `data-wts-shape="rounded"` on `<html>`. **Chart**: in geometric
+  mode bars lose `rx` and get chamfered top corners via clip-path, dots clip to
+  diamonds, and the smooth curve is hidden in favour of the straight-segment
+  `.wts-chart-line-geo` path (rounded mode shows `.wts-chart-line` and hides
+  the geo path). Geometric clip polygons include a 2px outward bleed so Firefox
+  never clips straight right/bottom borders or box edges at fractional scales.
+- **Custom color picker** (`<wts-color-picker value="#bd93f9" name="accent" label="Accent">`):
+  inline swatch trigger opening a themed fixed panel with saturation/value
+  area (pointer + arrow keys), hue slider, hex input, 8 quick presets and close
+  button. No native OS color dialog; emits `input`/`change`/`wts-color-change`,
+  keeps a hidden named input and exposes color conversion helpers.
+- **Date picker** (`<wts-date-picker name="date" label="Date" clearable>`): field
+  with trigger and clear button; opens a fixed panel with `<wts-calendar>`,
+  Today/Clear/Close actions, min/max forwarding, localized display and
+  `change`/`wts-date-change`/`wts-date-clear` events. Clearing resets the
+  calendar selection/view to today and closes the panel.
+- **Hour picker** (`<wts-hour-picker name="hour" label="Hour" clearable>`): field
+  with a 24-hour polygon grid (6×4 desktop, 4×6 mobile), selected state,
+  clear/reset, hidden input and `change`/`wts-hour-change`/`wts-hour-clear`.
+- **Calendar reset**: `<wts-calendar clearable>` shows a header clear `×`
+  button; `reset()` clears selection, returns the view to today and emits
+  `change` + `wts-date-clear`.
 - **Article component**: `.wts-article` card (media, badges, meta, title,
   excerpt, footer/actions), `.wts-article-compact` row variant,
   `.wts-article-list` stack, plus `.wts-prose` reader typography for article
   bodies (headings, links, quotes, lists, code, hr). Designed for news feeds
   like `news-briefs`.
+- **Containers, grid and panels**: `.wts-container` (max-width gutter wrapper),
+  `.wts-section`, `.wts-grid` (responsive auto-fit), `.wts-grid-2/3/4` and
+  `.wts-grid-span-*`, plus `.wts-panel` / `.wts-panel-head` / `.wts-panel-title`.
+- **Input group and form adornments**: `.wts-input-group` joins inputs,
+  selects, `.wts-input-group-addon` labels and buttons with merged radii; wrap
+  an input in `.wts-form-adorn` with `.wts-form-adorn-prefix` or
+  `.wts-form-adorn-suffix` for inline icons/text.
+- **Button group** (`.wts-btn-group`, `.wts-btn-group-vertical`): joined
+  buttons with `aria-pressed="true"` active state.
+- **Chips**: `.wts-chip`, `.wts-chip-row`, clickable `.wts-chip-toggle`
+  (`aria-pressed`), removable `.wts-chip-remove`.
+- **Avatar** (`.wts-avatar` + `-sm/-lg/-xl`, `.wts-avatar-status` with
+  `.is-away/.is-busy/.is-offline`, `.wts-avatar-group` overlap stack).
+- **Accordion** (`.wts-accordion`, `.wts-accordion-item` on native
+  `<details>`/`<summary>` with `.wts-accordion-trigger` and
+  `.wts-accordion-panel`); supports exclusive `<details name="…">`.
+- **Collapse** (`<wts-collapse heading="…" open>`): custom element with an
+  accessible trigger button, `aria-expanded`, hidden panel, `open` property,
+  `wts-collapse-change` event and localized heading fallback.
+- **Popover** (`.wts-popover` + `[data-wts-popover-toggle="id"]`): fixed
+  viewport-aware panel (`computeTooltipPosition`), click toggle, outside-click
+  and Escape close, focus transfer, `aria-expanded`/`aria-controls` wiring.
+- **Scrollspy** (`.wts-scrollspy` with `#section` links): rAF-throttled scroll
+  tracking sets `aria-current="location"` on the active link and emits
+  `wts-scrollspy-change`.
+- **Fixed side navigation** (`.wts-sidenav`): fixed left rail with brand,
+  toggle and icon+label items; `.is-collapsed` shrinks to the icon-only width
+  (`--wts-sidenav-collapsed: 68px`) with labels/badges hidden. Driven by
+  `toggleSidenav()`/`[data-wts-sidenav-toggle]` plus `enhanceSidenavs()`.
+- **List** (`.wts-list`, `.wts-list-item`, `.wts-list-item-icon`,
+  `.wts-list-item-content`, `.wts-list-item-title`, `.wts-list-item-meta`,
+  `.wts-list-item-end`): works with anchors or buttons; supports
+  `aria-current="true"`/`.is-active`.
+- **Pie chart** (`<wts-pie-chart>`): accessible SVG pie with `<title>` per
+  slice and legend; set `segments = [{ label, value, color? }]`, optional
+  `label` aria text, localized fallback label; helpers
+  `normalizePieSegments()` and `pieSlicePath()`.
 - **Floating-label input** (`.wts-float-field`): CSS-only notch animation —
   label starts centered and floats to cut the top border on focus or when
   filled. Wrap an input and label with `placeholder=" "` (required for the
@@ -316,12 +444,15 @@ import { setWtsLocale } from 'wts-ui/i18n';
   hidden form value, `wts-complete` event.
 - **Number flow** (`<wts-number-flow>`): requestAnimationFrame counter using
   `Intl.NumberFormat`, tabular numerals, reduced-motion aware.
-- **Calendar** (`<wts-calendar>`): dependency-free month grid with **month and
-  year selects** to jump directly between months/years, prev/next buttons,
-  min/max, keyboard-friendly day buttons, locale-aware names,
-  `change`/`wts-date-select` and `wts-month-change`.
-  Uses the modern **Temporal API** (`Temporal.PlainDate`, `Temporal.Now`)
-  instead of `Date`; requires Baseline 2026 browsers / Node 26. Helpers:
+- **Calendar** (`<wts-calendar>`): dependency-free month grid with custom
+  **month and year picker dialogs**. The month trigger opens a **4×3** grid of
+  the 12 localized months; the year trigger starts with **12 years** in a 4×3
+  grid and lazy-loads 12 previous/next years when scrolling to the edges or
+  using the “12 previous/next years” buttons. Prev/next month buttons, min/max
+  disabled days, keyboard-friendly day buttons, `change`/`wts-date-select` and
+  `wts-month-change` all remain. Uses the modern **Temporal API**
+  (`Temporal.PlainDate`, `Temporal.Now`) instead of `Date`; requires Baseline
+  2026 browsers / Node 26. Helpers:
   `toIsoDate()`, `parseIsoDate()` (returns `Temporal.PlainDate | null`),
   `buildMonthMatrix(year, month1to12, firstDay)`.
 - **Dropzone** (`<wts-dropzone>`): click/drag-drop file picker, file list with
@@ -365,7 +496,7 @@ Every visible/ARIA default has both locales in `src/i18n.js`:
 | Command palette | Paleta de comandos / Buscar comandos… / Nenhum comando encontrado | Command palette / Search commands… / No commands found |
 | OTP | Código de verificação / dígito X de Y | Verification code / digit X of Y |
 | Dropzone | Arraste arquivos… / Ou solte… / Selecionar arquivos | Drag files here… / Or drop files… / Choose files |
-| Calendar | Calendário / Mês anterior / Próximo mês | Calendar / Previous month / Next month |
+| Calendar | Calendário / Mês anterior / Próximo mês / Limpar data | Calendar / Previous month / Next month / Clear date |
 | Sortable | Reordenar | Reorder |
 | Autocomplete | Buscar / Nenhuma sugestão / Sugestões de … | Search / No suggestions / Suggestions for … |
 
@@ -395,10 +526,24 @@ Open `/playground/` after `node scripts/serve.mjs`. It includes:
   `<wts-select>`, range slider, color picker, quantity selector, weather card,
   glass cards, code block with copy, skeleton lazy loading, infinite scroll,
   geometric ribbon/buttons/input and article card + prose.
+- New components: containers/grid/panels, input group + form adornments,
+  accordion + `<wts-collapse>`, avatars, chips, button group, popover,
+  scrollspy, fixed collapsible side nav, list and octagonal pie chart; custom
+  `<wts-color-picker>`, `<wts-date-picker>` (clear/reset) and `<wts-hour-picker>`;
+  calendar month/year picker dialogs (4×3 months; lazy 12-year batches) with a
+  clearable/reset option.
 - Topbar switcher for **Dracula / dark / light / Ubuntu dark** themes (plus
-  `?theme=light`), persisted locally.
-- Mobile layout tuned for narrow phones (around 390–430px wide, safe-area
-  insets) and current Firefox/Chromium.
+  `?theme=light`), persisted locally; the swatches sit on a transparent group
+  with no pill background.
+- **Geometric mode is the default**; the topbar **Geométrico** switch is on by
+  default and turning it off sets `data-wts-shape="rounded"` on `<html>` to
+  restore circles/pills (`?shape=rounded` also works; `?shape=geometric` forces
+  default). A persistent `.wts-switch-geo` demo remains in Toggles.
+- Sidebar demo includes **Esquerda / Direita** buttons to switch the drawer
+  side live; the existing topbar menu button opens it from whichever side is
+  selected.
+- Mobile layout tuned for narrow phones (around 360–430px wide, safe-area
+  insets, compact topbar without clipping) and current Firefox/Chromium.
 - `?lang=en-US` (or the PT/EN switch) previews English; `?lang=pt-BR` returns
   to Portuguese.
 
@@ -452,13 +597,17 @@ are credited for inspiration only.
 src/
   tokens.css themes.css base.css components.css motion.css wts-ui.css
   theme.js i18n.js register.js index.js
+  fonts/ (FiraCode-latin*.woff2 + OFL.txt)
   components/
     toast.js dialog.js sidebar.js fab.js command-palette.js autocomplete.js
     select.js otp-input.js number-flow.js carousel.js sortable.js
     calendar.js dropzone.js table.js chart.js dock.js ripple.js
     tooltip.js tabs.js quantity.js infinite-scroll.js copy.js
+    collapse.js sidenav.js popover.js scrollspy.js pie-chart.js
+    color-picker.js picker.js
 playground/
   index.html playground.css playground.js
+  standalone.js (generated by build; classic bundle for file://)
 scripts/
   serve.mjs sync.mjs build.mjs
 test/
@@ -471,7 +620,10 @@ generated by `node scripts/build.mjs` and gitignored.
 
 ## Scope and roadmap
 
-- Private personal package; add a license before sharing publicly or publishing.
+- The repository is MIT licensed (`LICENSE`). The npm package stays
+  `"private": true` so it is not published to npm accidentally. Fira Code is
+  redistributed under SIL OFL 1.1 (`src/fonts/OFL.txt`); upstream MIT/Apache/
+  CC-BY inspiration notices are in `src/fonts/`/README credits.
 - Next integration step: apply tokens + shell components to `gym-obsidian` and
   the `news-briefs` theme, then add components only where both projects need
   them.

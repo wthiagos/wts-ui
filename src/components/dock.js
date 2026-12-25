@@ -10,6 +10,7 @@ export function updateDockNotch(dock) {
     '.wts-dock-item[aria-current="page"], .wts-dock-item.is-active'
   );
   if (!active) {
+    dock.removeAttribute('data-wts-has-notch');
     dock.style.removeProperty('--wts-notch-x');
     return;
   }
@@ -18,6 +19,9 @@ export function updateDockNotch(dock) {
   if (dockRect.width === 0 || itemRect.width === 0) return;
   const x = itemRect.left - dockRect.left + itemRect.width / 2;
   dock.style.setProperty('--wts-notch-x', `${Math.round(x * 10) / 10}px`);
+  // Use a data attribute (not class) so the MutationObserver watching class
+  // changes on dock descendants does not retrigger itself forever.
+  dock.setAttribute('data-wts-has-notch', '');
 }
 
 export function enhanceDock(dock) {

@@ -13,7 +13,7 @@
 </head>
 <body class="demo-page">
   <header class="wts-topbar">
-    <a class="wts-brand" href="#overview">
+    <a class="wts-brand" href="#overview" aria-label="wts-ui playground">
       <span class="wts-brand-mark" aria-hidden="true">W</span>
       <span class="wts-brand-text">wts-ui <span class="wts-muted">/ playground</span></span>
     </a>
@@ -24,6 +24,11 @@
         <button class="demo-theme-btn demo-theme-light" type="button" data-set-theme="light" aria-pressed="false" aria-label="Light" data-i18n-aria-label="theme.light"></button>
         <button class="demo-theme-btn demo-theme-ubuntu" type="button" data-set-theme="ubuntu" aria-pressed="false" aria-label="Ubuntu dark" data-i18n-aria-label="theme.ubuntu"></button>
       </div>
+      <label class="wts-switch demo-shape-switch">
+        <input type="checkbox" id="demo-shape-toggle" checked aria-label="Modo geométrico" data-i18n-aria-label="shape.aria">
+        <span class="wts-switch-track" aria-hidden="true"></span>
+        <span data-i18n="shape.geometric">Geométrico</span>
+      </label>
       <div class="demo-locale" role="group" aria-label="Idioma / Language" data-i18n-aria-label="locale.group">
         <button class="demo-locale-btn" type="button" data-set-locale="pt-BR" aria-pressed="true" aria-label="Português (Brasil)">PT</button>
         <button class="demo-locale-btn" type="button" data-set-locale="en-US" aria-pressed="false" aria-label="English (US)">EN</button>
@@ -137,7 +142,7 @@
 
         <article class="wts-card wts-stack">
           <h3 data-i18n="calendar.title">Calendário</h3>
-          <wts-calendar id="demo-calendar" value="2026-12-24" min="2026-12-01" max="2026-12-31"></wts-calendar>
+          <wts-calendar id="demo-calendar" value="2026-12-24" min="2026-12-01" max="2026-12-31" clearable></wts-calendar>
           <p class="wts-muted wts-small"><span data-i18n="calendar.selected">Selecionado</span>: <strong id="calendar-value">2026-12-24</strong></p>
         </article>
 
@@ -172,6 +177,7 @@
             <rect class="wts-chart-bar" x="350" y="46" width="34" height="104" rx="6"/>
             <rect class="wts-chart-bar" x="420" y="76" width="34" height="74" rx="6"/>
             <path class="wts-chart-line" d="M87 68 C120 54 135 92 157 82 S195 110 227 96 S280 76 297 84 S330 62 367 58 S410 76 437 66"/>
+            <path class="wts-chart-line-geo" d="M87 68 L157 82 L227 96 L297 84 L367 58 L437 66"/>
             <circle class="wts-chart-dot" cx="87" cy="68" r="4"/>
             <circle class="wts-chart-dot" cx="157" cy="82" r="4"/>
             <circle class="wts-chart-dot" cx="227" cy="96" r="4"/>
@@ -331,6 +337,7 @@
           <label class="wts-switch"><input type="checkbox" checked><span class="wts-switch-track" aria-hidden="true"></span><span data-i18n="toggles.notifications">Notificações</span></label>
           <label class="wts-switch"><input type="checkbox"><span class="wts-switch-track" aria-hidden="true"></span><span data-i18n="toggles.offline">Modo offline</span></label>
           <label class="wts-switch"><input type="checkbox" checked disabled><span class="wts-switch-track" aria-hidden="true"></span><span data-i18n="toggles.disabled">Desabilitado</span></label>
+          <label class="wts-switch wts-switch-geo"><input type="checkbox" checked><span class="wts-switch-track" aria-hidden="true"></span><span data-i18n="toggles.geometric">Switch geométrico</span></label>
         </article>
 
         <article class="wts-card wts-stack">
@@ -378,10 +385,10 @@
             <input class="wts-range" type="range" min="0" max="100" value="62" aria-label="Volume" data-i18n-aria-label="controls.volume">
           </label>
           <div class="wts-row">
-            <label class="wts-color-field">
-              <input class="wts-color" type="color" value="#bd93f9" aria-label="Cor de destaque" data-i18n-aria-label="controls.accentColor">
-              <span data-i18n="controls.accent">Cor de destaque</span>
-            </label>
+          <div class="wts-color-field">
+            <wts-color-picker id="demo-color" value="#bd93f9" label="Cor de destaque" data-i18n-label="controls.accentColor"></wts-color-picker>
+            <span data-i18n="controls.accent">Cor de destaque</span>
+          </div>
             <div class="wts-quantity" role="group" aria-label="Quantidade" data-i18n-aria-label="controls.quantity">
               <button class="wts-qty-btn" type="button" data-wts-qty="-1" aria-label="Diminuir" data-i18n-aria-label="controls.decrease">−</button>
               <input class="wts-qty-input" type="number" value="3" min="0" max="10" aria-label="Quantidade" data-i18n-aria-label="controls.quantity">
@@ -466,6 +473,7 @@ toast('Saved', { type: 'success' });</code></pre>
         <article class="wts-card wts-stack">
           <h3 data-i18n="geo.title">Geométricos</h3>
           <p class="wts-muted wts-small" data-i18n="geo.description">Cantos chanfrados, fita em setas e campo em polígono.</p>
+          <p class="wts-muted wts-small" data-i18n="geo.modeHint">Ative “Geométrico” no topo para aplicar cortes chanfrados a todos os componentes.</p>
           <div class="wts-geo-ribbon" role="group" aria-label="Fita geométrica" data-i18n-aria-label="geo.ribbonAria">
             <span class="wts-geo-segment">gym-obsidian</span>
             <span class="wts-geo-segment is-pink">feat/design-scenario</span>
@@ -531,6 +539,170 @@ toast('Saved', { type: 'success' });</code></pre>
             <button class="wts-btn wts-tip" type="button" data-tip="Tooltip à direita" data-i18n-data-tip="tooltips.right" data-tip-pos="right" data-i18n="tooltips.right">Direita</button>
           </div>
         </article>
+
+        <article class="wts-card wts-stack">
+          <h3 data-i18n="layout.title">Containers, grid e painel</h3>
+          <p class="wts-muted wts-small" data-i18n="layout.note">Grid responsivo com painéis.</p>
+          <div class="wts-grid wts-grid-3">
+            <div class="wts-panel"><strong data-i18n="layout.panel1">Painel A</strong><span class="wts-muted wts-small">01</span></div>
+            <div class="wts-panel"><strong data-i18n="layout.panel2">Painel B</strong><span class="wts-muted wts-small">02</span></div>
+            <div class="wts-panel"><strong data-i18n="layout.panel3">Painel C</strong><span class="wts-muted wts-small">03</span></div>
+          </div>
+        </article>
+
+        <article class="wts-card wts-stack">
+          <h3 data-i18n="inputGroup.title">Input group e adornos</h3>
+          <label class="wts-form-adorn">
+            <span class="wts-form-adorn-prefix wts-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.2-4.2"/></svg>
+            </span>
+            <input class="wts-input" type="search" placeholder="Buscar" data-i18n-placeholder="inputGroup.search" aria-label="Buscar" data-i18n-aria-label="inputGroup.search">
+          </label>
+          <div class="wts-input-group">
+            <span class="wts-input-group-addon">R$</span>
+            <input class="wts-input" type="text" value="22,00" aria-label="Carga" data-i18n-aria-label="inputGroup.load">
+            <button class="wts-btn wts-btn-primary" type="button" data-i18n="inputGroup.add">Adicionar</button>
+          </div>
+        </article>
+
+        <article class="wts-card wts-stack">
+          <h3 data-i18n="accordion.title">Accordion e collapse</h3>
+          <div class="wts-accordion">
+            <details class="wts-accordion-item" name="demo-accordion" open>
+              <summary class="wts-accordion-trigger" data-i18n="accordion.q1">Como funcionam os temas?</summary>
+              <div class="wts-accordion-panel" data-i18n="accordion.a1">Tokens CSS com Dracula, dark, light e Ubuntu.</div>
+            </details>
+            <details class="wts-accordion-item" name="demo-accordion">
+              <summary class="wts-accordion-trigger" data-i18n="accordion.q2">Posso usar sem build?</summary>
+              <div class="wts-accordion-panel" data-i18n="accordion.a2">Sim: CSS externo e ES modules vanilla.</div>
+            </details>
+          </div>
+          <wts-collapse heading="Detalhes do collapse" data-i18n-heading="collapse.heading">
+            <p data-i18n="collapse.body">Conteúdo recolhível com botão acessível e aria-expanded.</p>
+          </wts-collapse>
+        </article>
+
+        <article class="wts-card wts-stack">
+          <h3 data-i18n="avatar.title">Avatares e chips</h3>
+          <div class="wts-row">
+            <span class="wts-avatar wts-avatar-lg" aria-label="Gym Log">GL</span>
+            <span class="wts-avatar">ML<span class="wts-avatar-status" aria-hidden="true"></span></span>
+            <span class="wts-avatar wts-avatar-sm">A</span>
+            <span class="wts-avatar-group">
+              <span class="wts-avatar wts-avatar-sm">P</span>
+              <span class="wts-avatar wts-avatar-sm">C</span>
+              <span class="wts-avatar wts-avatar-sm">+3</span>
+            </span>
+          </div>
+          <div class="wts-chip-row">
+            <button class="wts-chip wts-chip-toggle" type="button" aria-pressed="true" data-i18n="chips.forca">Força</button>
+            <button class="wts-chip wts-chip-toggle" type="button" aria-pressed="false" data-i18n="chips.cardio">Cardio</button>
+            <span class="wts-chip"><span data-i18n="chips.tag">Cardio</span><button class="wts-chip-remove" type="button" aria-label="Remover" data-i18n-aria-label="chips.remove">&times;</button></span>
+          </div>
+        </article>
+
+        <article class="wts-card wts-stack">
+          <h3 data-i18n="btngroup.title">Button group</h3>
+          <div class="wts-btn-group" role="group" aria-label="Período" data-i18n-aria-label="btngroup.aria">
+            <button class="wts-btn" type="button" aria-pressed="true" data-i18n="btngroup.day">Dia</button>
+            <button class="wts-btn" type="button" aria-pressed="false" data-i18n="btngroup.week">Semana</button>
+            <button class="wts-btn" type="button" aria-pressed="false" data-i18n="btngroup.month">Mês</button>
+          </div>
+        </article>
+
+        <article class="wts-card wts-stack">
+          <h3 data-i18n="popover.title">Popover</h3>
+          <p class="wts-muted wts-small" data-i18n="popover.desc">Painel interativo posicionado pelo viewport.</p>
+          <div class="wts-row">
+            <button class="wts-btn wts-btn-soft" type="button" data-wts-popover-toggle="demo-popover" data-i18n="popover.open">Abrir popover</button>
+          </div>
+        </article>
+
+        <article class="wts-card wts-stack">
+          <h3 data-i18n="scrollspy.title">Scrollspy</h3>
+          <nav class="wts-scrollspy" aria-label="Seções da página" data-i18n-aria-label="scrollspy.aria">
+            <a href="#overview" data-i18n="scrollspy.overview">Visão geral</a>
+            <a href="#components" data-i18n="scrollspy.components">Componentes</a>
+            <a href="#extra" data-i18n="scrollspy.extra">Extras</a>
+            <a href="#motion" data-i18n="scrollspy.motion">Movimento</a>
+          </nav>
+        </article>
+
+        <article class="wts-card wts-stack">
+          <h3 data-i18n="sidenav.title">Side nav fixa</h3>
+          <p class="wts-muted wts-small" data-i18n="sidenav.desc">Navegação lateral fixa que colapsa para apenas ícones.</p>
+          <div class="demo-sidenav-frame">
+            <nav class="wts-sidenav demo-sidenav-contained" id="demo-sidenav" aria-label="Navegação lateral" data-i18n-aria-label="sidenav.aria">
+                <div class="wts-sidenav-head">
+                <span class="wts-sidenav-brand">
+                  <span class="wts-brand-mark" aria-hidden="true">W</span>
+                  <span class="wts-sidenav-brand-text" data-i18n="sidenav.brand">wts-ui</span>
+                </span>
+                <button class="wts-sidenav-toggle" type="button" data-wts-sidenav-toggle="demo-sidenav" aria-expanded="true" aria-label="Recolher navegação" data-i18n-aria-label="sidenav.toggle" data-expanded-label="Recolher navegação" data-i18n-data-expanded-label="sidenav.toggle" data-collapsed-label="Abrir navegação" data-i18n-data-collapsed-label="sidenav.expand">
+                  <span class="wts-sidenav-toggle-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>
+                  </span>
+                </button>
+              </div>
+              <div class="wts-sidenav-nav">
+                <span class="wts-sidenav-group" data-i18n="sidenav.group">Principal</span>
+                <a class="wts-sidenav-item" href="#overview" aria-current="page" title="Visão geral" data-i18n-title="sidenav.overview">
+                  <span class="wts-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5L12 4l8 7.5"/><path d="M6.5 10v9h11v-9"/></svg></span>
+                  <span class="wts-sidenav-label" data-i18n="sidenav.overview">Visão geral</span>
+                  <span class="wts-badge wts-badge-accent wts-sidenav-badge">3</span>
+                </a>
+                <a class="wts-sidenav-item" href="#components" title="Componentes" data-i18n-title="sidenav.components">
+                  <span class="wts-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/></svg></span>
+                  <span class="wts-sidenav-label" data-i18n="sidenav.components">Componentes</span>
+                </a>
+                <a class="wts-sidenav-item" href="#extra" title="Extras" data-i18n-title="sidenav.extra">
+                  <span class="wts-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg></span>
+                  <span class="wts-sidenav-label" data-i18n="sidenav.extra">Extras</span>
+                </a>
+              </div>
+              <div class="wts-sidenav-foot"><span class="wts-sidenav-foot-text" data-i18n="sidenav.foot">Projeto local</span></div>
+            </nav>
+          </div>
+        </article>
+
+        <article class="wts-card wts-stack">
+          <h3 data-i18n="list.title">Lista</h3>
+          <ul class="wts-list">
+            <li>
+              <a class="wts-list-item" href="#components" aria-current="true">
+                <span class="wts-list-item-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 7h12M6 12h12M6 17h8"/></svg></span>
+                <span class="wts-list-item-content"><span class="wts-list-item-title" data-i18n="list.item1.title">Supino reto com halteres</span><span class="wts-list-item-meta" data-i18n="list.item1.meta">Peito · 3 séries · 22 kg</span></span>
+                <span class="wts-list-item-end" data-i18n="list.item1.end">Hoje</span>
+              </a>
+            </li>
+            <li>
+              <a class="wts-list-item" href="#components">
+                <span class="wts-list-item-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 7h12M6 12h12M6 17h8"/></svg></span>
+                <span class="wts-list-item-content"><span class="wts-list-item-title" data-i18n="list.item2.title">Remada curvada</span><span class="wts-list-item-meta" data-i18n="list.item2.meta">Costas · 3 séries · 30 kg</span></span>
+                <span class="wts-list-item-end" data-i18n="list.item2.end">Ontem</span>
+              </a>
+            </li>
+            <li>
+              <a class="wts-list-item" href="#components">
+                <span class="wts-list-item-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 7h12M6 12h12M6 17h8"/></svg></span>
+                <span class="wts-list-item-content"><span class="wts-list-item-title" data-i18n="list.item3.title">Agachamento livre</span><span class="wts-list-item-meta" data-i18n="list.item3.meta">Pernas · 4 séries · 44 kg</span></span>
+                <span class="wts-list-item-end" data-i18n="list.item3.end">Seg</span>
+              </a>
+            </li>
+          </ul>
+        </article>
+
+        <article class="wts-card wts-stack">
+          <h3 data-i18n="pie.title">Gráfico de pizza</h3>
+          <wts-pie-chart id="demo-pie" label="Distribuição de treino por grupo muscular" data-i18n-label="pie.aria"></wts-pie-chart>
+        </article>
+
+        <article class="wts-card wts-stack">
+          <h3 data-i18n="pickers.title">Date picker e hour picker</h3>
+          <p class="wts-muted wts-small" data-i18n="pickers.desc">Campos com painel próprio e botão de limpar/resetar.</p>
+          <wts-date-picker id="demo-date-picker" name="session-date" value="2026-12-24" min="2026-12-01" max="2026-12-31" label="Data do treino" data-i18n-label="pickers.date" placeholder="Escolha uma data" data-i18n-placeholder="pickers.datePlaceholder"></wts-date-picker>
+          <wts-hour-picker id="demo-hour-picker" name="session-hour" value="07" label="Hora do treino" data-i18n-label="pickers.hour" placeholder="Escolha uma hora" data-i18n-placeholder="pickers.hourPlaceholder"></wts-hour-picker>
+        </article>
       </div>
     </section>
 
@@ -543,11 +715,11 @@ toast('Saved', { type: 'success' });</code></pre>
         <button class="wts-btn wts-btn-sm" type="button" id="replay-page" data-i18n="motion.replayPage">Repetir entrada</button>
       </div>
       <div class="demo-grid">
-        <article class="wts-card wts-lift wts-enter">
+        <article class="wts-card wts-lift wts-enter wts-stack">
           <h3 data-i18n="motion.c1.title">Transições curtas</h3>
           <p class="wts-muted wts-small" data-i18n="motion.c1.body">Página, cartões e hover usam apenas transform e opacity. Tudo respeita prefers-reduced-motion.</p>
         </article>
-        <article class="wts-card wts-press">
+        <article class="wts-card wts-press wts-stack">
           <h3 data-i18n="motion.c2.title">Pressão tátil</h3>
           <p class="wts-muted wts-small" data-i18n="motion.c2.body">Botões e itens do dock respondem ao toque com escala discreta e foco visível.</p>
           <div class="wts-row">
@@ -560,7 +732,8 @@ toast('Saved', { type: 'success' });</code></pre>
           <h3 data-i18n="typography.title">Tipografia e tokens</h3>
           <span class="wts-eyebrow">Eyebrow</span>
           <p class="demo-type-xl" data-i18n="typography.sample">Aa — título e números</p>
-          <p class="wts-muted wts-small" data-i18n="typography.note">Uma família, hierarquia por peso e tamanho.</p>
+          <p class="wts-muted wts-small" data-i18n="typography.note">Fira Code (SIL OFL), com ligaduras de programação e hierarquia por peso e tamanho.</p>
+          <p class="demo-ligatures" aria-label="Exemplo de ligaduras"><code>a =&gt; b !== c &lt;= d -&gt; e</code></p>
           <p class="wts-tabular" data-i18n="typography.numbers">1.234,56 kg · 57 min · RPE 8</p>
         </article>
         <article class="wts-card">
@@ -625,6 +798,10 @@ toast('Saved', { type: 'success' });</code></pre>
     <div class="wts-stack-sm demo-sidebar-note">
       <span class="wts-label" data-i18n="sidebar.complexLabel">Menus complexos</span>
       <p class="wts-muted wts-small" data-i18n="sidebar.complexBody">Use sidebars para menus longos; o dock fica para 3–5 destinos principais.</p>
+      <div class="wts-row demo-sidebar-side" role="group" aria-label="Lado da sidebar" data-i18n-aria-label="sidebar.sideGroup">
+        <button class="wts-btn wts-btn-sm" type="button" data-sidebar-side="left" aria-pressed="false" data-i18n="sidebar.left">Esquerda</button>
+        <button class="wts-btn wts-btn-sm" type="button" data-sidebar-side="right" aria-pressed="true" data-i18n="sidebar.right">Direita</button>
+      </div>
       <label class="wts-check wts-check-animated"><input class="wts-check-input" type="checkbox" checked><span class="wts-check-box" aria-hidden="true"></span><span data-i18n="sidebar.theme">Manter tema Dracula</span></label>
     </div>
   </wts-sidebar>
@@ -647,6 +824,14 @@ toast('Saved', { type: 'success' });</code></pre>
 
   <wts-command-palette id="demo-palette" shortcut="k"></wts-command-palette>
 
-  <script type="module" src="./playground.js"></script>
+  <div class="wts-popover" id="demo-popover" hidden data-popover-pos="bottom">
+    <h4 class="wts-popover-title" data-i18n="popover.heading">Filtros salvos</h4>
+    <p class="wts-popover-body" data-i18n="popover.body">Escolha um período ou feche com Esc.</p>
+    <div class="wts-popover-actions">
+      <button class="wts-btn wts-btn-sm" type="button" data-wts-popover-close data-i18n="popover.close">Fechar</button>
+    </div>
+  </div>
+
+  <script src="./standalone.js"></script>
 </body>
 </html>

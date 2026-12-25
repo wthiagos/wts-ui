@@ -118,7 +118,8 @@
   .wts-chart .wts-chart-bar:nth-of-type(5) { animation-delay: 160ms; }
   .wts-chart .wts-chart-bar:nth-of-type(6) { animation-delay: 200ms; }
 
-  .wts-chart .wts-chart-line {
+  .wts-chart .wts-chart-line,
+  .wts-chart .wts-chart-line-geo {
     stroke-dasharray: 1;
     stroke-dashoffset: 1;
     animation: wts-chart-draw 900ms var(--wts-ease-out) 180ms both;

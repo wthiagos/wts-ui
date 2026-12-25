@@ -7,6 +7,7 @@
 import { getStrings, resolveLocale, watchWtsLocale } from '../i18n.js';
 
 const HTMLElementBase = globalThis.HTMLElement ?? class {};
+let calendarCounter = 0;
 
 export function toIsoDate(value) {
   if (!value) return '';
@@ -55,24 +56,30 @@ function svgChevron(direction) {
   svg.setAttribute('stroke-linejoin', 'round');
   svg.setAttribute('aria-hidden', 'true');
   const path = document.createElementNS(NS, 'path');
-  path.setAttribute('d', direction < 0 ? 'M15 6l-6 6 6 6' : 'M9 6l6 6-6 6');
+  path.setAttribute('d', direction < 0 ? 'M15 6l-6 6 6 6' : direction > 1 ? 'M6 9l6 6 6-6' : 'M9 6l6 6-6 6');
   svg.append(path);
   return svg;
 }
 
 export class WtsCalendar extends HTMLElementBase {
   static get observedAttributes() {
-    return ['value', 'locale', 'first-day', 'min', 'max', 'weekday-labels'];
+    return ['value', 'locale', 'first-day', 'min', 'max', 'weekday-labels', 'clearable'];
   }
 
   constructor() {
     super();
     this._built = false;
     this._selected = '';
+    this._uid = `wts-calendar-${++calendarCounter}`;
     const today = Temporal.Now.plainDateISO();
     this._viewYear = today.year;
     this._viewMonth = today.month; // 1-based
     this._autoAria = false;
+    this._dialog = null;
+    this._pickerOpen = null;
+    this._lastPickerTrigger = null;
+    this._yearStart = today.year - 5;
+    this._yearEnd = this._yearStart + 11;
   }
 
   connectedCallback() {
@@ -100,6 +107,17 @@ export class WtsCalendar extends HTMLElementBase {
     box.addEventListener('click', (event) => {
       const target = event.target;
       if (!(target instanceof Element)) return;
+      if (target.closest('[data-wts-calendar-clear]')) {
+        event.preventDefault();
+        this.reset({ focus: true });
+        return;
+      }
+      const picker = target.closest('[data-wts-calendar-picker]');
+      if (picker) {
+        event.preventDefault();
+        this._openPicker(picker.getAttribute('data-wts-calendar-picker') === 'year' ? 'year' : 'month');
+        return;
+      }
       const nav = target.closest('[data-wts-calendar-nav]');
       if (nav) {
         const direction = Number(nav.getAttribute('data-wts-calendar-nav'));
@@ -126,43 +144,17 @@ export class WtsCalendar extends HTMLElementBase {
       );
     });
 
-    box.addEventListener('change', (event) => {
-      const target = event.target;
-      if (!(target instanceof HTMLSelectElement)) return;
-      let focusSelector = null;
-      if (target.matches('[data-wts-calendar-month]')) {
-        const month = Number(target.value);
-        if (Number.isInteger(month) && month >= 1 && month <= 12) {
-          this._viewMonth = month;
-          focusSelector = '[data-wts-calendar-month]';
-        }
-      } else if (target.matches('[data-wts-calendar-year]')) {
-        const year = Number(target.value);
-        if (Number.isInteger(year)) {
-          this._viewYear = year;
-          focusSelector = '[data-wts-calendar-year]';
-        }
-      }
-      if (!focusSelector) return;
-      this._render();
-      this._box.querySelector(focusSelector)?.focus?.();
-      this.dispatchEvent(
-        new CustomEvent('wts-month-change', {
-          bubbles: true,
-          detail: { year: this._viewYear, month: this._viewMonth },
-        })
-      );
-    });
-
     this._render();
     this._unwatchLocale = watchWtsLocale(this, () => {
       this._applyLocale();
       this._render();
+      if (this._dialog?.open) this._renderPicker();
     });
   }
 
   disconnectedCallback() {
     this._unwatchLocale?.();
+    if (this._dialog?.open) this._dialog.close();
   }
 
   attributeChangedCallback(name, oldValue, newValue) {
@@ -209,6 +201,24 @@ export class WtsCalendar extends HTMLElementBase {
     return Number.isFinite(parsed) ? Math.min(6, Math.max(0, parsed)) : 0;
   }
 
+  reset(options = {}) {
+    const today = Temporal.Now.plainDateISO();
+    this._selected = '';
+    this._viewYear = today.year;
+    this._viewMonth = today.month;
+    if (!this._built) return;
+    if (this.hasAttribute('value')) {
+      this.removeAttribute('value');
+    } else {
+      this._render();
+    }
+    this.dispatchEvent(new Event('change', { bubbles: true }));
+    this.dispatchEvent(new CustomEvent('wts-date-clear', { bubbles: true, detail: { value: '' } }));
+    if (options.focus) {
+      this._box?.querySelector('[data-wts-calendar-picker="month"]')?.focus?.();
+    }
+  }
+
   _changeMonth(direction) {
     const next = Temporal.PlainDate.from({
       year: this._viewYear,
@@ -218,6 +228,222 @@ export class WtsCalendar extends HTMLElementBase {
     this._viewYear = next.year;
     this._viewMonth = next.month;
     this._render();
+  }
+
+  _monthLabel(year, month, locale) {
+    let name;
+    try {
+      name = Temporal.PlainDate.from({ year, month, day: 1 })
+        .toLocaleString(locale, { month: 'long' });
+    } catch {
+      name = String(month);
+    }
+    return name.charAt(0).toLocaleUpperCase(locale) + name.slice(1);
+  }
+
+  _ensureDialog() {
+    if (this._dialog) return this._dialog;
+    const dialog = document.createElement('dialog');
+    dialog.className = 'wts-calendar-dialog';
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) this._closePicker();
+    });
+    dialog.addEventListener('close', () => {
+      this._pickerOpen = null;
+      this._syncPickerAria();
+      const trigger = this._lastPickerTrigger;
+      this._lastPickerTrigger = null;
+      if (trigger instanceof HTMLElement && trigger.isConnected) trigger.focus();
+    });
+    this._dialog = dialog;
+    this.append(dialog);
+    return dialog;
+  }
+
+  _syncPickerAria() {
+    if (!this._box) return;
+    for (const mode of ['month', 'year']) {
+      const trigger = this._box.querySelector(`[data-wts-calendar-picker="${mode}"]`);
+      if (!trigger) continue;
+      const expanded = Boolean(this._dialog?.open && this._pickerOpen === mode);
+      trigger.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+      trigger.setAttribute('aria-haspopup', 'dialog');
+    }
+  }
+
+  _openPicker(mode) {
+    const dialog = this._ensureDialog();
+    this._pickerOpen = mode === 'year' ? 'year' : 'month';
+    this._lastPickerTrigger = this._box.querySelector(
+      `[data-wts-calendar-picker="${this._pickerOpen}"]`
+    );
+    if (this._pickerOpen === 'year') {
+      this._yearStart = this._viewYear - 5;
+      this._yearEnd = this._yearStart + 11;
+    }
+    this._renderPicker();
+    if (!dialog.open) dialog.showModal();
+    this._syncPickerAria();
+    const selected = dialog.querySelector('.is-selected') ?? dialog.querySelector('button');
+    selected?.focus?.();
+    selected?.scrollIntoView?.({ block: 'nearest' });
+  }
+
+  _closePicker() {
+    if (this._dialog?.open) this._dialog.close();
+  }
+
+  _pickMonth(month) {
+    if (!Number.isInteger(month) || month < 1 || month > 12) return;
+    this._viewMonth = month;
+    this._closePicker();
+    this._render();
+    this._box
+      .querySelector('[data-wts-calendar-picker="month"]')
+      ?.focus?.();
+    this.dispatchEvent(
+      new CustomEvent('wts-month-change', {
+        bubbles: true,
+        detail: { year: this._viewYear, month: this._viewMonth },
+      })
+    );
+  }
+
+  _pickYear(year) {
+    if (!Number.isInteger(year)) return;
+    this._viewYear = year;
+    this._closePicker();
+    this._render();
+    this._box
+      .querySelector('[data-wts-calendar-picker="year"]')
+      ?.focus?.();
+    this.dispatchEvent(
+      new CustomEvent('wts-month-change', {
+        bubbles: true,
+        detail: { year: this._viewYear, month: this._viewMonth },
+      })
+    );
+  }
+
+  _renderPicker() {
+    const dialog = this._dialog;
+    const mode = this._pickerOpen;
+    if (!dialog || !mode) return;
+    const locale = this._locale();
+    const strings = getStrings(this.getAttribute('locale') ?? undefined);
+    const titleId = `${this._uid}-picker-title`;
+    dialog.setAttribute('aria-labelledby', titleId);
+    dialog.replaceChildren();
+
+    const inner = document.createElement('div');
+    inner.className = 'wts-calendar-dialog-inner';
+
+    const header = document.createElement('div');
+    header.className = 'wts-calendar-dialog-head';
+    const title = document.createElement('h2');
+    title.id = titleId;
+    title.textContent = mode === 'month' ? strings['calendar.monthDialog'] : strings['calendar.yearDialog'];
+    const close = document.createElement('button');
+    close.type = 'button';
+    close.className = 'wts-btn wts-btn-icon wts-btn-sm wts-btn-ghost';
+    close.setAttribute('aria-label', strings['calendar.close']);
+    close.textContent = '\u00d7';
+    close.addEventListener('click', () => this._closePicker());
+    header.append(title, close);
+
+    const body = document.createElement('div');
+    body.className = 'wts-calendar-dialog-body';
+
+    if (mode === 'month') {
+      const grid = document.createElement('div');
+      grid.className = 'wts-calendar-month-grid';
+      grid.setAttribute('role', 'group');
+      grid.setAttribute('aria-label', strings['calendar.month']);
+      for (let month = 1; month <= 12; month += 1) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'wts-calendar-option wts-calendar-month-option';
+        button.dataset.month = String(month);
+        const selected = month === this._viewMonth;
+        button.classList.toggle('is-selected', selected);
+        button.setAttribute('aria-pressed', selected ? 'true' : 'false');
+        button.textContent = this._monthLabel(this._viewYear, month, locale);
+        button.addEventListener('click', () => this._pickMonth(month));
+        grid.append(button);
+      }
+      body.append(grid);
+    } else {
+      const scroll = document.createElement('div');
+      scroll.className = 'wts-calendar-year-scroll';
+      const prev = document.createElement('button');
+      prev.type = 'button';
+      prev.className = 'wts-calendar-load wts-calendar-load-prev';
+      prev.textContent = strings['calendar.prevYears'];
+      prev.addEventListener('click', () => this._loadPreviousYears());
+      const grid = document.createElement('div');
+      grid.className = 'wts-calendar-year-grid';
+      grid.setAttribute('role', 'group');
+      grid.setAttribute('aria-label', strings['calendar.year']);
+      const next = document.createElement('button');
+      next.type = 'button';
+      next.className = 'wts-calendar-load wts-calendar-load-next';
+      next.textContent = strings['calendar.nextYears'];
+      next.addEventListener('click', () => this._loadNextYears());
+      scroll.append(prev, grid, next);
+      scroll.addEventListener('scroll', () => {
+        if (!scroll.isConnected) return;
+        if (scroll.scrollTop <= 16) this._loadPreviousYears();
+        else if (scroll.scrollHeight - scroll.scrollTop - scroll.clientHeight <= 16) {
+          this._loadNextYears();
+        }
+      });
+      body.append(scroll);
+      this._yearScroll = scroll;
+      this._yearGrid = grid;
+      this._renderYearOptions();
+      requestAnimationFrame(() => {
+        const selected = grid.querySelector('.is-selected');
+        selected?.scrollIntoView?.({ block: 'nearest' });
+      });
+    }
+
+    inner.append(header, body);
+    dialog.append(inner);
+    this._syncPickerAria();
+  }
+
+  _renderYearOptions() {
+    const grid = this._yearGrid;
+    if (!grid) return;
+    grid.replaceChildren();
+    for (let year = this._yearStart; year <= this._yearEnd; year += 1) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'wts-calendar-option wts-calendar-year-option';
+      button.dataset.year = String(year);
+      const selected = year === this._viewYear;
+      button.classList.toggle('is-selected', selected);
+      button.setAttribute('aria-pressed', selected ? 'true' : 'false');
+      button.textContent = String(year);
+      button.addEventListener('click', () => this._pickYear(year));
+      grid.append(button);
+    }
+  }
+
+  _loadPreviousYears() {
+    if (!this._yearScroll || !this._yearGrid) return;
+    const scroll = this._yearScroll;
+    const previousHeight = scroll.scrollHeight;
+    const previousTop = scroll.scrollTop;
+    this._yearStart -= 12;
+    this._renderYearOptions();
+    scroll.scrollTop = previousTop + (scroll.scrollHeight - previousHeight);
+  }
+
+  _loadNextYears() {
+    if (!this._yearScroll || !this._yearGrid) return;
+    this._yearEnd += 12;
+    this._renderYearOptions();
   }
 
   _render() {
@@ -256,39 +482,36 @@ export class WtsCalendar extends HTMLElementBase {
     const jump = document.createElement('div');
     jump.className = 'wts-calendar-jump';
 
-    const monthSelect = document.createElement('select');
-    monthSelect.className = 'wts-calendar-select';
-    monthSelect.setAttribute('data-wts-calendar-month', '');
-    monthSelect.setAttribute('aria-label', strings['calendar.month']);
-    for (let month = 1; month <= 12; month += 1) {
-      const option = document.createElement('option');
-      option.value = String(month);
-      let name;
-      try {
-        name = Temporal.PlainDate.from({ year: this._viewYear, month, day: 1 })
-          .toLocaleString(locale, { month: 'long' });
-      } catch {
-        name = String(month);
-      }
-      option.textContent = name.charAt(0).toLocaleUpperCase(locale) + name.slice(1);
-      option.selected = month === this._viewMonth;
-      monthSelect.append(option);
-    }
+    const monthLabel = this._monthLabel(this._viewYear, this._viewMonth, locale);
+    const monthButton = document.createElement('button');
+    monthButton.type = 'button';
+    monthButton.className = 'wts-calendar-select wts-calendar-month-btn';
+    monthButton.setAttribute('data-wts-calendar-picker', 'month');
+    monthButton.setAttribute('aria-haspopup', 'dialog');
+    monthButton.setAttribute('aria-expanded', 'false');
+    monthButton.setAttribute('aria-label', `${strings['calendar.month']}: ${monthLabel} ${this._viewYear}`);
+    monthButton.append(monthLabel, svgChevron(2));
 
-    const yearSelect = document.createElement('select');
-    yearSelect.className = 'wts-calendar-select';
-    yearSelect.setAttribute('data-wts-calendar-year', '');
-    yearSelect.setAttribute('aria-label', strings['calendar.year']);
-    for (let year = this._viewYear - 10; year <= this._viewYear + 10; year += 1) {
-      const option = document.createElement('option');
-      option.value = String(year);
-      option.textContent = String(year);
-      option.selected = year === this._viewYear;
-      yearSelect.append(option);
-    }
+    const yearButton = document.createElement('button');
+    yearButton.type = 'button';
+    yearButton.className = 'wts-calendar-select wts-calendar-year-btn';
+    yearButton.setAttribute('data-wts-calendar-picker', 'year');
+    yearButton.setAttribute('aria-haspopup', 'dialog');
+    yearButton.setAttribute('aria-expanded', 'false');
+    yearButton.setAttribute('aria-label', `${strings['calendar.year']}: ${this._viewYear}`);
+    yearButton.append(String(this._viewYear), svgChevron(2));
 
-    jump.append(monthSelect, yearSelect);
+    jump.append(monthButton, yearButton);
     head.append(prev, jump, next);
+    if (this.hasAttribute('clearable') && this.getAttribute('clearable') !== 'false') {
+      const clearButton = document.createElement('button');
+      clearButton.type = 'button';
+      clearButton.className = 'wts-btn wts-btn-icon wts-btn-sm wts-btn-ghost wts-calendar-clear';
+      clearButton.setAttribute('data-wts-calendar-clear', '');
+      clearButton.setAttribute('aria-label', strings['calendar.clear']);
+      clearButton.textContent = '\u00d7';
+      head.append(clearButton);
+    }
 
     const table = document.createElement('table');
     table.className = 'wts-calendar-grid';

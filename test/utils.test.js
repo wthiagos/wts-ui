@@ -20,6 +20,21 @@ import {
   normalizeAutocompleteItems,
   filterAutocompleteItems,
 } from '../src/components/autocomplete.js';
+import {
+  normalizePieSegments,
+  pieSlicePath,
+} from '../src/components/pie-chart.js';
+import {
+  normalizeHexColor,
+  hexToRgb,
+  rgbToHsv,
+  hsvToHex,
+  rgbToHex,
+} from '../src/components/color-picker.js';
+import {
+  normalizeHourValue,
+  formatPickerDate,
+} from '../src/components/picker.js';
 
 test('formatNumber formats decimal and currency values and tolerates bad input', () => {
   assert.equal(formatNumber(1234.5, { locale: 'pt-BR' }), '1.234,5');
@@ -140,6 +155,61 @@ test('autocomplete normalizes accents, strings and object items', () => {
   );
   assert.equal(filterAutocompleteItems(items, 'inexistente').length, 0);
   assert.equal(filterAutocompleteItems(null, 'x').length, 0);
+});
+
+test('pie chart helpers normalize segments and build slice paths', () => {
+  const segments = normalizePieSegments([
+    { label: 'Peito', value: '34' },
+    { label: 'Zero', value: 0 },
+    { label: 'Neg', value: -2 },
+    { label: 'Inválido', value: 'x' },
+    { label: 'Costas', value: 26, color: 'var(--wts-teal)' },
+    null,
+    'Peito',
+  ]);
+  assert.equal(segments.length, 2);
+  assert.deepEqual(
+    segments.map((item) => [item.label, item.value]),
+    [
+      ['Peito', 34],
+      ['Costas', 26],
+    ]
+  );
+  assert.equal(segments[1].color, 'var(--wts-teal)');
+
+  const quarter = pieSlicePath(0, 0.25);
+  assert.match(quarter, /^M 80 80 L /);
+  assert.match(quarter, / A 72 72 0 0 1 /);
+  assert.match(quarter, / Z$/);
+  assert.equal(pieSlicePath(0.5, 0.5), '');
+  assert.equal(pieSlicePath(0.2, 0.1), '');
+  const whole = pieSlicePath(0, 1);
+  assert.equal((whole.match(/ A 72 72 0 1 1 /g) || []).length, 2);
+  assert.equal(normalizePieSegments(null).length, 0);
+});
+
+test('color picker conversions round-trip and normalize hex values', () => {
+  assert.equal(normalizeHexColor('#ABC'), '#aabbcc');
+  assert.equal(normalizeHexColor(' #BD93F9 '), '#bd93f9');
+  assert.equal(normalizeHexColor('not-a-color'), null);
+  assert.deepEqual(hexToRgb('#ff0000'), { r: 255, g: 0, b: 0 });
+  assert.deepEqual(rgbToHsv(255, 0, 0), { h: 0, s: 100, v: 100 });
+  assert.equal(hsvToHex(0, 100, 100), '#ff0000');
+  assert.equal(hsvToHex(120, 100, 50), '#008000');
+  assert.equal(rgbToHex(189, 147, 249), '#bd93f9');
+  const hsv = rgbToHsv(189, 147, 249);
+  assert.equal(hsvToHex(hsv.h, hsv.s, hsv.v), '#bd93f9');
+});
+
+test('picker helpers normalize hours and format dates', () => {
+  assert.equal(normalizeHourValue('7'), '07');
+  assert.equal(normalizeHourValue('07:30'), '07');
+  assert.equal(normalizeHourValue(23), '23');
+  assert.equal(normalizeHourValue(24), null);
+  assert.equal(normalizeHourValue('nope'), null);
+  assert.equal(normalizeHourValue(''), '');
+  assert.equal(formatPickerDate('2026-12-24', 'pt-BR'), '24 de dez. de 2026');
+  assert.equal(formatPickerDate('bad', 'pt-BR'), '');
 });
 
 test('getRippleGeometry centers keyboard ripples and clamps click coordinates', () => {

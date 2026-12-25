@@ -39,6 +39,39 @@ export { enhanceQuantities, stepQuantity } from './components/quantity.js';
 export { WtsInfiniteScroll, registerWtsInfiniteScroll } from './components/infinite-scroll.js';
 export { copyCode } from './components/copy.js';
 export { createRipple, getRippleGeometry } from './components/ripple.js';
+export { WtsCollapse, registerWtsCollapse } from './components/collapse.js';
+export { enhanceSidenavs, toggleSidenav } from './components/sidenav.js';
+export {
+  enhancePopovers,
+  openPopover,
+  closePopover,
+  togglePopover,
+} from './components/popover.js';
+export { enhanceScrollspy } from './components/scrollspy.js';
+export {
+  WtsPieChart,
+  normalizePieSegments,
+  pieSlicePath,
+  registerWtsPieChart,
+} from './components/pie-chart.js';
+export {
+  WtsColorPicker,
+  normalizeHexColor,
+  hexToRgb,
+  rgbToHsv,
+  hsvToRgb,
+  rgbToHex,
+  hsvToHex,
+  registerWtsColorPicker,
+} from './components/color-picker.js';
+export {
+  WtsDatePicker,
+  WtsHourPicker,
+  normalizeHourValue,
+  formatPickerDate,
+  registerWtsDatePicker,
+  registerWtsHourPicker,
+} from './components/picker.js';
 export {
   WTS_LOCALES,
   normalizeLocale,

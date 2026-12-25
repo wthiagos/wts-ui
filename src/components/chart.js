@@ -6,7 +6,7 @@
 export function prepareChart(svg) {
   if (!svg) return svg;
   svg.classList.add('wts-chart');
-  svg.querySelectorAll('.wts-chart-line').forEach((line) => {
+  svg.querySelectorAll('.wts-chart-line, .wts-chart-line-geo').forEach((line) => {
     try {
       line.setAttribute('pathLength', '1');
     } catch {

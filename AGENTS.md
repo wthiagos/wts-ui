@@ -19,6 +19,11 @@ local-first web UI projects (starting with `gym-obsidian` and the
   only concatenates/minifies for deployment.
 - `src/tokens.css` is the single source of truth for palette, type, spacing,
   radii, shadows, motion, and z-index tokens. Components use `--wts-*` tokens.
+  Typography is bundled **Fira Code** (SIL OFL 1.1, `src/fonts/` with
+  `OFL.txt`) with programming ligatures via `--wts-font-features`; new UI text
+  should inherit it, and code/pre use `--wts-font-mono`. Keep font assets
+  self-hosted (no font CDN); `scripts/serve.mjs` sends `.woff2` as
+  `font/woff2`, and `sync.mjs` copies `src/fonts/` into targets.
 - All CSS is external. Never use inline `style=` attributes, inline event
   handlers, or injected `<style>` elements; `gym-obsidian` enforces
   `style-src 'self'` / `script-src 'self'`.
@@ -43,12 +48,84 @@ local-first web UI projects (starting with `gym-obsidian` and the
   dialogs animate both open and close (prefers-reduced-motion respected).
   Code blocks use `.wts-code` + `[data-wts-copy]`; inputs include placeholder,
   password, email, readonly, disabled and invalid states in the playground.
+  Invalid floating fields turn the border and floating label `--wts-danger`;
+  select/autocomplete panels use `gap: 4px` and distinguish selected
+  (accent-soft/accent text) from hover/keyboard active (neutral surface).
 - Sortable FLIP uses `offsetTop` (not transformed rects) so pointer drag never
-  shakes siblings. The dock notch is 27×22px with the dot inside at `top:-8px`.
-  `<wts-select>` provides the styled strict select panel; native `.wts-select`
-  stays as fallback. Themes live in `themes.css` (`dracula` default, `dark`,
-  `light`, `ubuntu`) with `setWtsTheme()`/`data-wts-theme`. Geometric classes
-  and `.wts-article`/`.wts-prose` cover new visual styles and article UIs.
+  shakes siblings. The dock notch is 27×22px with the dot inside at `top:-8px`
+  and a purple accent lip traced inside the cutout via the dock's radial
+  background; never add an inset top highlight to `.wts-dock` itself (it would
+  draw a straight rule across the notch). `dock.js` marks the dock with
+  `data-wts-has-notch` (not a class) because the MutationObserver watches
+  class/aria-current mutations; adding a class inside `updateDockNotch` caused
+  an infinite MutationObserver loop. `<wts-select>` provides the styled strict
+  select panel; native `.wts-select` stays as fallback. Themes live in
+  `themes.css` (`dracula` default, `dark`, `light`, `ubuntu`) with
+  `setWtsTheme()`/`data-wts-theme`. Geometric classes and `.wts-article`/
+  `.wts-prose` cover new visual styles and article UIs. `.wts-switch-geo` is
+  the chamfered switch variant; `[data-wts-shape="geometric"]` applies
+  chamfered geometric counterparts to all existing components and converts
+  every circular element to a polygon (octagon icon buttons/radios/FAB/ring
+  button/weather/dropzone/color, diamond or hex dots, hexagonal switches and
+  slider track/thumb; FAB action uses `::before` face so its tooltip label is
+  not clipped; ring uses a conic polygonal gauge and reads
+  `--wts-ring-progress` from the button). Cards/panels/list rows use layered
+  `::before`/`::after` polygon outline + fill with `filter: drop-shadow` on the
+  host (plain clip-path clips borders and shadows), theme outline via
+  `--wts-shape-border`; sidebar panels use side-aware corner cutouts (left
+  drawer cuts right corners, right drawer cuts left corners); sortable rows use
+  the polygon outline treatment; the dock notch becomes an angular trapezoid
+  polygon with `[data-wts-has-notch]`. Topbar **Geométrico** switch /
+  `?shape=geometric` in the playground. Playground theme/color swatches become
+  polygon octagons too. Floating fields stay unclipped in geometric mode and
+  use layered `::before`/`::after` chamfer borders so labels can float above
+  the field.
+- **Geometric mode is the kit default.** Geometric rules use
+  `:root:not([data-wts-shape="rounded"])`; `data-wts-shape="rounded"` on
+  `<html>` restores the legacy rounded/circle/pill styles, and
+  `data-wts-shape="geometric"` is accepted (same as default). Tests assert the
+  `:root:not([data-wts-shape="rounded"])` selector. The playground shape switch
+  defaults on (geometric); turning it off sets `rounded`, persisted as
+  `rounded|geometric`; legacy stored/query `standard` maps to `rounded`.
+  Radio geometric boxes must explicitly set `border-radius: 0` in addition to
+  the octagon `clip-path` (base radio specificity sets 50%, which would make
+  the intersection a circle). List hover sets the host background transparent
+  and tints only the clipped `::after`; calendar selected-day hover uses an
+  accent blend (neutral hover applies only to unselected days). Pie chart uses
+  a `.wts-pie-chart-canvas` wrapper clipped to an inscribed octagon (the old
+  corner-cut octagon polygon already contained the circle, so it had no visible
+  effect; Firefox also ignores the clip on outer `<svg>` in some cases).
+  Direct-clipped controls draw diagonal theme border segments via
+  `background-image` gradient layers at the cut corners; don't add that layer
+  to normally transparent elements like calendar days, tabs, options, sidebar
+  links or command items (it creates stray slash marks). Octagon elements get
+  four corner gradient segments. `wts-infinite-scroll` and `.demo-infinite-item`
+  get polygon clips too. Geometric clip polygons carry a **2px outward bleed**
+  (e.g. `calc(var(--wts-geo-cut) + 2px) -2px`) so Firefox does not clip 1px
+  right/bottom borders at fractional scales; preserve the bleed when editing
+  clip shapes. `.wts-chart-bar` gets `rx: 0` + chamfered top clip in geometric
+  mode; `.wts-chart-line` hides in favor of `.wts-chart-line-geo` (straight
+  segments; hidden in rounded mode); `.wts-chart-dot` clips to a diamond;
+  `prepareChart()` and motion draw animation include both line paths. Custom
+  color picker (`color-picker.js`, no native OS
+  dialog) and date/hour picker fields (`picker.js`, panels appended to body,
+  reset/clear closes panel) are new exports; `<wts-calendar clearable>` +
+  `reset()` emits `change` + `wts-date-clear`. Sidenav toggle uses a purple
+  button with rotated chevron SVG, hides the brand when collapsed and updates
+  `aria-label` from `data-expanded-label`/`data-collapsed-label`.
+- Sidebar accepts `side="left" | "right"`; the playground demo buttons switch
+  the side live. Keep both sides working through existing CSS attribute
+  selectors.
+- Calendar pickers use custom modal dialogs, not native `<select>`: month
+  trigger opens a 4×3 grid of 12 localized months; year trigger starts with 12
+  years in a 4×3 grid and lazy-loads 12 previous/next years on scroll edges and
+  via top/bottom buttons (`wts-calendar-load-prev/next`). Keep `wts-month-change`
+  events and Temporal-based date helpers. New standalone components:
+  `<wts-collapse>`, `<wts-pie-chart>`, `.wts-sidenav`, `.wts-popover`,
+  `.wts-list`, `.wts-accordion`, `.wts-avatar`, `.wts-btn-group`,
+  `.wts-input-group`/`.wts-form-adorn`, `.wts-grid`/`.wts-panel`; their JS
+  modules live in `src/components/collapse.js`, `sidenav.js`, `popover.js`,
+  `scrollspy.js`, `pie-chart.js` and must stay Node-import-safe.
 - Locale strings live in `src/i18n.js` for both `pt-BR` and `en-US`; new
   components must add both and refresh on `wts-locale-change` / `locale` attr.
 - Floating-label inputs use `.wts-float-field` with an input that has
@@ -56,8 +133,13 @@ local-first web UI projects (starting with `gym-obsidian` and the
 - `<wts-autocomplete>` defaults to free-text autocomplete; `strict` makes it a
   strict combobox. Keep both modes working.
 - `scripts/build.mjs` is the only bundler/minifier: zero dependencies, outputs
-  single-line `dist/wts-ui.min.css` and `dist/wts-ui.min.js` and validates the
-  bundle. Do not commit `dist/`.
+  single-line `dist/wts-ui.min.css` and `dist/wts-ui.min.js`, validates the
+  bundle, and emits classic `playground/standalone.js` for direct `file://`
+  opening (ES modules are CORS-blocked under `file://`). `playground/index.html`
+  loads `./standalone.js` with a classic `<script>`; keep it that way and run
+  `node scripts/build.mjs` after editing library/playground JS. Tests pass
+  `--out <dir>` and expect `wts-ui.playground.js` there instead. Do not commit
+  `dist/` or generated `playground/standalone.js`.
 - Every JS module must be importable in Node for unit tests: guard
   `HTMLElement` / `customElements` usage.
 - All upstream library conversions are original vanilla implementations. Do

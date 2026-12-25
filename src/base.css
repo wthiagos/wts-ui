@@ -20,6 +20,8 @@ body {
   font-family: var(--wts-font-ui);
   font-size: var(--wts-text-base);
   line-height: var(--wts-leading-normal);
+  font-variant-ligatures: contextual common-ligatures;
+  font-feature-settings: var(--wts-font-features);
   color: var(--wts-ink);
   background-color: var(--wts-bg);
   -webkit-font-smoothing: antialiased;

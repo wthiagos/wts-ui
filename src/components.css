@@ -302,6 +302,9 @@ wts-select {
   top: calc(100% + 6px);
   left: 0;
   right: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
   max-height: 240px;
   overflow-y: auto;
   padding: 6px;
@@ -341,15 +344,21 @@ wts-select {
 }
 
 .wts-select-option:hover,
-.wts-select-option.is-active,
-.wts-select-option[aria-selected="true"] {
-  background: var(--wts-accent-soft);
+.wts-select-option.is-active:not(.is-selected) {
+  background: color-mix(in srgb, var(--wts-ink) 9%, var(--wts-surface-2));
   transform: translateX(2px);
 }
 
-.wts-select-option.is-selected {
+.wts-select-option.is-selected,
+.wts-select-option[aria-selected="true"] {
+  background: var(--wts-accent-soft);
   color: var(--wts-accent);
   font-weight: 650;
+}
+
+.wts-select-option.is-selected:hover,
+.wts-select-option.is-selected.is-active {
+  background: color-mix(in srgb, var(--wts-accent) 30%, var(--wts-surface-2));
 }
 
 .wts-select-check {
@@ -603,6 +612,14 @@ wts-select {
   border-color: var(--wts-danger);
 }
 
+.wts-float-field.is-invalid > .wts-float-label,
+.wts-float-field.is-invalid:focus-within > .wts-float-label,
+.wts-float-field.is-invalid > .wts-input:focus + .wts-float-label,
+.wts-float-field:has(> .wts-input[aria-invalid="true"]) > .wts-float-label,
+.wts-float-field:has(> .wts-input[aria-invalid="true"]):focus-within > .wts-float-label {
+  color: var(--wts-danger);
+}
+
 /* Autocomplete / strict combobox */
 wts-autocomplete {
   position: relative;
@@ -622,6 +639,9 @@ wts-autocomplete .wts-float-field {
   top: calc(100% + 6px);
   left: 0;
   right: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
   max-height: 248px;
   overflow-y: auto;
   padding: 6px;
@@ -657,7 +677,7 @@ wts-autocomplete .wts-float-field {
 .wts-autocomplete-option:hover,
 .wts-autocomplete-option.is-active,
 .wts-autocomplete-option[aria-selected="true"] {
-  background: var(--wts-accent-soft);
+  background: color-mix(in srgb, var(--wts-ink) 9%, var(--wts-surface-2));
   transform: translateX(2px);
 }
 
@@ -1111,8 +1131,18 @@ dialog.wts-dialog::backdrop {
   padding: 16px 12px 8px;
   border: 0;
   border-radius: 30px;
-  background: transparent;
-  box-shadow: var(--wts-shadow-glass);
+  /* Accent lip traced just inside the concave notch; the glass layer is masked
+     away over it, so only the curve shows through (no straight top rule). */
+  background: radial-gradient(
+    ellipse var(--wts-notch-width) var(--wts-notch-depth) at var(--wts-notch-x) 0,
+    transparent 0%,
+    transparent 86%,
+    color-mix(in srgb, var(--wts-accent) 70%, transparent) 91%,
+    var(--wts-accent) 95%,
+    var(--wts-accent) 99%,
+    transparent 100%
+  );
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.42);
   --wts-notch-width: 27px;
   --wts-notch-depth: 22px;
   transition: --wts-notch-x var(--wts-dur-slow) var(--wts-ease-out);
@@ -2098,6 +2128,167 @@ wts-calendar {
   min-height: 38px;
 }
 
+.wts-calendar-select {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  cursor: pointer;
+  font-family: inherit;
+  line-height: 1.2;
+}
+
+.wts-calendar-month-btn {
+  flex: 1 1 auto;
+  max-width: none;
+  min-width: 0;
+}
+
+.wts-calendar-year-btn {
+  flex: 0 1 auto;
+  max-width: 112px;
+}
+
+.wts-calendar-select svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  color: var(--wts-muted);
+  transition: transform var(--wts-dur-base) var(--wts-ease-spring);
+}
+
+.wts-calendar-select[aria-expanded="true"] {
+  border-color: var(--wts-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--wts-accent) 22%, transparent);
+}
+
+.wts-calendar-select[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+  color: var(--wts-accent);
+}
+
+/* Month / year picker dialog */
+.wts-calendar-dialog {
+  width: min(360px, calc(100vw - 32px));
+  max-height: min(84vh, 520px);
+  padding: 0;
+  border: 1px solid var(--wts-line);
+  border-radius: var(--wts-radius-lg);
+  background: var(--wts-surface);
+  color: var(--wts-ink);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+}
+
+.wts-calendar-dialog::backdrop {
+  background: var(--wts-scrim);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+
+.wts-calendar-dialog-inner {
+  display: flex;
+  flex-direction: column;
+  max-height: min(84vh, 520px);
+}
+
+.wts-calendar-dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--wts-space-3);
+  padding: var(--wts-space-4) var(--wts-space-4) var(--wts-space-3);
+}
+
+.wts-calendar-dialog-head h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.wts-calendar-dialog-body {
+  padding: 0 var(--wts-space-4) var(--wts-space-4);
+  overflow-y: auto;
+}
+
+.wts-calendar-month-grid,
+.wts-calendar-year-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.wts-calendar-option {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 6px 8px;
+  border: 1px solid var(--wts-line-soft);
+  border-radius: var(--wts-radius-sm);
+  background: var(--wts-surface-2);
+  color: var(--wts-ink);
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 600;
+  line-height: 1.15;
+  text-align: center;
+  cursor: pointer;
+  transition:
+    background-color var(--wts-dur-fast) var(--wts-ease),
+    border-color var(--wts-dur-fast) var(--wts-ease),
+    color var(--wts-dur-fast) var(--wts-ease);
+}
+
+.wts-calendar-option:hover {
+  border-color: var(--wts-line);
+  background: color-mix(in srgb, var(--wts-ink) 8%, var(--wts-surface-2));
+}
+
+.wts-calendar-option.is-selected,
+.wts-calendar-option[aria-pressed="true"] {
+  border-color: var(--wts-accent);
+  background: var(--wts-accent);
+  color: var(--wts-accent-ink);
+  font-weight: 700;
+}
+
+.wts-calendar-year-scroll {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 188px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 2px;
+  scrollbar-width: thin;
+}
+
+.wts-calendar-load {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 100%;
+  min-height: 30px;
+  padding: 5px 8px;
+  border: 1px dashed var(--wts-line);
+  border-radius: var(--wts-radius-xs);
+  background: transparent;
+  color: var(--wts-muted);
+  font: inherit;
+  font-size: 0.76rem;
+  cursor: pointer;
+  transition:
+    border-color var(--wts-dur-fast) var(--wts-ease),
+    color var(--wts-dur-fast) var(--wts-ease);
+}
+
+.wts-calendar-load:hover,
+.wts-calendar-load:focus-visible {
+  border-color: var(--wts-accent);
+  color: var(--wts-ink);
+}
+
 /* ---------- Dropzone ---------- */
 wts-dropzone {
   display: block;
@@ -2307,12 +2498,17 @@ th[aria-sort="descending"] .wts-table-sort::after {
   transform-origin: center bottom;
 }
 
-.wts-chart-line {
+.wts-chart-line,
+.wts-chart-line-geo {
   fill: none;
   stroke: var(--wts-teal);
   stroke-width: 2.5;
   stroke-linejoin: round;
   stroke-linecap: round;
+}
+
+.wts-chart-line-geo {
+  display: none;
 }
 
 .wts-chart-dot {
@@ -2639,6 +2835,38 @@ th[aria-sort="descending"] .wts-table-sort::after {
   cursor: not-allowed;
 }
 
+/* Geometric switch variant: hexagonal track and octagonal thumb. */
+.wts-switch.wts-switch-geo .wts-switch-track {
+  width: 52px;
+  height: 28px;
+  border-radius: 0;
+  clip-path: polygon(calc(9px + 2px) -2px, calc(100% - 9px - 2px) -2px, calc(100% + 2px) 50%, calc(100% - 9px - 2px) calc(100% + 2px), calc(9px + 2px) calc(100% + 2px), -2px 50%);
+}
+
+.wts-switch.wts-switch-geo .wts-switch-track::after {
+  top: 6px;
+  left: 8px;
+  width: 16px;
+  height: 16px;
+  border-radius: 0;
+  clip-path: polygon(calc(30% + 2px) -2px, calc(70% - 2px) -2px, calc(100% + 2px) calc(30% + 2px), calc(100% + 2px) calc(70% - 2px), calc(70% - 2px) calc(100% + 2px), calc(30% + 2px) calc(100% + 2px), -2px calc(70% - 2px), -2px calc(30% + 2px));
+}
+
+.wts-switch.wts-switch-geo input:checked + .wts-switch-track {
+  background: var(--wts-accent);
+  border-color: var(--wts-accent);
+}
+
+.wts-switch.wts-switch-geo input:checked + .wts-switch-track::after {
+  transform: translateX(20px);
+  background: var(--wts-accent-ink);
+}
+
+.wts-switch.wts-switch-geo input:focus-visible + .wts-switch-track {
+  outline: var(--wts-focus-width) solid var(--wts-accent);
+  outline-offset: -4px;
+}
+
 /* ---------- Progress bar, dots and ring button ---------- */
 progress.wts-progress {
   display: block;
@@ -2920,6 +3148,12 @@ progress.wts-progress::-moz-progress-bar {
   border-radius: var(--wts-radius-pill);
   background: var(--wts-surface);
   overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+}
+
+.wts-tabs::-webkit-scrollbar {
+  display: none;
 }
 
 .wts-tab {
@@ -3255,7 +3489,7 @@ wts-infinite-scroll[complete] .wts-infinite-sentinel {
   line-height: 1.1;
   text-decoration: none;
   cursor: pointer;
-  clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+  clip-path: polygon(calc(10px + 2px) -2px, calc(100% + 2px) -2px, calc(100% + 2px) calc(100% - 10px - 2px), calc(100% - 10px - 2px) calc(100% + 2px), -2px calc(100% + 2px), -2px calc(10px + 2px));
   transition:
     filter var(--wts-dur-fast) var(--wts-ease),
     transform var(--wts-dur-fast) var(--wts-ease);
@@ -3288,7 +3522,7 @@ wts-infinite-scroll[complete] .wts-infinite-sentinel {
   display: block;
   padding: 1px;
   background: var(--wts-line);
-  clip-path: polygon(11px 0, 100% 0, 100% calc(100% - 11px), calc(100% - 11px) 100%, 0 100%, 0 11px);
+  clip-path: polygon(calc(11px + 2px) -2px, calc(100% + 2px) -2px, calc(100% + 2px) calc(100% - 11px - 2px), calc(100% - 11px - 2px) calc(100% + 2px), -2px calc(100% + 2px), -2px calc(11px + 2px));
   transition: background-color var(--wts-dur-fast) var(--wts-ease);
 }
 
@@ -3306,7 +3540,7 @@ wts-infinite-scroll[complete] .wts-infinite-sentinel {
   background: var(--wts-surface-2);
   color: var(--wts-ink);
   font: inherit;
-  clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+  clip-path: polygon(calc(10px + 2px) -2px, calc(100% + 2px) -2px, calc(100% + 2px) calc(100% - 10px - 2px), calc(100% - 10px - 2px) calc(100% + 2px), -2px calc(100% + 2px), -2px calc(10px + 2px));
 }
 
 .wts-geo-input::placeholder {
@@ -3372,7 +3606,7 @@ wts-infinite-scroll[complete] .wts-infinite-sentinel {
   font-size: 0.68rem;
   font-weight: 700;
   letter-spacing: 0.04em;
-  clip-path: polygon(7px 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%, 0 7px);
+  clip-path: polygon(calc(7px + 2px) -2px, calc(100% + 2px) -2px, calc(100% + 2px) calc(100% - 7px - 2px), calc(100% - 7px - 2px) calc(100% + 2px), -2px calc(100% + 2px), -2px calc(7px + 2px));
 }
 
 /* ---------- Article card and prose ---------- */
@@ -3588,4 +3822,2292 @@ a.wts-article-title:hover {
   margin: 4px 0;
   border: 0;
   border-top: 1px solid var(--wts-line-soft);
+}
+
+/* ---------- Geometric shape mode ----------
+ * Add data-wts-shape="geometric" to <html> or any ancestor to turn every
+ * existing component into its chamfered, angular counterpart. Individual
+ * components also expose dedicated helpers (.wts-btn-geo, .wts-geo-field,
+ * .wts-geo-ribbon, .wts-geo-chip, .wts-switch-geo).
+ */
+:root:not([data-wts-shape="rounded"]) {
+  --wts-poly-oct: polygon(calc(30% + 2px) -2px, calc(70% - 2px) -2px, calc(100% + 2px) calc(30% + 2px), calc(100% + 2px) calc(70% - 2px), calc(70% - 2px) calc(100% + 2px), calc(30% + 2px) calc(100% + 2px), -2px calc(70% - 2px), -2px calc(30% + 2px));
+  --wts-poly-hex: polygon(calc(9px + 2px) -2px, calc(100% - 9px - 2px) -2px, calc(100% + 2px) 50%, calc(100% - 9px - 2px) calc(100% + 2px), calc(9px + 2px) calc(100% + 2px), -2px 50%);
+  --wts-poly-diamond: polygon(calc(50% + 2px) -2px, calc(50% - 2px) -2px, calc(100% + 2px) calc(50% + 2px), calc(100% + 2px) calc(50% - 2px), calc(50% - 2px) calc(100% + 2px), calc(50% + 2px) calc(100% + 2px), -2px calc(50% - 2px), -2px calc(50% + 2px));
+  --wts-shape-border: color-mix(in srgb, var(--wts-accent) 58%, var(--wts-line));
+}
+
+:root:not([data-wts-shape="rounded"]) :focus-visible {
+  outline-offset: -3px;
+  border-radius: 0;
+}
+
+/* Cards, panels, overlays and popovers */
+:root:not([data-wts-shape="rounded"]) :is(
+  .wts-card,
+  .wts-article,
+  .wts-code,
+  .wts-table-wrap,
+  .wts-empty,
+  .wts-calendar-box,
+  .wts-dropzone,
+  .wts-weather,
+  .wts-toast,
+  .wts-select-panel,
+  .wts-autocomplete-panel,
+  .wts-dialog,
+  .wts-command,
+  .wts-sidebar-panel
+) {
+  --wts-geo-cut: 12px;
+  border-radius: 0;
+  clip-path: polygon(calc(var(--wts-geo-cut) + 2px) -2px, calc(100% + 2px) -2px, calc(100% + 2px) calc(100% - var(--wts-geo-cut) - 2px), calc(100% - var(--wts-geo-cut) - 2px) calc(100% + 2px), -2px calc(100% + 2px), -2px calc(var(--wts-geo-cut) + 2px));
+}
+
+:root:not([data-wts-shape="rounded"]) :is(.wts-tabs:not(.wts-tabs-line), .wts-carousel-viewport) {
+  --wts-geo-cut: 8px;
+  border-radius: 0;
+  clip-path: polygon(calc(var(--wts-geo-cut) + 2px) -2px, calc(100% + 2px) -2px, calc(100% + 2px) calc(100% - var(--wts-geo-cut) - 2px), calc(100% - var(--wts-geo-cut) - 2px) calc(100% + 2px), -2px calc(100% + 2px), -2px calc(var(--wts-geo-cut) + 2px));
+}
+
+:root:not([data-wts-shape="rounded"]) :is(.wts-tooltip, .wts-prose pre, .wts-prose blockquote),
+:root:not([data-wts-shape="rounded"]) .wts-fab-action::after {
+  --wts-geo-cut: 6px;
+  border-radius: 0;
+  clip-path: polygon(calc(var(--wts-geo-cut) + 2px) -2px, calc(100% + 2px) -2px, calc(100% + 2px) calc(100% - var(--wts-geo-cut) - 2px), calc(100% - var(--wts-geo-cut) - 2px) calc(100% + 2px), -2px calc(100% + 2px), -2px calc(var(--wts-geo-cut) + 2px));
+}
+
+/* Floating dock keeps its concave notch, with chamfered outer corners. */
+:root:not([data-wts-shape="rounded"]) .wts-dock {
+  --wts-geo-cut: 14px;
+  border-radius: 0;
+  clip-path: polygon(calc(var(--wts-geo-cut) + 2px) -2px, calc(100% + 2px) -2px, calc(100% + 2px) calc(100% - var(--wts-geo-cut) - 2px), calc(100% - var(--wts-geo-cut) - 2px) calc(100% + 2px), -2px calc(100% + 2px), -2px calc(var(--wts-geo-cut) + 2px));
+}
+
+/* Buttons, triggers, tabs and compact controls */
+:root:not([data-wts-shape="rounded"]) :is(
+  .wts-btn,
+  .wts-ring-btn,
+  .wts-fab-trigger,
+  .wts-fab-action,
+  .wts-carousel-btn,
+  .wts-sidebar-link,
+  .wts-select-trigger,
+  .wts-tab,
+  .wts-sortable-handle,
+  .wts-calendar-select,
+  .wts-calendar-day,
+  .wts-brand-mark,
+  .wts-dropzone-icon,
+  .wts-command-kbd,
+  .wts-select-option,
+  .wts-autocomplete-option,
+  .wts-command-item,
+  .wts-otp-cell,
+  .wts-quantity,
+  .wts-color-field,
+  .wts-qty-btn
+) {
+  --wts-geo-cut: 6px;
+  border-radius: 0;
+  clip-path: polygon(calc(var(--wts-geo-cut) + 2px) -2px, calc(100% + 2px) -2px, calc(100% + 2px) calc(100% - var(--wts-geo-cut) - 2px), calc(100% - var(--wts-geo-cut) - 2px) calc(100% + 2px), -2px calc(100% + 2px), -2px calc(var(--wts-geo-cut) + 2px));
+}
+
+:root:not([data-wts-shape="rounded"]) :is(.wts-ring-btn, .wts-fab-trigger, .wts-brand-mark, .wts-quantity) {
+  --wts-geo-cut: 10px;
+}
+
+:root:not([data-wts-shape="rounded"]) :is(.wts-tab, .wts-command-kbd, .wts-calendar-day, .wts-qty-btn) {
+  --wts-geo-cut: 4px;
+}
+
+:root:not([data-wts-shape="rounded"]) .wts-qty-btn {
+  clip-path: none;
+}
+
+:root:not([data-wts-shape="rounded"]) .wts-tabs-line .wts-tab {
+  border-radius: 0;
+  clip-path: none;
+}
+
+:root:not([data-wts-shape="rounded"]) :is(.wts-badge, .wts-chip, .wts-geo-chip) {
+  --wts-geo-cut: 4px;
+  border-radius: 0;
+  clip-path: polygon(calc(var(--wts-geo-cut) + 2px) -2px, calc(100% + 2px) -2px, calc(100% + 2px) calc(100% - var(--wts-geo-cut) - 2px), calc(100% - var(--wts-geo-cut) - 2px) calc(100% + 2px), -2px calc(100% + 2px), -2px calc(var(--wts-geo-cut) + 2px));
+}
+
+/* Inputs, selectors and switches */
+:root:not([data-wts-shape="rounded"]) :is(
+  .wts-input,
+  .wts-textarea,
+  .wts-select,
+  .wts-otp-cell,
+  .wts-calendar-select,
+  .wts-geo-input
+) {
+  --wts-geo-cut: 6px;
+  border-radius: 0;
+  clip-path: polygon(calc(var(--wts-geo-cut) + 2px) -2px, calc(100% + 2px) -2px, calc(100% + 2px) calc(100% - var(--wts-geo-cut) - 2px), calc(100% - var(--wts-geo-cut) - 2px) calc(100% + 2px), -2px calc(100% + 2px), -2px calc(var(--wts-geo-cut) + 2px));
+}
+
+:root:not([data-wts-shape="rounded"]) :is(.wts-field > .wts-label, .wts-select-label, .wts-calendar-select) {
+  border-radius: 0;
+}
+
+/* Floating fields use layered chamfered borders so the floating label can
+   still rise above the field without being clipped. */
+:root:not([data-wts-shape="rounded"]) .wts-float-field {
+  border-color: transparent;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  isolation: isolate;
+}
+
+:root:not([data-wts-shape="rounded"]) .wts-float-field::before,
+:root:not([data-wts-shape="rounded"]) .wts-float-field::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  z-index: 0;
+  clip-path: polygon(calc(6px + 2px) -2px, calc(100% + 2px) -2px, calc(100% + 2px) calc(100% - 6px - 2px), calc(100% - 6px - 2px) calc(100% + 2px), -2px calc(100% + 2px), -2px calc(6px + 2px));
+}
+
+:root:not([data-wts-shape="rounded"]) .wts-float-field::before {
+  inset: 0;
+  background: var(--wts-line);
+}
+
+:root:not([data-wts-shape="rounded"]) .wts-float-field::after {
+  inset: 1px;
+  background: var(--wts-float-fill, var(--wts-float-bg));
+  clip-path: polygon(calc(5px + 2px) -2px, calc(100% + 2px) -2px, calc(100% + 2px) calc(100% - 5px - 2px), calc(100% - 5px - 2px) calc(100% + 2px), -2px calc(100% + 2px), -2px calc(5px + 2px));
+}
+
+:root:not([data-wts-shape="rounded"]) .wts-float-field:focus-within::before {
+  background: var(--wts-accent);
+}
+
+:root:not([data-wts-shape="rounded"]) .wts-float-field.is-invalid::before,
+:root:not([data-wts-shape="rounded"]) .wts-float-field:has(.wts-input[aria-invalid="true"])::before {
+  background: var(--wts-danger);
+}
+
+:root:not([data-wts-shape="rounded"]) .wts-float-field > .wts-input {
+  position: relative;
+  z-index: 1;
+  clip-path: none;
+}
+
+:root:not([data-wts-shape="rounded"]) .wts-float-field > .wts-float-label {
+  z-index: 1;
+  border-radius: 0;
+}
+
+/* Switches: hexagonal track + octagonal thumb */
+:root:not([data-wts-shape="rounded"]) .wts-switch-track {
+  width: 52px;
+  height: 28px;
+  border-radius: 0;
+  clip-path: var(--wts-poly-hex);
+}
+
+:root:not([data-wts-shape="rounded"]) .wts-switch-track::after {
+  top: 6px;
+  left: 8px;
+  width: 16px;
+  height: 16px;
+  border-radius: 0;
+  clip-path: var(--wts-poly-oct);
+}
+
+:root:not([data-wts-shape="rounded"]) .wts-switch input:checked + .wts-switch-track::after {
+  transform: translateX(20px);
+}
+
+/* Checkboxes become cut-corner polygons; radios/radio dots use octagons and diamonds. */
+:root:not([data-wts-shape="rounded"]) .wts-check-animated .wts-check-box {
+  border-radius: 0;
+  clip-path: polygon(calc(5px + 2px) -2px, calc(100% + 2px) -2px, calc(100% + 2px) calc(100% - 5px - 2px), calc(100% - 5px - 2px) calc(100% + 2px), -2px calc(100% + 2px), -2px calc(5px + 2px));
+}
+
+:root:not([data-wts-shape="rounded"]) .wts-check-animated .wts-check-input[type="radio"] + .wts-check-box {
+  clip-path: var(--wts-poly-oct);
+}
+
+:root:not([data-wts-shape="rounded"]) .wts-check-animated .wts-check-input[type="radio"] + .wts-check-box::after {
+  border-radius: 0;
+  clip-path: var(--wts-poly-diamond);
+}
+
+/* Sliders: cut track, octagonal thumb */
+:root:not([data-wts-shape="rounded"]) .wts-range::-webkit-slider-runnable-track,
+:root:not([data-wts-shape="rounded"]) .wts-range::-moz-range-track,
+:root:not([data-wts-shape="rounded"]) .wts-range::-moz-range-progress {
+  border-radius: 0;
+  clip-path: polygon(calc(4px + 2px) -2px, calc(100% - 4px - 2px) -2px, calc(100% + 2px) 50%, calc(100% - 4px - 2px) calc(100% + 2px), calc(4px + 2px) calc(100% + 2px), -2px 50%);
+}
+
+:root:not([data-wts-shape="rounded"]) .wts-range::-webkit-slider-thumb,
+:root:not([data-wts-shape="rounded"]) .wts-range::-moz-range-thumb {
+  border-radius: 0;
+  clip-path: var(--wts-poly-oct);
+}
+
+/* Colour picker: octagonal swatch (was a circle). */
+:root:not([data-wts-shape="rounded"]) .wts-color,
+:root:not([data-wts-shape="rounded"]) .wts-color::-webkit-color-swatch,
+:root:not([data-wts-shape="rounded"]) .wts-color::-moz-color-swatch {
+  border-radius: 0;
+}
+
+:root:not([data-wts-shape="rounded"]) .wts-color {
+  clip-path: var(--wts-poly-oct);
+}
+
+/* Running spinner remains a ring but becomes an angular polygon. */
+:root:not([data-wts-shape="rounded"]) .wts-spinner,
+:root:not([data-wts-shape="rounded"]) .wts-btn[aria-busy="true"]::before {
+  border-radius: 0;
+  clip-path: var(--wts-poly-oct);
+}
+
+:root:not([data-wts-shape="rounded"]) .wts-skeleton {
+  border-radius: 0;
+  clip-path: polygon(calc(8px + 2px) -2px, calc(100% + 2px) -2px, calc(100% + 2px) calc(100% - 8px - 2px), calc(100% - 8px - 2px) calc(100% + 2px), -2px calc(100% + 2px), -2px calc(8px + 2px));
+}
+
+/* Progress, dots, dropzone, sortable, calendar and article details */
+:root:not([data-wts-shape="rounded"]) progress.wts-progress {
+  border-radius: 0;
+  clip-path: polygon(calc(4px + 2px) -2px, calc(100% - 4px - 2px) -2px, calc(100% + 2px) 50%, calc(100% - 4px - 2px) calc(100% + 2px), calc(4px + 2px) calc(100% + 2px), -2px 50%);
+}
+
+:root:not([data-wts-shape="rounded"]) progress.wts-progress::-webkit-progress-bar,
+:root:not([data-wts-shape="rounded"]) progress.wts-progress::-webkit-progress-value,
+:root:not([data-wts-shape="rounded"]) progress.wts-progress::-moz-progress-bar {
+  border-radius: 0;
+}
+
+:root:not([data-wts-shape="rounded"]) .wts-progress-dots > span {
+  border-radius: 0;
+  clip-path: var(--wts-poly-oct);
+}
+
+:root:not([data-wts-shape="rounded"]) .wts-progress-dots > span.is-active {
+  clip-path: polygon(calc(7px + 2px) -2px, calc(100% - 7px - 2px) -2px, calc(100% + 2px) 50%, calc(100% - 7px - 2px) calc(100% + 2px), calc(7px + 2px) calc(100% + 2px), -2px 50%);
+}
+
+:root:not([data-wts-shape="rounded"]) :is(.wts-dropzone-file, .wts-article-media .wts-badge),
+:root:not([data-wts-shape="rounded"]) .wts-badge-dot::before {
+  border-radius: 0;
+}
+
+:root:not([data-wts-shape="rounded"]) .wts-badge-dot::before {
+  clip-path: var(--wts-poly-diamond);
+}
+
+:root:not([data-wts-shape="rounded"]) .wts-dropzone-file {
+  clip-path: polygon(calc(4px + 2px) -2px, calc(100% + 2px) -2px, calc(100% + 2px) calc(100% - 4px - 2px), calc(100% - 4px - 2px) calc(100% + 2px), -2px calc(100% + 2px), -2px calc(4px + 2px));
+}
+
+/* Every circle becomes a polygon: dots, icons, FAB, ring button, theme swatches. */
+:root:not([data-wts-shape="rounded"]) :is(.wts-fab-trigger, .wts-weather-icon, .wts-dropzone-icon, .wts-toast-close),
+:root:not([data-wts-shape="rounded"]) .wts-btn.wts-btn-icon {
+  border-radius: 0;
+  clip-path: var(--wts-poly-oct);
+}
+
+:root:not([data-wts-shape="rounded"]) .wts-dock-item[aria-current="page"]::after,
+:root:not([data-wts-shape="rounded"]) .wts-dock-item.is-active::after {
+  border-radius: 0;
+  clip-path: var(--wts-poly-diamond);
+}
+
+/* FAB actions need their tooltip label outside the button, so the octagonal
+   face is painted by ::before instead of clipping the button itself. */
+:root:not([data-wts-shape="rounded"]) .wts-fab-action {
+  border-color: transparent;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  clip-path: none;
+  isolation: isolate;
+}
+
+:root:not([data-wts-shape="rounded"]) .wts-fab-action::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border: 1px solid var(--wts-line);
+  background: var(--wts-surface);
+  clip-path: var(--wts-poly-oct);
+  transition: background-color var(--wts-dur-fast) var(--wts-ease);
+}
+
+:root:not([data-wts-shape="rounded"]) .wts-fab-action:hover {
+  background: transparent;
+}
+
+:root:not([data-wts-shape="rounded"]) .wts-fab-action:hover::before {
+  background: var(--wts-surface-2);
+}
+
+/* Ring button: octagonal button with a conic polygon gauge (no circular SVG). */
+:root:not([data-wts-shape="rounded"]) .wts-ring-btn {
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  clip-path: var(--wts-poly-oct);
+  isolation: isolate;
+}
+
+:root:not([data-wts-shape="rounded"]) .wts-ring-btn:hover {
+  background: transparent;
+}
+
+:root:not([data-wts-shape="rounded"]) .wts-ring-btn .wts-ring {
+  display: none;
+}
+
+:root:not([data-wts-shape="rounded"]) .wts-ring-btn::before {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  z-index: 0;
+  background: conic-gradient(
+    var(--wts-accent) calc(var(--wts-ring-progress, 35) * 1%),
+    var(--wts-line) 0
+  );
+  clip-path: var(--wts-poly-oct);
+}
+
+:root:not([data-wts-shape="rounded"]) .wts-ring-btn::after {
+  content: "";
+  position: absolute;
+  inset: 12px;
+  z-index: 0;
+  background: var(--wts-surface);
+  clip-path: var(--wts-poly-oct);
+}
+
+:root:not([data-wts-shape="rounded"]) .wts-ring-btn:hover::after {
+  background: var(--wts-surface-2);
+}
+
+/* Carousel dots: diamonds when small, elongated hexagon when active. */
+:root:not([data-wts-shape="rounded"]) .wts-carousel-dot {
+  border-radius: 0;
+  clip-path: var(--wts-poly-diamond);
+}
+
+:root:not([data-wts-shape="rounded"]) .wts-carousel-dot[aria-current="true"] {
+  border-radius: 0;
+  clip-path: polygon(calc(4px + 2px) -2px, calc(100% - 4px - 2px) -2px, calc(100% + 2px) 50%, calc(100% - 4px - 2px) calc(100% + 2px), calc(4px + 2px) calc(100% + 2px), -2px 50%);
+}
+
+/* ---------- Geometric surfaces: theme-colored polygon border + shadow ----------
+ * clip-path removes box-shadow and the rectangular border along cut diagonals.
+ * These surfaces use layered pseudo-elements for the polygon outline/fill and
+ * filter: drop-shadow on the host so the shadow follows the polygon silhouette. */
+:root:not([data-wts-shape="rounded"]) :is(
+  .wts-card,
+  .wts-article,
+  .wts-glass-card,
+  .wts-empty,
+  .wts-calendar-box,
+  .wts-dropzone,
+  .wts-weather,
+  .wts-dialog,
+  .wts-command
+) {
+  --wts-shape-fill: var(--wts-surface);
+  isolation: isolate;
+  background: transparent;
+  border-color: transparent;
+  border-radius: 0;
+  box-shadow: none;
+  clip-path: none;
+  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.34));
+}
+
+:root:not([data-wts-shape="rounded"]) :is(
+  .wts-card,
+  .wts-article,
+  .wts-glass-card,
+  .wts-empty,
+  .wts-calendar-box,
+  .wts-dropzone,
+  .wts-weather
+) {
+  position: relative;
+}
+
+:root:not([data-wts-shape="rounded"]) :is(
+  .wts-card,
+  .wts-article,
+  .wts-glass-card,
+  .wts-empty,
+  .wts-calendar-box,
+  .wts-dropzone,
+  .wts-weather,
+  .wts-dialog,
+  .wts-command
+)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background: var(--wts-shape-border);
+  clip-path: polygon(calc(12px + 2px) -2px, calc(100% + 2px) -2px, calc(100% + 2px) calc(100% - 12px - 2px), calc(100% - 12px - 2px) calc(100% + 2px), -2px calc(100% + 2px), -2px calc(12px + 2px));
+}
+
+:root:not([data-wts-shape="rounded"]) :is(
+  .wts-card,
+  .wts-article,
+  .wts-glass-card,
+  .wts-empty,
+  .wts-calendar-box,
+  .wts-dropzone,
+  .wts-weather,
+  .wts-dialog,
+  .wts-command
+)::after {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--wts-shape-fill);
+  clip-path: polygon(calc(11px + 2px) -2px, calc(100% + 2px) -2px, calc(100% + 2px) calc(100% - 11px - 2px), calc(100% - 11px - 2px) calc(100% + 2px), -2px calc(100% + 2px), -2px calc(11px + 2px));
+}
+
+:root:not([data-wts-shape="rounded"]) :is(.wts-card.wts-card-glass, .wts-glass-card) {
+  --wts-shape-fill: var(--wts-glass-bg-strong);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+:root:not([data-wts-shape="rounded"]) .wts-weather {
+  --wts-shape-fill: linear-gradient(155deg, color-mix(in srgb, var(--wts-accent) 16%, var(--wts-surface)), var(--wts-surface));
+}
+
+:root:not([data-wts-shape="rounded"]) .wts-dropzone {
+  --wts-shape-fill: color-mix(in srgb, var(--wts-surface) 94%, var(--wts-bg));
+}
+
+:root:not([data-wts-shape="rounded"]) .wts-empty {
+  --wts-shape-fill: color-mix(in srgb, var(--wts-surface) 88%, var(--wts-bg));
+}
+
+:root:not([data-wts-shape="rounded"]) .wts-article {
+  overflow: visible;
+}
+
+:root:not([data-wts-shape="rounded"]) .wts-article-media {
+  margin: 1px 1px 0;
+  clip-path: polygon(11px 0, 100% 0, 100% 100%, 0 100%, 0 11px);
+}
+
+:root:not([data-wts-shape="rounded"]) :is(.wts-card, .wts-article, .wts-calendar-box, .wts-dropzone, .wts-weather):focus-within {
+  z-index: 5;
+}
+
+/* ---------- Sidebar panel: side-aware polygon outline ---------- */
+:root:not([data-wts-shape="rounded"]) wts-sidebar .wts-sidebar-panel {
+  --wts-sidebar-outer: polygon(12px 0, 100% 0, 100% 100%, 12px 100%, 0 calc(100% - 12px), 0 12px);
+  --wts-sidebar-inner: polygon(11px 0, 100% 0, 100% 100%, 11px 100%, 0 calc(100% - 11px), 0 11px);
+  isolation: isolate;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  clip-path: none;
+  filter: drop-shadow(0 0 28px rgba(0, 0, 0, 0.45));
+}
+
+:root:not([data-wts-shape="rounded"]) wts-sidebar[side="left"] .wts-sidebar-panel {
+  --wts-sidebar-outer: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%);
+  --wts-sidebar-inner: polygon(0 0, calc(100% - 11px) 0, 100% 11px, 100% calc(100% - 11px), calc(100% - 11px) 100%, 0 100%);
+}
+
+:root:not([data-wts-shape="rounded"]) wts-sidebar .wts-sidebar-panel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background: var(--wts-shape-border);
+  clip-path: var(--wts-sidebar-outer);
+}
+
+:root:not([data-wts-shape="rounded"]) wts-sidebar .wts-sidebar-panel::after {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--wts-surface);
+  clip-path: var(--wts-sidebar-inner);
+}
+
+/* ---------- Sortable list rows with polygon outline ---------- */
+:root:not([data-wts-shape="rounded"]) .wts-sortable-item {
+  position: relative;
+  isolation: isolate;
+  border-color: transparent;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  clip-path: none;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.24));
+}
+
+:root:not([data-wts-shape="rounded"]) .wts-sortable-item::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background: var(--wts-shape-border);
+  clip-path: polygon(calc(8px + 2px) -2px, calc(100% + 2px) -2px, calc(100% + 2px) calc(100% - 8px - 2px), calc(100% - 8px - 2px) calc(100% + 2px), -2px calc(100% + 2px), -2px calc(8px + 2px));
+}
+
+:root:not([data-wts-shape="rounded"]) .wts-sortable-item::after {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--wts-surface);
+  clip-path: polygon(calc(7px + 2px) -2px, calc(100% + 2px) -2px, calc(100% + 2px) calc(100% - 7px - 2px), calc(100% - 7px - 2px) calc(100% + 2px), -2px calc(100% + 2px), -2px calc(7px + 2px));
+}
+
+:root:not([data-wts-shape="rounded"]) .wts-sortable-item.is-dragging::before {
+  background: var(--wts-accent);
+}
+
+:root:not([data-wts-shape="rounded"]) .wts-sortable-item.is-dragging::after {
+  background: color-mix(in srgb, var(--wts-accent) 12%, var(--wts-surface));
+}
+
+/* ---------- Floating dock: angular polygon notch in geometric mode ---------- */
+:root:not([data-wts-shape="rounded"]) .wts-dock {
+  --wts-notch-flat: calc(var(--wts-notch-width) * 0.45);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+:root:not([data-wts-shape="rounded"]) .wts-dock::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background: var(--wts-shape-border);
+  clip-path: polygon(calc(14px + 2px) -2px, calc(100% + 2px) -2px, calc(100% + 2px) calc(100% - 14px - 2px), calc(100% - 14px - 2px) calc(100% + 2px), -2px calc(100% + 2px), -2px calc(14px + 2px));
+}
+
+:root:not([data-wts-shape="rounded"]) .wts-dock::before {
+  inset: 1px;
+  z-index: -1;
+  border: 0;
+  border-radius: 0;
+  background:
+    linear-gradient(180deg, var(--wts-glass-sheen), transparent 30%),
+    var(--wts-glass-bg);
+  box-shadow: none;
+  -webkit-mask-image: none;
+  mask-image: none;
+  clip-path: polygon(calc(13px + 2px) -2px, calc(100% + 2px) -2px, calc(100% + 2px) calc(100% - 13px - 2px), calc(100% - 13px - 2px) calc(100% + 2px), -2px calc(100% + 2px), -2px calc(13px + 2px));
+}
+
+:root:not([data-wts-shape="rounded"]) .wts-dock[data-wts-has-notch]::after {
+  clip-path: polygon(
+    14px 0,
+    calc(var(--wts-notch-x) - var(--wts-notch-width)) 0,
+    calc(var(--wts-notch-x) - var(--wts-notch-flat)) var(--wts-notch-depth),
+    calc(var(--wts-notch-x) + var(--wts-notch-flat)) var(--wts-notch-depth),
+    calc(var(--wts-notch-x) + var(--wts-notch-width)) 0,
+    100% 0,
+    100% calc(100% - 14px),
+    calc(100% - 14px) 100%,
+    0 100%,
+    0 14px
+  );
+}
+
+:root:not([data-wts-shape="rounded"]) .wts-dock[data-wts-has-notch]::before {
+  clip-path: polygon(
+    13px 0,
+    calc(var(--wts-notch-x) - var(--wts-notch-width) - 2.5px) 0,
+    calc(var(--wts-notch-x) - var(--wts-notch-flat) - 2px) calc(var(--wts-notch-depth) + 0.5px),
+    calc(var(--wts-notch-x) + var(--wts-notch-flat)) calc(var(--wts-notch-depth) + 0.5px),
+    calc(var(--wts-notch-x) + var(--wts-notch-width) + 0.5px) 0,
+    100% 0,
+    100% calc(100% - 13px),
+    calc(100% - 13px) 100%,
+    0 100%,
+    0 13px
+  );
+}
+
+/* ---------- Layout: containers, grids and panels ---------- */
+.wts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: var(--wts-space-4);
+  align-items: start;
+}
+
+.wts-grid-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.wts-grid-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.wts-grid-4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.wts-grid-span-2 { grid-column: span 2; }
+.wts-grid-span-3 { grid-column: span 3; }
+.wts-grid-span-4 { grid-column: span 4; }
+
+@media (max-width: 820px) {
+  .wts-grid-3,
+  .wts-grid-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .wts-grid-span-3,
+  .wts-grid-span-4 {
+    grid-column: span 2;
+  }
+}
+
+@media (max-width: 560px) {
+  .wts-grid-2,
+  .wts-grid-3,
+  .wts-grid-4 {
+    grid-template-columns: 1fr;
+  }
+
+  .wts-grid-span-2,
+  .wts-grid-span-3,
+  .wts-grid-span-4 {
+    grid-column: auto;
+  }
+}
+
+.wts-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wts-space-3);
+  padding: var(--wts-space-5);
+  border: 1px solid var(--wts-line);
+  border-radius: var(--wts-radius-lg);
+  background: var(--wts-surface);
+  box-shadow: var(--wts-shadow-md);
+}
+
+.wts-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--wts-space-3);
+  flex-wrap: wrap;
+}
+
+.wts-panel-title {
+  margin: 0;
+  font-size: 1.02rem;
+  font-weight: 700;
+}
+
+/* ---------- Input group and form adorn ---------- */
+.wts-input-group {
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  min-width: 0;
+}
+
+.wts-input-group > * {
+  border-radius: 0;
+  margin-left: -1px;
+  position: relative;
+  min-width: 0;
+}
+
+.wts-input-group > *:first-child {
+  margin-left: 0;
+  border-top-left-radius: var(--wts-radius-sm);
+  border-bottom-left-radius: var(--wts-radius-sm);
+}
+
+.wts-input-group > *:last-child {
+  border-top-right-radius: var(--wts-radius-sm);
+  border-bottom-right-radius: var(--wts-radius-sm);
+}
+
+.wts-input-group > *:focus,
+.wts-input-group > *:focus-within {
+  z-index: 2;
+}
+
+.wts-input-group > .wts-input,
+.wts-input-group > .wts-select {
+  flex: 1 1 auto;
+}
+
+.wts-input-group > .wts-btn {
+  flex: none;
+  min-height: 44px;
+}
+
+.wts-input-group-addon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex: none;
+  padding: 0 12px;
+  border: 1px solid var(--wts-line);
+  background: var(--wts-surface-2);
+  color: var(--wts-muted);
+  font-size: 0.82rem;
+  white-space: nowrap;
+}
+
+.wts-form-adorn {
+  position: relative;
+  display: block;
+  width: 100%;
+}
+
+.wts-form-adorn > .wts-input {
+  width: 100%;
+}
+
+.wts-form-adorn-prefix,
+.wts-form-adorn-suffix {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--wts-muted);
+  pointer-events: none;
+}
+
+.wts-form-adorn-prefix {
+  left: 12px;
+}
+
+.wts-form-adorn-suffix {
+  right: 12px;
+}
+
+.wts-form-adorn:has(> .wts-form-adorn-prefix) > .wts-input {
+  padding-left: 38px;
+}
+
+.wts-form-adorn:has(> .wts-form-adorn-suffix) > .wts-input {
+  padding-right: 38px;
+}
+
+/* ---------- Button group ---------- */
+.wts-btn-group {
+  display: inline-flex;
+  align-items: stretch;
+  flex-wrap: wrap;
+}
+
+.wts-btn-group > .wts-btn {
+  margin-left: -1px;
+  position: relative;
+  border-radius: 0;
+}
+
+.wts-btn-group > .wts-btn:first-child {
+  margin-left: 0;
+  border-top-left-radius: var(--wts-radius-pill);
+  border-bottom-left-radius: var(--wts-radius-pill);
+}
+
+.wts-btn-group > .wts-btn:last-child {
+  border-top-right-radius: var(--wts-radius-pill);
+  border-bottom-right-radius: var(--wts-radius-pill);
+}
+
+.wts-btn-group > .wts-btn:focus-visible {
+  z-index: 2;
+}
+
+.wts-btn-group > .wts-btn[aria-pressed="true"] {
+  background: var(--wts-accent);
+  border-color: var(--wts-accent);
+  color: var(--wts-accent-ink);
+  z-index: 1;
+}
+
+.wts-btn-group-vertical {
+  flex-direction: column;
+}
+
+.wts-btn-group-vertical > .wts-btn {
+  margin-left: 0;
+  margin-top: -1px;
+  border-radius: 0;
+}
+
+.wts-btn-group-vertical > .wts-btn:first-child {
+  margin-top: 0;
+  border-radius: var(--wts-radius-pill) var(--wts-radius-pill) 0 0;
+}
+
+.wts-btn-group-vertical > .wts-btn:last-child {
+  border-radius: 0 0 var(--wts-radius-pill) var(--wts-radius-pill);
+}
+
+@media (max-width: 560px) {
+  .wts-btn-group > .wts-btn {
+    border-radius: var(--wts-radius-sm);
+    margin-left: 0;
+  }
+
+  .wts-btn-group {
+    gap: 6px;
+  }
+}
+
+/* ---------- Chips (interactive/removable variants) ---------- */
+.wts-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+button.wts-chip,
+.wts-chip-toggle {
+  font: inherit;
+  font-size: 0.78rem;
+  cursor: pointer;
+  transition:
+    background-color var(--wts-dur-fast) var(--wts-ease),
+    border-color var(--wts-dur-fast) var(--wts-ease),
+    color var(--wts-dur-fast) var(--wts-ease);
+}
+
+button.wts-chip:hover,
+.wts-chip-toggle:hover {
+  color: var(--wts-ink);
+  border-color: var(--wts-line);
+}
+
+button.wts-chip[aria-pressed="true"],
+.wts-chip.is-active {
+  background: var(--wts-accent-soft);
+  border-color: transparent;
+  color: var(--wts-accent);
+}
+
+.wts-chip-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0.72;
+}
+
+.wts-chip-remove:hover {
+  opacity: 1;
+}
+
+/* ---------- Accordion / Collapse ---------- */
+.wts-accordion {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--wts-line);
+  border-radius: var(--wts-radius-md);
+  background: var(--wts-surface);
+  overflow: hidden;
+}
+
+.wts-accordion-item {
+  border-bottom: 1px solid var(--wts-line-soft);
+}
+
+.wts-accordion-item:last-child {
+  border-bottom: 0;
+}
+
+.wts-accordion-trigger {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--wts-space-3);
+  padding: 12px 14px;
+  color: var(--wts-ink);
+  font-weight: 650;
+  font-size: 0.9rem;
+  cursor: pointer;
+  user-select: none;
+}
+
+.wts-accordion-trigger::-webkit-details-marker {
+  display: none;
+}
+
+.wts-accordion-trigger::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  flex: none;
+  margin-top: -4px;
+  border-right: 2px solid var(--wts-muted);
+  border-bottom: 2px solid var(--wts-muted);
+  transform: rotate(45deg);
+  transition:
+    transform var(--wts-dur-base) var(--wts-ease-spring),
+    border-color var(--wts-dur-fast) var(--wts-ease);
+}
+
+.wts-accordion-item[open] > .wts-accordion-trigger::after {
+  margin-top: 2px;
+  transform: rotate(225deg);
+  border-color: var(--wts-accent);
+}
+
+.wts-accordion-panel {
+  padding: 0 14px 14px;
+  color: var(--wts-muted);
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+
+.wts-accordion-panel p {
+  margin: 0;
+}
+
+wts-collapse {
+  display: block;
+  border: 1px solid var(--wts-line);
+  border-radius: var(--wts-radius-md);
+  background: var(--wts-surface);
+  overflow: hidden;
+}
+
+.wts-collapse-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--wts-space-3);
+  width: 100%;
+  padding: 12px 14px;
+  border: 0;
+  background: transparent;
+  color: var(--wts-ink);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 650;
+  text-align: left;
+  cursor: pointer;
+}
+
+.wts-collapse-chevron {
+  width: 8px;
+  height: 8px;
+  flex: none;
+  margin-top: -4px;
+  border-right: 2px solid var(--wts-muted);
+  border-bottom: 2px solid var(--wts-muted);
+  transform: rotate(45deg);
+  transition:
+    transform var(--wts-dur-base) var(--wts-ease-spring),
+    border-color var(--wts-dur-fast) var(--wts-ease);
+}
+
+wts-collapse.is-open .wts-collapse-chevron {
+  margin-top: 2px;
+  transform: rotate(225deg);
+  border-color: var(--wts-accent);
+}
+
+.wts-collapse-panel {
+  padding: 0 14px 14px;
+  color: var(--wts-muted);
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+
+/* ---------- Avatar ---------- */
+.wts-avatar {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  overflow: hidden;
+  border: 1px solid var(--wts-line);
+  border-radius: 50%;
+  background: var(--wts-surface-2);
+  color: var(--wts-accent);
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.wts-avatar img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+.wts-avatar-sm { width: 28px; height: 28px; font-size: 0.66rem; }
+.wts-avatar-lg { width: 52px; height: 52px; font-size: 0.98rem; }
+.wts-avatar-xl { width: 72px; height: 72px; font-size: 1.25rem; }
+
+.wts-avatar-status {
+  position: absolute;
+  right: 1px;
+  bottom: 1px;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--wts-surface);
+  border-radius: 50%;
+  background: var(--wts-green);
+}
+
+.wts-avatar-status.is-away { background: var(--wts-amber); }
+.wts-avatar-status.is-busy { background: var(--wts-danger); }
+.wts-avatar-status.is-offline { background: var(--wts-subtle); }
+
+.wts-avatar-group {
+  display: inline-flex;
+  align-items: center;
+}
+
+.wts-avatar-group .wts-avatar + .wts-avatar {
+  margin-left: -10px;
+  box-shadow: 0 0 0 2px var(--wts-surface);
+}
+
+/* ---------- Popover ---------- */
+.wts-popover {
+  position: fixed;
+  z-index: var(--wts-z-tooltip);
+  width: min(300px, calc(100vw - 24px));
+  padding: var(--wts-space-4);
+  border: 1px solid var(--wts-line);
+  border-radius: var(--wts-radius-md);
+  background: var(--wts-surface);
+  color: var(--wts-ink);
+  box-shadow: var(--wts-shadow-md);
+}
+
+.wts-popover[hidden] {
+  display: none;
+}
+
+.wts-popover-title {
+  margin: 0 0 6px;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.wts-popover-body {
+  margin: 0;
+  color: var(--wts-muted);
+  font-size: 0.85rem;
+  line-height: 1.45;
+}
+
+.wts-popover-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--wts-space-2);
+  margin-top: var(--wts-space-3);
+}
+
+/* ---------- Scrollspy ---------- */
+.wts-scrollspy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-left: 10px;
+  border-left: 1px solid var(--wts-line);
+}
+
+.wts-scrollspy a {
+  display: block;
+  padding: 5px 10px;
+  border-radius: var(--wts-radius-xs);
+  border-left: 2px solid transparent;
+  margin-left: -11px;
+  color: var(--wts-muted);
+  font-size: 0.84rem;
+  text-decoration: none;
+  transition:
+    color var(--wts-dur-fast) var(--wts-ease),
+    background-color var(--wts-dur-fast) var(--wts-ease),
+    border-color var(--wts-dur-fast) var(--wts-ease);
+}
+
+.wts-scrollspy a:hover {
+  color: var(--wts-ink);
+}
+
+.wts-scrollspy a[aria-current] {
+  color: var(--wts-accent);
+  border-left-color: var(--wts-accent);
+  background: color-mix(in srgb, var(--wts-accent) 10%, transparent);
+  font-weight: 600;
+}
+
+/* ---------- Fixed side navigation ---------- */
+.wts-sidenav {
+  --wts-sidenav-width: 228px;
+  --wts-sidenav-collapsed: 68px;
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  z-index: var(--wts-z-sidebar);
+  display: flex;
+  flex-direction: column;
+  width: var(--wts-sidenav-width);
+  border-right: 1px solid var(--wts-line);
+  background: var(--wts-surface);
+  color: var(--wts-ink);
+  transition: width var(--wts-dur-slow) var(--wts-ease-out);
+  overflow: hidden;
+}
+
+.wts-sidenav.is-collapsed {
+  width: var(--wts-sidenav-collapsed);
+}
+
+.wts-sidenav-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 14px 12px;
+  border-bottom: 1px solid var(--wts-line-soft);
+}
+
+.wts-sidenav-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+.wts-sidenav.is-collapsed .wts-sidenav-brand-text {
+  display: none;
+}
+
+.wts-sidenav-brand-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wts-sidenav-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  padding: 0;
+  border: 1px solid var(--wts-line);
+  border-radius: var(--wts-radius-sm);
+  background: var(--wts-surface-2);
+  color: var(--wts-muted);
+  cursor: pointer;
+}
+
+.wts-sidenav-toggle:hover {
+  color: var(--wts-ink);
+  border-color: var(--wts-accent);
+}
+
+.wts-sidenav-nav {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px;
+}
+
+.wts-sidenav-group {
+  margin: 8px 10px 2px;
+  color: var(--wts-subtle);
+  font-family: var(--wts-font-mono);
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.wts-sidenav.is-collapsed .wts-sidenav-group {
+  visibility: hidden;
+  height: 0;
+  margin: 0;
+  overflow: hidden;
+}
+
+.wts-sidenav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 8px 10px;
+  border-radius: var(--wts-radius-sm);
+  color: var(--wts-muted);
+  text-decoration: none;
+  font-size: 0.86rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    background-color var(--wts-dur-fast) var(--wts-ease),
+    color var(--wts-dur-fast) var(--wts-ease);
+}
+
+.wts-sidenav.is-collapsed .wts-sidenav-item {
+  justify-content: center;
+  padding: 8px;
+}
+
+.wts-sidenav-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wts-sidenav.is-collapsed .wts-sidenav-label,
+.wts-sidenav.is-collapsed .wts-sidenav-badge {
+  display: none;
+}
+
+.wts-sidenav-item:hover,
+.wts-sidenav-item[aria-current="page"] {
+  background: var(--wts-accent-soft);
+  color: var(--wts-accent);
+}
+
+.wts-sidenav-badge {
+  margin-left: auto;
+}
+
+.wts-sidenav-foot {
+  padding: 12px;
+  border-top: 1px solid var(--wts-line-soft);
+  font-size: 0.76rem;
+  color: var(--wts-muted);
+}
+
+.wts-sidenav.is-collapsed .wts-sidenav-foot {
+  text-align: center;
+  padding: 12px 6px;
+}
+
+.wts-sidenav.is-collapsed .wts-sidenav-foot-text {
+  display: none;
+}
+
+/* ---------- List ---------- */
+.wts-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wts-list-item {
+  display: flex;
+  align-items: center;
+  gap: var(--wts-space-3);
+  padding: 10px 12px;
+  border: 1px solid var(--wts-line);
+  border-radius: var(--wts-radius-sm);
+  background: var(--wts-surface);
+  color: var(--wts-ink);
+  text-decoration: none;
+  transition:
+    border-color var(--wts-dur-fast) var(--wts-ease),
+    background-color var(--wts-dur-fast) var(--wts-ease);
+}
+
+a.wts-list-item:hover,
+button.wts-list-item:hover {
+  border-color: color-mix(in srgb, var(--wts-accent) 55%, var(--wts-line));
+  background: color-mix(in srgb, var(--wts-accent) 7%, var(--wts-surface));
+}
+
+button.wts-list-item {
+  width: 100%;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.wts-list-item[aria-current="true"],
+.wts-list-item.is-active {
+  border-color: var(--wts-accent);
+  background: color-mix(in srgb, var(--wts-accent) 10%, var(--wts-surface));
+}
+
+.wts-list-item-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  flex: none;
+  border-radius: var(--wts-radius-sm);
+  background: var(--wts-accent-soft);
+  color: var(--wts-accent);
+}
+
+.wts-list-item-icon svg {
+  width: 17px;
+  height: 17px;
+  display: block;
+}
+
+.wts-list-item-content {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.wts-list-item-title {
+  font-size: 0.9rem;
+  font-weight: 650;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.wts-list-item-meta {
+  color: var(--wts-muted);
+  font-size: 0.78rem;
+  line-height: 1.35;
+}
+
+.wts-list-item-end {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--wts-muted);
+  font-size: 0.78rem;
+}
+
+/* ---------- Pie chart ---------- */
+.wts-pie-chart {
+  display: block;
+  width: 100%;
+  max-width: 360px;
+}
+
+.wts-pie-chart-wrap {
+  display: flex;
+  align-items: center;
+  gap: var(--wts-space-5);
+  flex-wrap: wrap;
+}
+
+.wts-pie-chart-svg {
+  width: 156px;
+  height: 156px;
+  flex: none;
+  overflow: visible;
+}
+
+.wts-pie-slice {
+  fill: var(--wts-pie-color, var(--wts-accent));
+  stroke: var(--wts-surface);
+  stroke-width: 2;
+  transform-origin: 80px 80px;
+}
+
+.wts-pie-empty-ring {
+  fill: none;
+  stroke: var(--wts-line);
+  stroke-width: 10;
+  stroke-dasharray: 5 6;
+}
+
+.wts-pie-legend {
+  flex: 1;
+  min-width: 140px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.84rem;
+}
+
+.wts-pie-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.wts-pie-legend-item.is-empty {
+  color: var(--wts-muted);
+}
+
+.wts-pie-swatch {
+  width: 12px;
+  height: 12px;
+  flex: none;
+  border-radius: 3px;
+  background: var(--wts-pie-color, var(--wts-accent));
+}
+
+.wts-pie-legend-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--wts-muted);
+}
+
+.wts-pie-legend-value {
+  flex: none;
+  color: var(--wts-ink);
+  font-variant-numeric: var(--wts-tabular);
+  font-weight: 650;
+}
+
+/* ---------- Geometric overrides for new components ---------- */
+:root:not([data-wts-shape="rounded"]) :is(.wts-panel, .wts-accordion, wts-collapse, .wts-sidenav, .wts-popover, .wts-calendar-dialog) {
+  --wts-shape-fill: var(--wts-surface);
+  isolation: isolate;
+  background: transparent;
+  border-color: transparent;
+  border-radius: 0;
+  box-shadow: none;
+  clip-path: none;
+  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.32));
+}
+
+:root:not([data-wts-shape="rounded"]) :is(.wts-panel, .wts-accordion, wts-collapse, .wts-sidenav, .wts-popover, .wts-calendar-dialog)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background: var(--wts-shape-border);
+  clip-path: polygon(calc(12px + 2px) -2px, calc(100% + 2px) -2px, calc(100% + 2px) calc(100% - 12px - 2px), calc(100% - 12px - 2px) calc(100% + 2px), -2px calc(100% + 2px), -2px calc(12px + 2px));
+}
+
+:root:not([data-wts-shape="rounded"]) :is(.wts-panel, .wts-accordion, wts-collapse, .wts-sidenav, .wts-popover, .wts-calendar-dialog)::after {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--wts-shape-fill);
+  clip-path: polygon(calc(11px + 2px) -2px, calc(100% + 2px) -2px, calc(100% + 2px) calc(100% - 11px - 2px), calc(100% - 11px - 2px) calc(100% + 2px), -2px calc(100% + 2px), -2px calc(11px + 2px));
+}
+
+:root:not([data-wts-shape="rounded"]) :is(.wts-accordion, wts-collapse, .wts-panel, .wts-calendar-dialog) {
+  position: relative;
+}
+
+:root:not([data-wts-shape="rounded"]) :is(.wts-sidenav, .wts-popover, .wts-calendar-dialog) {
+  position: fixed;
+}
+
+:root:not([data-wts-shape="rounded"]) .wts-popover[hidden] {
+  display: none;
+}
+
+:root:not([data-wts-shape="rounded"]) .wts-input-group {
+  gap: 4px;
+}
+
+:root:not([data-wts-shape="rounded"]) .wts-input-group > * {
+  margin-left: 0;
+  border-radius: 0;
+}
+
+:root:not([data-wts-shape="rounded"]) .wts-input-group-addon {
+  --wts-geo-cut: 6px;
+  border-radius: 0;
+  clip-path: polygon(calc(6px + 2px) -2px, calc(100% + 2px) -2px, calc(100% + 2px) calc(100% - 6px - 2px), calc(100% - 6px - 2px) calc(100% + 2px), -2px calc(100% + 2px), -2px calc(6px + 2px));
+}
+
+:root:not([data-wts-shape="rounded"]) .wts-btn-group {
+  gap: 4px;
+}
+
+:root:not([data-wts-shape="rounded"]) .wts-btn-group > .wts-btn {
+  margin-left: 0;
+  border-radius: 0;
+}
+
+:root:not([data-wts-shape="rounded"]) .wts-avatar {
+  border-radius: 0;
+  clip-path: var(--wts-poly-oct);
+}
+
+:root:not([data-wts-shape="rounded"]) .wts-avatar-status {
+  border-radius: 0;
+  clip-path: var(--wts-poly-diamond);
+}
+
+:root:not([data-wts-shape="rounded"]) .wts-pie-swatch {
+  border-radius: 0;
+  clip-path: var(--wts-poly-oct);
+}
+
+:root:not([data-wts-shape="rounded"]) .wts-pie-chart-svg {
+  clip-path: var(--wts-poly-oct);
+}
+
+:root:not([data-wts-shape="rounded"]) .wts-list-item {
+  position: relative;
+  isolation: isolate;
+  border-color: transparent;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  clip-path: none;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.22));
+}
+
+:root:not([data-wts-shape="rounded"]) .wts-list-item::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background: var(--wts-shape-border);
+  clip-path: polygon(calc(8px + 2px) -2px, calc(100% + 2px) -2px, calc(100% + 2px) calc(100% - 8px - 2px), calc(100% - 8px - 2px) calc(100% + 2px), -2px calc(100% + 2px), -2px calc(8px + 2px));
+}
+
+:root:not([data-wts-shape="rounded"]) .wts-list-item::after {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--wts-surface);
+  clip-path: polygon(calc(7px + 2px) -2px, calc(100% + 2px) -2px, calc(100% + 2px) calc(100% - 7px - 2px), calc(100% - 7px - 2px) calc(100% + 2px), -2px calc(100% + 2px), -2px calc(7px + 2px));
+}
+
+:root:not([data-wts-shape="rounded"]) .wts-list-item:hover::after,
+:root:not([data-wts-shape="rounded"]) .wts-list-item.is-active::after,
+:root:not([data-wts-shape="rounded"]) .wts-list-item[aria-current="true"]::after {
+  background: color-mix(in srgb, var(--wts-accent) 9%, var(--wts-surface));
+}
+
+:root:not([data-wts-shape="rounded"]) .wts-list-item-icon {
+  border-radius: 0;
+  clip-path: var(--wts-poly-oct);
+}
+
+:root:not([data-wts-shape="rounded"]) :is(.wts-calendar-option, .wts-calendar-load) {
+  border-radius: 0;
+  clip-path: polygon(calc(5px + 2px) -2px, calc(100% + 2px) -2px, calc(100% + 2px) calc(100% - 5px - 2px), calc(100% - 5px - 2px) calc(100% + 2px), -2px calc(100% + 2px), -2px calc(5px + 2px));
+}
+
+:root:not([data-wts-shape="rounded"]) .wts-scrollspy a {
+  border-radius: 0;
+}
+
+:root:not([data-wts-shape="rounded"]) .wts-scrollspy a[aria-current] {
+  clip-path: polygon(calc(5px + 2px) -2px, calc(100% + 2px) -2px, calc(100% + 2px) calc(100% - 5px - 2px), calc(100% - 5px - 2px) calc(100% + 2px), -2px calc(100% + 2px), -2px calc(5px + 2px));
+}
+
+:root:not([data-wts-shape="rounded"]) .wts-sidenav-item,
+:root:not([data-wts-shape="rounded"]) .wts-sidenav-toggle {
+  border-radius: 0;
+  clip-path: polygon(calc(6px + 2px) -2px, calc(100% + 2px) -2px, calc(100% + 2px) calc(100% - 6px - 2px), calc(100% - 6px - 2px) calc(100% + 2px), -2px calc(100% + 2px), -2px calc(6px + 2px));
+}
+
+/* ---------- Chart elements become polygonal in geometric mode ---------- */
+:root:not([data-wts-shape="rounded"]) .wts-chart-bar {
+  rx: 0px;
+  clip-path: polygon(6px 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 0 100%, 0 6px);
+}
+
+:root:not([data-wts-shape="rounded"]) .wts-chart-line {
+  display: none;
+}
+
+:root:not([data-wts-shape="rounded"]) .wts-chart-line-geo {
+  display: inline;
+  stroke-linejoin: miter;
+  stroke-linecap: butt;
+}
+
+:root:not([data-wts-shape="rounded"]) .wts-chart-dot {
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+}
+
+/* ---------- Motion for the new interactive elements ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .wts-popover.is-open {
+    animation: wts-autocomplete-in var(--wts-dur-fast) var(--wts-ease-out) backwards;
+  }
+
+  .wts-pie-slice {
+    animation: wts-pie-in var(--wts-dur-slow) var(--wts-ease-out) both;
+    animation-delay: calc(var(--wts-pie-index, 0) * 45ms);
+  }
+}
+
+@keyframes wts-pie-in {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* ---------- Calendar selected/hover and reset fixes ---------- */
+.wts-calendar-day:hover:not(:disabled):not([aria-pressed="true"]) {
+  background: var(--wts-surface-2);
+}
+
+.wts-calendar-day[aria-pressed="true"]:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--wts-accent) 86%, var(--wts-ink));
+  border-color: var(--wts-accent);
+  color: var(--wts-accent-ink);
+}
+
+/* ---------- Color picker (custom in-page picker) ---------- */
+.wts-color-picker {
+  display: inline-flex;
+  vertical-align: middle;
+}
+
+.wts-color-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid var(--wts-line);
+  border-radius: 50%;
+  background: var(--wts-surface-2);
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.wts-color-trigger:hover {
+  border-color: var(--wts-accent);
+}
+
+.wts-color-trigger[disabled] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.wts-color-swatch {
+  width: 100%;
+  height: 100%;
+  background: var(--wts-picker-color, var(--wts-accent));
+}
+
+.wts-color-popover {
+  position: fixed;
+  z-index: var(--wts-z-tooltip);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(264px, calc(100vw - 24px));
+  padding: 12px;
+  border: 1px solid var(--wts-line);
+  border-radius: var(--wts-radius-md);
+  background: var(--wts-surface);
+  color: var(--wts-ink);
+  box-shadow: var(--wts-shadow-md);
+}
+
+.wts-color-popover[hidden] {
+  display: none;
+}
+
+.wts-color-area {
+  position: relative;
+  width: 100%;
+  height: 140px;
+  border-radius: var(--wts-radius-xs);
+  background:
+    linear-gradient(to top, #000, transparent),
+    linear-gradient(to right, #fff, hsl(var(--wts-picker-hue, 0) 100% 50%));
+  cursor: crosshair;
+  touch-action: none;
+  overflow: hidden;
+}
+
+.wts-color-area-thumb {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.8);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.wts-color-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.wts-color-hue {
+  flex: 1;
+  min-width: 0;
+  height: 14px;
+  appearance: none;
+  -webkit-appearance: none;
+  border-radius: var(--wts-radius-pill);
+  background: linear-gradient(90deg, #f00, #ff0 17%, #0f0 33%, #0ff 50%, #00f 67%, #f0f 83%, #f00);
+  cursor: pointer;
+}
+
+.wts-color-hue::-webkit-slider-thumb {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--wts-surface);
+  border-radius: 50%;
+  background: var(--wts-ink);
+  box-shadow: 0 0 0 1px var(--wts-line);
+}
+
+.wts-color-hue::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--wts-surface);
+  border-radius: 50%;
+  background: var(--wts-ink);
+  box-shadow: 0 0 0 1px var(--wts-line);
+}
+
+.wts-color-hex {
+  width: 86px;
+  flex: none;
+  min-height: 34px;
+  padding: 6px 8px;
+  font-family: var(--wts-font-mono);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+}
+
+.wts-color-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.wts-color-preset {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid var(--wts-line);
+  border-radius: 50%;
+  background: var(--wts-picker-color, var(--wts-accent));
+  cursor: pointer;
+}
+
+.wts-color-preset:hover {
+  transform: scale(1.1);
+}
+
+.wts-color-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* ---------- Date picker and hour picker ---------- */
+.wts-date-picker,
+.wts-hour-picker {
+  display: block;
+  width: 100%;
+}
+
+.wts-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.wts-picker-label {
+  display: block;
+}
+
+.wts-picker-field {
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  border: 1px solid var(--wts-line);
+  border-radius: var(--wts-radius-sm);
+  background: var(--wts-surface-2);
+  overflow: hidden;
+  transition:
+    border-color var(--wts-dur-fast) var(--wts-ease),
+    box-shadow var(--wts-dur-fast) var(--wts-ease);
+}
+
+.wts-picker-field:focus-within {
+  border-color: var(--wts-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--wts-accent) 22%, transparent);
+}
+
+.wts-picker-trigger {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 0;
+  background: transparent;
+  color: var(--wts-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.wts-picker-value {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wts-picker-value.is-placeholder {
+  color: var(--wts-muted);
+}
+
+.wts-picker-icon {
+  color: var(--wts-muted);
+}
+
+.wts-picker-icon svg {
+  width: 17px;
+  height: 17px;
+  display: block;
+}
+
+.wts-picker-trigger[aria-expanded="true"] .wts-picker-icon {
+  color: var(--wts-accent);
+}
+
+.wts-picker-clear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  flex: none;
+  border: 0;
+  border-left: 1px solid var(--wts-line-soft);
+  background: transparent;
+  color: var(--wts-muted);
+  font: inherit;
+  font-size: 1.12rem;
+  cursor: pointer;
+}
+
+.wts-picker-clear[hidden] {
+  display: none;
+}
+
+.wts-picker-clear:hover {
+  color: var(--wts-danger);
+  background: color-mix(in srgb, var(--wts-danger) 10%, transparent);
+}
+
+.wts-picker-panel {
+  position: fixed;
+  z-index: var(--wts-z-tooltip);
+  width: min(360px, calc(100vw - 24px));
+  max-height: min(86vh, 620px);
+  overflow-y: auto;
+  padding: 12px;
+  border: 1px solid var(--wts-line);
+  border-radius: var(--wts-radius-md);
+  background: var(--wts-surface);
+  color: var(--wts-ink);
+  box-shadow: var(--wts-shadow-md);
+}
+
+.wts-picker-panel[hidden] {
+  display: none;
+}
+
+.wts-picker-panel wts-calendar {
+  width: 100%;
+  max-width: none;
+}
+
+.wts-picker-panel-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.wts-hour-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.wts-hour-option {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 38px;
+  padding: 4px 6px;
+  border: 1px solid var(--wts-line-soft);
+  border-radius: var(--wts-radius-sm);
+  background: var(--wts-surface-2);
+  color: var(--wts-ink);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.wts-hour-option:hover {
+  background: color-mix(in srgb, var(--wts-ink) 8%, var(--wts-surface-2));
+  border-color: var(--wts-line);
+}
+
+.wts-hour-option.is-selected,
+.wts-hour-option[aria-pressed="true"] {
+  background: var(--wts-accent);
+  border-color: var(--wts-accent);
+  color: var(--wts-accent-ink);
+}
+
+@media (max-width: 420px) {
+  .wts-hour-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* ---------- Sidenav toggle icon/state ---------- */
+.wts-sidenav-toggle {
+  border-color: color-mix(in srgb, var(--wts-accent) 35%, var(--wts-line));
+  background: var(--wts-accent-soft);
+  color: var(--wts-accent);
+  transition:
+    background-color var(--wts-dur-base) var(--wts-ease),
+    color var(--wts-dur-base) var(--wts-ease),
+    border-color var(--wts-dur-base) var(--wts-ease);
+}
+
+.wts-sidenav-toggle:hover {
+  background: var(--wts-accent);
+  border-color: var(--wts-accent);
+  color: var(--wts-accent-ink);
+}
+
+.wts-sidenav-toggle-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  transition: transform var(--wts-dur-base) var(--wts-ease-spring);
+}
+
+.wts-sidenav-toggle-icon svg {
+  width: 16px;
+  height: 16px;
+  display: block;
+}
+
+.wts-sidenav.is-collapsed .wts-sidenav-head {
+  justify-content: center;
+  padding-inline: 8px;
+}
+
+.wts-sidenav.is-collapsed .wts-sidenav-brand {
+  display: none;
+}
+
+.wts-sidenav.is-collapsed .wts-sidenav-toggle {
+  background: var(--wts-accent);
+  border-color: var(--wts-accent);
+  color: var(--wts-accent-ink);
+}
+
+.wts-sidenav.is-collapsed .wts-sidenav-toggle-icon {
+  transform: rotate(180deg);
+}
+
+/* ---------- Default geometric mode: fixes and expanded cut borders ---------- */
+:root:not([data-wts-shape="rounded"]) .wts-check-animated .wts-check-input[type="radio"] + .wts-check-box {
+  border-radius: 0;
+  clip-path: var(--wts-poly-oct);
+}
+
+:root:not([data-wts-shape="rounded"]) .wts-list-item:hover,
+:root:not([data-wts-shape="rounded"]) .wts-list-item:focus-visible {
+  background: transparent;
+  border-color: transparent;
+}
+
+/* Pie chart: clip the wrapper (Firefox ignores the CSS clip-path on the outer
+   <svg> in some cases), keeping the canvas geometry polygonal by default. */
+.wts-pie-chart-canvas {
+  width: 156px;
+  height: 156px;
+  flex: none;
+  border-radius: 50%;
+}
+
+.wts-pie-chart-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+:root:not([data-wts-shape="rounded"]) .wts-pie-chart-canvas {
+  border-radius: 0;
+  clip-path: polygon(
+    32.8% 8.4%,
+    67.2% 8.4%,
+    91.6% 32.8%,
+    91.6% 67.2%,
+    67.2% 91.6%,
+    32.8% 91.6%,
+    8.4% 67.2%,
+    8.4% 32.8%
+  );
+}
+
+:root:not([data-wts-shape="rounded"]) .wts-pie-chart-svg {
+  clip-path: none;
+}
+
+:root:not([data-wts-shape="rounded"]) .wts-pie-swatch {
+  border-radius: 0;
+  clip-path: var(--wts-poly-oct);
+}
+
+/* Color picker + pickers in geometric mode */
+:root:not([data-wts-shape="rounded"]) .wts-color-trigger {
+  border-radius: 0;
+  clip-path: var(--wts-poly-oct);
+}
+
+:root:not([data-wts-shape="rounded"]) .wts-color-area {
+  border-radius: 0;
+  clip-path: polygon(calc(10px + 2px) -2px, calc(100% + 2px) -2px, calc(100% + 2px) calc(100% - 10px - 2px), calc(100% - 10px - 2px) calc(100% + 2px), -2px calc(100% + 2px), -2px calc(10px + 2px));
+}
+
+:root:not([data-wts-shape="rounded"]) .wts-color-area-thumb,
+:root:not([data-wts-shape="rounded"]) .wts-color-preset {
+  border-radius: 0;
+  clip-path: var(--wts-poly-diamond);
+}
+
+:root:not([data-wts-shape="rounded"]) .wts-color-hue {
+  border-radius: 0;
+  clip-path: polygon(calc(7px + 2px) -2px, calc(100% - 7px - 2px) -2px, calc(100% + 2px) 50%, calc(100% - 7px - 2px) calc(100% + 2px), calc(7px + 2px) calc(100% + 2px), -2px 50%);
+}
+
+:root:not([data-wts-shape="rounded"]) .wts-color-hue::-webkit-slider-thumb,
+:root:not([data-wts-shape="rounded"]) .wts-color-hue::-moz-range-thumb {
+  border-radius: 0;
+  clip-path: var(--wts-poly-oct);
+}
+
+:root:not([data-wts-shape="rounded"]) .wts-picker-field {
+  border-radius: 0;
+  clip-path: polygon(calc(6px + 2px) -2px, calc(100% + 2px) -2px, calc(100% + 2px) calc(100% - 6px - 2px), calc(100% - 6px - 2px) calc(100% + 2px), -2px calc(100% + 2px), -2px calc(6px + 2px));
+  background-image:
+    linear-gradient(135deg, transparent calc(50% - 1px), var(--wts-shape-border) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)),
+    linear-gradient(135deg, transparent calc(50% - 1px), var(--wts-shape-border) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px));
+  background-repeat: no-repeat;
+  background-size: 6px 6px, 6px 6px;
+  background-position: top left, bottom right;
+}
+
+:root:not([data-wts-shape="rounded"]) .wts-picker-clear {
+  border-radius: 0;
+}
+
+:root:not([data-wts-shape="rounded"]) .wts-hour-option {
+  border-radius: 0;
+  clip-path: polygon(calc(5px + 2px) -2px, calc(100% + 2px) -2px, calc(100% + 2px) calc(100% - 5px - 2px), calc(100% - 5px - 2px) calc(100% + 2px), -2px calc(100% + 2px), -2px calc(5px + 2px));
+  background-image:
+    linear-gradient(135deg, transparent calc(50% - 1px), var(--wts-shape-border) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)),
+    linear-gradient(135deg, transparent calc(50% - 1px), var(--wts-shape-border) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px));
+  background-repeat: no-repeat;
+  background-size: 5px 5px, 5px 5px;
+  background-position: top left, bottom right;
+}
+
+/* Popover panels for pickers use the same polygon outline + shadow as cards. */
+:root:not([data-wts-shape="rounded"]) :is(.wts-color-popover, .wts-picker-panel) {
+  --wts-shape-fill: var(--wts-surface);
+  isolation: isolate;
+  background: transparent;
+  border-color: transparent;
+  border-radius: 0;
+  box-shadow: none;
+  clip-path: none;
+  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.34));
+}
+
+:root:not([data-wts-shape="rounded"]) :is(.wts-color-popover, .wts-picker-panel)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background: var(--wts-shape-border);
+  clip-path: polygon(calc(10px + 2px) -2px, calc(100% + 2px) -2px, calc(100% + 2px) calc(100% - 10px - 2px), calc(100% - 10px - 2px) calc(100% + 2px), -2px calc(100% + 2px), -2px calc(10px + 2px));
+}
+
+:root:not([data-wts-shape="rounded"]) :is(.wts-color-popover, .wts-picker-panel)::after {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--wts-shape-fill);
+  clip-path: polygon(calc(9px + 2px) -2px, calc(100% + 2px) -2px, calc(100% + 2px) calc(100% - 9px - 2px), calc(100% - 9px - 2px) calc(100% + 2px), -2px calc(100% + 2px), -2px calc(9px + 2px));
+}
+
+/* Polygon outline on every clipped corner: diagonal theme-colored lines at
+   the two cut corners complement the normal border along the straight edges. */
+:root:not([data-wts-shape="rounded"]) :is(
+  .wts-btn:not(.wts-btn-icon),
+  .wts-input,
+  .wts-textarea,
+  .wts-select,
+  .wts-input-group-addon,
+  .wts-select-trigger,
+  .wts-calendar-select,
+  .wts-calendar-option,
+  .wts-calendar-load,
+  .wts-brand-mark,
+  .wts-command-kbd,
+  .wts-quantity,
+  .wts-color-field,
+  .wts-otp-cell,
+  .wts-carousel-btn,
+  .wts-tooltip,
+  .wts-tabs:not(.wts-tabs-line),
+  .wts-select-panel,
+  .wts-autocomplete-panel,
+  .wts-code,
+  .wts-table-wrap,
+  .wts-toast,
+  .wts-badge,
+  .wts-chip,
+  .wts-geo-chip,
+  .wts-prose pre,
+  .wts-prose blockquote
+) {
+  background-image:
+    linear-gradient(135deg, transparent calc(50% - 1px), var(--wts-shape-border) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)),
+    linear-gradient(135deg, transparent calc(50% - 1px), var(--wts-shape-border) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px));
+  background-repeat: no-repeat;
+  background-size: var(--wts-geo-cut, 6px) var(--wts-geo-cut, 6px);
+  background-position: top left, bottom right;
+}
+
+:root:not([data-wts-shape="rounded"]) .wts-tabs-line .wts-tab {
+  background-image: none;
+}
+
+/* Octagonal shapes get four diagonal outline segments at 30% corners. */
+:root:not([data-wts-shape="rounded"]) :is(
+  .wts-btn.wts-btn-icon,
+  .wts-fab-trigger,
+  .wts-avatar,
+  .wts-toast-close,
+  .wts-weather-icon,
+  .wts-dropzone-icon,
+  .wts-color-trigger
+) {
+  background-image:
+    linear-gradient(135deg, transparent calc(50% - 1px), var(--wts-shape-border) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)),
+    linear-gradient(45deg, transparent calc(50% - 1px), var(--wts-shape-border) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)),
+    linear-gradient(135deg, transparent calc(50% - 1px), var(--wts-shape-border) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)),
+    linear-gradient(45deg, transparent calc(50% - 1px), var(--wts-shape-border) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px));
+  background-repeat: no-repeat;
+  background-size: 30% 30%;
+  background-position: top left, top right, bottom right, bottom left;
+}
+
+:root:not([data-wts-shape="rounded"]) .wts-fab-action::before {
+  background-image:
+    linear-gradient(135deg, transparent calc(50% - 1px), var(--wts-shape-border) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)),
+    linear-gradient(45deg, transparent calc(50% - 1px), var(--wts-shape-border) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)),
+    linear-gradient(135deg, transparent calc(50% - 1px), var(--wts-shape-border) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)),
+    linear-gradient(45deg, transparent calc(50% - 1px), var(--wts-shape-border) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px));
+  background-repeat: no-repeat;
+  background-size: 30% 30%;
+  background-position: top left, top right, bottom right, bottom left;
+}
+
+:root:not([data-wts-shape="rounded"]) wts-infinite-scroll {
+  border-radius: 0;
+  clip-path: polygon(calc(8px + 2px) -2px, calc(100% + 2px) -2px, calc(100% + 2px) calc(100% - 8px - 2px), calc(100% - 8px - 2px) calc(100% + 2px), -2px calc(100% + 2px), -2px calc(8px + 2px));
+  background-image:
+    linear-gradient(135deg, transparent calc(50% - 1px), var(--wts-shape-border) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)),
+    linear-gradient(135deg, transparent calc(50% - 1px), var(--wts-shape-border) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px));
+  background-repeat: no-repeat;
+  background-size: 8px 8px, 8px 8px;
+  background-position: top left, bottom right;
 }

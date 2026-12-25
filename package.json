@@ -2,6 +2,7 @@
   "name": "wts-ui",
   "version": "0.1.0",
   "private": true,
+  "license": "MIT",
   "description": "Personal zero-dependency vanilla UI components and design tokens for local-first projects.",
   "type": "module",
   "engines": {
@@ -43,6 +44,13 @@
     "./infinite-scroll": "./src/components/infinite-scroll.js",
     "./copy": "./src/components/copy.js",
     "./ripple": "./src/components/ripple.js",
+    "./collapse": "./src/components/collapse.js",
+    "./sidenav": "./src/components/sidenav.js",
+    "./popover": "./src/components/popover.js",
+    "./scrollspy": "./src/components/scrollspy.js",
+    "./pie-chart": "./src/components/pie-chart.js",
+    "./color-picker": "./src/components/color-picker.js",
+    "./picker": "./src/components/picker.js",
     "./i18n": "./src/i18n.js",
     "./theme": "./src/theme.js"
   },

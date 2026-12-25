@@ -7,6 +7,7 @@ import { readFile, writeFile, mkdir, readdir } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { gzipSync } from 'node:zlib';
+import { Script } from 'node:vm';
 
 const ROOT = path.resolve(fileURLToPath(new URL('..', import.meta.url)));
 const SRC = path.join(ROOT, 'src');
@@ -350,7 +351,31 @@ async function buildJs() {
   if (/[\r\n]/.test(min)) throw new Error('JS output is not single-line');
   if (!min.includes('export{')) throw new Error('JS output lost its exports');
   if (/\s*import\s/.test(min)) throw new Error('JS bundle still contains import statements');
-  return { min, sourceBytes: Buffer.byteLength(bundle), bytes: Buffer.byteLength(min) };
+
+  // Classic, non-module build for the playground so it also works from file://
+  // (Firefox/Chromium block ES modules under file:// with a CORS error).
+  const classicLibrary = bundle.replace(/\nexport\{[^}]*\};?\s*$/, '');
+  const playgroundSource = await readFile(path.join(ROOT, 'playground', 'playground.js'), 'utf8');
+  const playgroundCode = playgroundSource.replace(
+    /^import\s*\{[\s\S]*?\}\s*from\s*['"][^'"]+['"]\s*;?\s*/m,
+    ''
+  );
+  if (/^\s*(?:import|export)\s/m.test(playgroundCode)) {
+    throw new Error('Playground still contains an import/export statement');
+  }
+  const classicSource = `(() => {\n'use strict';\n${classicLibrary}\n${playgroundCode}\n})();\n`;
+  const classicMin = minifyJs(classicSource);
+  if (/[\r\n]/.test(classicMin)) throw new Error('Standalone JS output is not single-line');
+  new Script(classicMin, { filename: 'wts-ui.playground.classic.js' });
+
+  return {
+    min,
+    sourceBytes: Buffer.byteLength(bundle),
+    bytes: Buffer.byteLength(min),
+    classicMin,
+    classicSourceBytes: Buffer.byteLength(classicSource),
+    classicBytes: Buffer.byteLength(classicMin),
+  };
 }
 
 async function validateBundle(file) {
@@ -376,10 +401,17 @@ async function main() {
   await writeFile(jsFile, js.min, 'utf8');
   await validateBundle(jsFile);
 
+  const standaloneFile =
+    outFlag >= 0 && process.argv[outFlag + 1]
+      ? path.join(DIST, 'wts-ui.playground.js')
+      : path.join(ROOT, 'playground', 'standalone.js');
+  await writeFile(standaloneFile, js.classicMin, 'utf8');
+
   const cssGzip = gzipSync(css.min).length;
   const jsGzip = gzipSync(js.min).length;
   console.log(`CSS ${formatKb(css.sourceBytes)} -> ${formatKb(css.bytes)}  (gzip ${formatKb(cssGzip)})  ${path.relative(ROOT, cssFile) || cssFile}`);
   console.log(`JS  ${formatKb(js.sourceBytes)} -> ${formatKb(js.bytes)}  (gzip ${formatKb(jsGzip)})  ${path.relative(ROOT, jsFile) || jsFile}`);
+  console.log(`Playground ${formatKb(js.classicSourceBytes)} -> ${formatKb(js.classicBytes)}  ${path.relative(ROOT, standaloneFile) || standaloneFile}`);
 }
 
 main().catch((error) => {

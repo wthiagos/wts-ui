@@ -22,6 +22,8 @@ const DEMO_I18N = {
     'theme.dark': 'Tema escuro',
     'theme.light': 'Tema claro',
     'theme.ubuntu': 'Tema Ubuntu escuro',
+    'shape.aria': 'Modo geométrico',
+    'shape.geometric': 'Geométrico',
     'top.commands': 'Comandos',
     'top.commandsTip': 'Busca rápida — Ctrl+K',
     'top.menuTip': 'Abrir menu lateral',
@@ -146,6 +148,7 @@ const DEMO_I18N = {
     'toggles.notifications': 'Notificações',
     'toggles.offline': 'Modo offline',
     'toggles.disabled': 'Desabilitado',
+    'toggles.geometric': 'Switch geométrico',
     'progress.title': 'Progresso',
     'progress.aria': 'Progresso 68%',
     'progress.steps': 'Etapa 3 de 5',
@@ -202,6 +205,7 @@ const DEMO_I18N = {
     'tooltips.right': 'Tooltip à direita',
     'geo.title': 'Geométricos',
     'geo.description': 'Cantos chanfrados, fita em setas e campo em polígono.',
+    'geo.modeHint': 'Ative “Geométrico” no topo para aplicar cortes chanfrados a todos os componentes.',
     'geo.ribbonAria': 'Fita geométrica de exemplo',
     'geo.button': 'Ação geométrica',
     'geo.buttonAlt': 'Secundária',
@@ -233,7 +237,7 @@ const DEMO_I18N = {
     'motion.toastStack': 'Empilhar 3 toasts',
     'typography.title': 'Tipografia e tokens',
     'typography.sample': 'Aa — título e números',
-    'typography.note': 'Uma família, hierarquia por peso e tamanho.',
+    'typography.note': 'Fira Code (SIL OFL), com ligaduras de programação e hierarquia por peso e tamanho.',
     'typography.numbers': '1.234,56 kg · 57 min · RPE 8',
     'colors.title': 'Tokens de cor',
     'dock.aria': 'Atalhos da página',
@@ -252,6 +256,9 @@ const DEMO_I18N = {
     'sidebar.motion': 'Movimento',
     'sidebar.complexLabel': 'Menus complexos',
     'sidebar.complexBody': 'Use sidebars para menus longos; o dock fica para 3–5 destinos principais.',
+    'sidebar.sideGroup': 'Lado da sidebar',
+    'sidebar.left': 'Esquerda',
+    'sidebar.right': 'Direita',
     'sidebar.theme': 'Manter tema Dracula',
     'dialog.title': 'Salvar alterações?',
     'dialog.body': 'Este é um diálogo nativo com backdrop, foco e fechamento por Esc.',
@@ -284,6 +291,80 @@ const DEMO_I18N = {
     'table.asc': 'ascendente',
     'table.desc': 'descendente',
     'table.toast': 'Tabela ordenada ({direction}).',
+    'layout.title': 'Containers, grid e painel',
+    'layout.note': 'Grid responsivo com painéis.',
+    'layout.panel1': 'Painel A',
+    'layout.panel2': 'Painel B',
+    'layout.panel3': 'Painel C',
+    'inputGroup.title': 'Input group e adornos',
+    'inputGroup.search': 'Buscar',
+    'inputGroup.load': 'Carga',
+    'inputGroup.add': 'Adicionar',
+    'accordion.title': 'Accordion e collapse',
+    'accordion.q1': 'Como funcionam os temas?',
+    'accordion.a1': 'Tokens CSS com Dracula, dark, light e Ubuntu.',
+    'accordion.q2': 'Posso usar sem build?',
+    'accordion.a2': 'Sim: CSS externo e ES modules vanilla.',
+    'collapse.heading': 'Detalhes do collapse',
+    'collapse.body': 'Conteúdo recolhível com botão acessível e aria-expanded.',
+    'avatar.title': 'Avatares e chips',
+    'chips.forca': 'Força',
+    'chips.cardio': 'Cardio',
+    'chips.tag': 'Cardio',
+    'chips.remove': 'Remover',
+    'btngroup.title': 'Button group',
+    'btngroup.aria': 'Período',
+    'btngroup.day': 'Dia',
+    'btngroup.week': 'Semana',
+    'btngroup.month': 'Mês',
+    'popover.title': 'Popover',
+    'popover.desc': 'Painel interativo posicionado pelo viewport.',
+    'popover.open': 'Abrir popover',
+    'popover.heading': 'Filtros salvos',
+    'popover.body': 'Escolha um período ou feche com Esc.',
+    'popover.close': 'Fechar',
+    'scrollspy.title': 'Scrollspy',
+    'scrollspy.aria': 'Seções da página',
+    'scrollspy.overview': 'Visão geral',
+    'scrollspy.components': 'Componentes',
+    'scrollspy.extra': 'Extras',
+    'scrollspy.motion': 'Movimento',
+    'sidenav.title': 'Side nav fixa',
+    'sidenav.desc': 'Navegação lateral fixa que colapsa para apenas ícones.',
+    'sidenav.aria': 'Navegação lateral',
+    'sidenav.toggle': 'Recolher navegação',
+    'sidenav.expand': 'Abrir navegação',
+    'sidenav.brand': 'wts-ui',
+    'sidenav.group': 'Principal',
+    'sidenav.overview': 'Visão geral',
+    'sidenav.components': 'Componentes',
+    'sidenav.extra': 'Extras',
+    'sidenav.foot': 'Projeto local',
+    'list.title': 'Lista',
+    'list.item1.title': 'Supino reto com halteres',
+    'list.item1.meta': 'Peito · 3 séries · 22 kg',
+    'list.item1.end': 'Hoje',
+    'list.item2.title': 'Remada curvada',
+    'list.item2.meta': 'Costas · 3 séries · 30 kg',
+    'list.item2.end': 'Ontem',
+    'list.item3.title': 'Agachamento livre',
+    'list.item3.meta': 'Pernas · 4 séries · 44 kg',
+    'list.item3.end': 'Seg',
+    'pie.title': 'Gráfico de pizza',
+    'pie.aria': 'Distribuição de treino por grupo muscular',
+    'pie.sliceChest': 'Peito',
+    'pie.sliceBack': 'Costas',
+    'pie.sliceLegs': 'Pernas',
+    'pie.sliceCardio': 'Cardio',
+    'pickers.title': 'Date picker e hour picker',
+    'pickers.desc': 'Campos com painel próprio e botão de limpar/resetar.',
+    'pickers.date': 'Data do treino',
+    'pickers.datePlaceholder': 'Escolha uma data',
+    'pickers.hour': 'Hora do treino',
+    'pickers.hourPlaceholder': 'Escolha uma hora',
+    'pickers.dateToast': 'Data: {value}',
+    'pickers.hourToast': 'Hora: {value} h',
+    'pickers.cleared': 'Valor limpo.',
   },
   'en-US': {
     'page.title': 'wts-ui · playground',
@@ -294,6 +375,8 @@ const DEMO_I18N = {
     'theme.dark': 'Dark theme',
     'theme.light': 'Light theme',
     'theme.ubuntu': 'Ubuntu dark theme',
+    'shape.aria': 'Geometric mode',
+    'shape.geometric': 'Geometric',
     'top.commands': 'Commands',
     'top.commandsTip': 'Quick search — Ctrl+K',
     'top.menuTip': 'Open side menu',
@@ -418,6 +501,7 @@ const DEMO_I18N = {
     'toggles.notifications': 'Notifications',
     'toggles.offline': 'Offline mode',
     'toggles.disabled': 'Disabled',
+    'toggles.geometric': 'Geometric switch',
     'progress.title': 'Progress',
     'progress.aria': 'Progress 68%',
     'progress.steps': 'Step 3 of 5',
@@ -474,6 +558,7 @@ const DEMO_I18N = {
     'tooltips.right': 'Tooltip to the right',
     'geo.title': 'Geometric',
     'geo.description': 'Chamfered corners, arrow ribbon and a polygon field.',
+    'geo.modeHint': 'Turn on “Geometric” at the top to apply chamfered cuts to every component.',
     'geo.ribbonAria': 'Sample geometric ribbon',
     'geo.button': 'Geometric action',
     'geo.buttonAlt': 'Secondary',
@@ -505,7 +590,7 @@ const DEMO_I18N = {
     'motion.toastStack': 'Stack 3 toasts',
     'typography.title': 'Typography and tokens',
     'typography.sample': 'Aa — headings and numbers',
-    'typography.note': 'One family, hierarchy by weight and size.',
+    'typography.note': 'Fira Code (SIL OFL), with programming ligatures and hierarchy by weight and size.',
     'typography.numbers': '1,234.56 kg · 57 min · RPE 8',
     'colors.title': 'Color tokens',
     'dock.aria': 'Page shortcuts',
@@ -524,6 +609,9 @@ const DEMO_I18N = {
     'sidebar.motion': 'Motion',
     'sidebar.complexLabel': 'Complex menus',
     'sidebar.complexBody': 'Use sidebars for long menus; keep the dock for 3–5 primary destinations.',
+    'sidebar.sideGroup': 'Sidebar side',
+    'sidebar.left': 'Left',
+    'sidebar.right': 'Right',
     'sidebar.theme': 'Keep Dracula theme',
     'dialog.title': 'Save changes?',
     'dialog.body': 'This is a native dialog with backdrop, focus handling and Esc to close.',
@@ -556,6 +644,80 @@ const DEMO_I18N = {
     'table.asc': 'ascending',
     'table.desc': 'descending',
     'table.toast': 'Table sorted ({direction}).',
+    'layout.title': 'Containers, grid and panel',
+    'layout.note': 'Responsive grid with panels.',
+    'layout.panel1': 'Panel A',
+    'layout.panel2': 'Panel B',
+    'layout.panel3': 'Panel C',
+    'inputGroup.title': 'Input group and adornments',
+    'inputGroup.search': 'Search',
+    'inputGroup.load': 'Load',
+    'inputGroup.add': 'Add',
+    'accordion.title': 'Accordion and collapse',
+    'accordion.q1': 'How do themes work?',
+    'accordion.a1': 'CSS tokens with Dracula, dark, light and Ubuntu.',
+    'accordion.q2': 'Can I use it without a build?',
+    'accordion.a2': 'Yes: external CSS and vanilla ES modules.',
+    'collapse.heading': 'Collapse details',
+    'collapse.body': 'Collapsible content with an accessible button and aria-expanded.',
+    'avatar.title': 'Avatars and chips',
+    'chips.forca': 'Strength',
+    'chips.cardio': 'Cardio',
+    'chips.tag': 'Cardio',
+    'chips.remove': 'Remove',
+    'btngroup.title': 'Button group',
+    'btngroup.aria': 'Period',
+    'btngroup.day': 'Day',
+    'btngroup.week': 'Week',
+    'btngroup.month': 'Month',
+    'popover.title': 'Popover',
+    'popover.desc': 'Interactive panel positioned by the viewport.',
+    'popover.open': 'Open popover',
+    'popover.heading': 'Saved filters',
+    'popover.body': 'Choose a period or close with Esc.',
+    'popover.close': 'Close',
+    'scrollspy.title': 'Scrollspy',
+    'scrollspy.aria': 'Page sections',
+    'scrollspy.overview': 'Overview',
+    'scrollspy.components': 'Components',
+    'scrollspy.extra': 'Extras',
+    'scrollspy.motion': 'Motion',
+    'sidenav.title': 'Fixed side nav',
+    'sidenav.desc': 'Fixed side navigation that collapses to icons only.',
+    'sidenav.aria': 'Side navigation',
+    'sidenav.toggle': 'Collapse navigation',
+    'sidenav.expand': 'Open navigation',
+    'sidenav.brand': 'wts-ui',
+    'sidenav.group': 'Main',
+    'sidenav.overview': 'Overview',
+    'sidenav.components': 'Components',
+    'sidenav.extra': 'Extras',
+    'sidenav.foot': 'Local project',
+    'list.title': 'List',
+    'list.item1.title': 'Dumbbell bench press',
+    'list.item1.meta': 'Chest · 3 sets · 22 kg',
+    'list.item1.end': 'Today',
+    'list.item2.title': 'Bent-over row',
+    'list.item2.meta': 'Back · 3 sets · 30 kg',
+    'list.item2.end': 'Yesterday',
+    'list.item3.title': 'Barbell squat',
+    'list.item3.meta': 'Legs · 4 sets · 44 kg',
+    'list.item3.end': 'Mon',
+    'pie.title': 'Pie chart',
+    'pie.aria': 'Workout distribution by muscle group',
+    'pie.sliceChest': 'Chest',
+    'pie.sliceBack': 'Back',
+    'pie.sliceLegs': 'Legs',
+    'pie.sliceCardio': 'Cardio',
+    'pickers.title': 'Date picker and hour picker',
+    'pickers.desc': 'Fields with their own panel and clear/reset button.',
+    'pickers.date': 'Workout date',
+    'pickers.datePlaceholder': 'Choose a date',
+    'pickers.hour': 'Workout hour',
+    'pickers.hourPlaceholder': 'Choose an hour',
+    'pickers.dateToast': 'Date: {value}',
+    'pickers.hourToast': 'Hour: {value} h',
+    'pickers.cleared': 'Value cleared.',
   },
 };
 
@@ -585,12 +747,14 @@ const calendarValue = document.querySelector('#calendar-value');
 
 function updateCalendarLabel() {
   if (calendarValue && calendar) {
-    calendarValue.textContent = formatDate(calendar.value || '2026-12-24');
+    const value = calendar.value || '';
+    calendarValue.textContent = value ? formatDate(value) : '—';
   }
 }
 
 const autocomplete = document.querySelector('#demo-autocomplete');
 const demoSelect = document.querySelector('#demo-select');
+const pieChart = document.querySelector('#demo-pie');
 
 function muscleItems() {
   return [
@@ -606,6 +770,15 @@ function autocompleteItems() {
     { value: 'remada', label: t('sortable.item.remada'), hint: t('muscles.back') },
     { value: 'agachamento', label: t('sortable.item.agachamento'), hint: t('muscles.legs') },
     { value: 'esteira', label: t('autocomplete.itemEsteira'), hint: t('badges.cardio') },
+  ];
+}
+
+function pieSegments() {
+  return [
+    { value: 34, label: t('pie.sliceChest') },
+    { value: 26, label: t('pie.sliceBack') },
+    { value: 22, label: t('pie.sliceLegs') },
+    { value: 18, label: t('pie.sliceCardio') },
   ];
 }
 
@@ -660,6 +833,7 @@ function applyLocale(locale, options = {}) {
   if (palette) palette.items = commandItems();
   if (autocomplete) autocomplete.items = autocompleteItems();
   if (demoSelect) demoSelect.items = muscleItems();
+  if (pieChart) pieChart.segments = pieSegments();
   setWtsLocale(normalized);
   if (options.persist) {
     try {
@@ -715,6 +889,22 @@ calendar?.addEventListener('wts-date-select', (event) => {
   updateCalendarLabel();
   toast(t('calendar.toast', { value: event.detail.value }), { type: 'info' });
 });
+calendar?.addEventListener('change', updateCalendarLabel);
+calendar?.addEventListener('wts-date-clear', () => {
+  updateCalendarLabel();
+  toast(t('pickers.cleared'), { type: 'info' });
+});
+
+document.querySelector('#demo-date-picker')?.addEventListener('wts-date-change', (event) => {
+  const value = event.detail?.value ?? '';
+  toast(value ? t('pickers.dateToast', { value: formatDate(value) }) : t('pickers.cleared'), {
+    type: 'info',
+  });
+});
+document.querySelector('#demo-hour-picker')?.addEventListener('wts-hour-change', (event) => {
+  const value = event.detail?.value ?? '';
+  toast(value ? t('pickers.hourToast', { value }) : t('pickers.cleared'), { type: 'info' });
+});
 
 document.querySelector('#demo-dropzone')?.addEventListener('wts-files', (event) => {
   const count = event.detail.files.length;
@@ -764,6 +954,43 @@ if (palette) {
   });
   document.querySelector('#open-command')?.addEventListener('click', () => palette.open());
   document.querySelector('#open-palette-btn')?.addEventListener('click', () => palette.open());
+}
+
+/* ---------- Button groups and chips ---------- */
+for (const group of document.querySelectorAll('.wts-btn-group')) {
+  group.addEventListener('click', (event) => {
+    const button = event.target instanceof Element ? event.target.closest('.wts-btn') : null;
+    if (!button || !group.contains(button)) return;
+    for (const other of group.querySelectorAll('.wts-btn')) {
+      other.setAttribute('aria-pressed', other === button ? 'true' : 'false');
+    }
+  });
+}
+
+for (const chip of document.querySelectorAll('.wts-chip-toggle')) {
+  chip.addEventListener('click', () => {
+    const pressed = chip.getAttribute('aria-pressed') === 'true';
+    chip.setAttribute('aria-pressed', pressed ? 'false' : 'true');
+  });
+}
+
+document.addEventListener('click', (event) => {
+  const target = event.target instanceof Element ? event.target.closest('.wts-chip-remove') : null;
+  if (!target) return;
+  target.closest('.wts-chip')?.remove();
+});
+
+/* ---------- Sidebar side switcher ---------- */
+const demoSidebar = document.querySelector('#demo-sidebar');
+const sidebarSideButtons = [...document.querySelectorAll('[data-sidebar-side]')];
+for (const button of sidebarSideButtons) {
+  button.addEventListener('click', () => {
+    const side = button.getAttribute('data-sidebar-side') === 'left' ? 'left' : 'right';
+    demoSidebar?.setAttribute('side', side);
+    for (const other of sidebarSideButtons) {
+      other.setAttribute('aria-pressed', other === button ? 'true' : 'false');
+    }
+  });
 }
 
 /* ---------- Dock, FAB, table ---------- */
@@ -825,8 +1052,11 @@ let ringIndex = 0;
 function renderRing() {
   const value = ringSteps[ringIndex];
   if (ringLabel) ringLabel.textContent = `${value}%`;
+  if (ringBtn) {
+    ringBtn.style.setProperty('--wts-ring-progress', String(value));
+    ringBtn.setAttribute('aria-label', `${value}%`);
+  }
   if (ringValue) ringValue.style.setProperty('--wts-ring-progress', String(value));
-  if (ringBtn) ringBtn.setAttribute('aria-label', `${value}%`);
 }
 ringBtn?.addEventListener('click', () => {
   ringIndex = (ringIndex + 1) % ringSteps.length;
@@ -887,12 +1117,33 @@ for (const button of document.querySelectorAll('[data-set-locale]')) {
 }
 
 const THEME_STORAGE_KEY = 'wts-ui.playground.theme';
+const SHAPE_STORAGE_KEY = 'wts-ui.playground.shape';
 const THEME_COLORS = {
   dracula: '#bd93f9',
   dark: '#60a5fa',
   light: '#f5f6fa',
   ubuntu: '#e95420',
 };
+
+const shapeToggle = document.querySelector('#demo-shape-toggle');
+
+function applyShape(mode, options = {}) {
+  const rounded = mode === 'rounded' || mode === 'standard';
+  if (rounded) document.documentElement.setAttribute('data-wts-shape', 'rounded');
+  else document.documentElement.removeAttribute('data-wts-shape');
+  if (shapeToggle) shapeToggle.checked = !rounded;
+  if (options.persist) {
+    try {
+      localStorage.setItem(SHAPE_STORAGE_KEY, rounded ? 'rounded' : 'geometric');
+    } catch {
+      // Storage unavailable.
+    }
+  }
+}
+
+shapeToggle?.addEventListener('change', () => {
+  applyShape(shapeToggle.checked ? 'geometric' : 'rounded', { persist: true });
+});
 
 function applyTheme(theme, options = {}) {
   const applied = setWtsTheme(theme);
@@ -921,16 +1172,28 @@ for (const button of document.querySelectorAll('[data-set-theme]')) {
 
 let savedLocale = null;
 let savedTheme = null;
+let savedShape = null;
 try {
   savedLocale = localStorage.getItem(STORAGE_KEY);
   savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
+  savedShape = localStorage.getItem(SHAPE_STORAGE_KEY);
 } catch {
   // Ignore storage access failures.
 }
 const params = new URLSearchParams(window.location.search);
 const queryLocale = normalizeLocale(params.get('lang'));
 const queryTheme = normalizeTheme(params.get('theme'));
+const queryShape = params.get('shape');
 applyTheme(queryTheme ?? normalizeTheme(savedTheme) ?? 'dracula');
+applyShape(
+  queryShape === 'rounded' || queryShape === 'standard'
+    ? 'rounded'
+    : queryShape === 'geometric'
+      ? 'geometric'
+      : savedShape === 'rounded' || savedShape === 'standard'
+        ? 'rounded'
+        : 'geometric'
+);
 applyLocale(
   queryLocale ??
     normalizeLocale(savedLocale) ??

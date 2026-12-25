@@ -34,10 +34,11 @@ test('package.json exposes existing source files and has no dependencies', async
 });
 
 test('source and playground avoid inline styles, inline handlers and external URLs', async () => {
+  const fontsDir = path.join(ROOT, 'src', 'fonts') + path.sep;
   const files = [
     ...(await walk(path.join(ROOT, 'src'))),
     ...(await walk(path.join(ROOT, 'playground'))),
-  ];
+  ].filter((file) => !file.startsWith(fontsDir));
 
   const inlineStyleAttr = /\sstyle\s*=/i;
   const inlineHandler = /\son[a-z]+\s*=/i;
@@ -78,6 +79,45 @@ test('CSS files have balanced braces and tokens define the Dracula palette', asy
   }
   assert.match(tokens, /prefers-reduced-motion:\s*reduce/);
   assert.match(tokens, /@property\s+--wts-notch-x/);
+  assert.match(tokens, /@font-face\s*\{[\s\S]*?Fira Code/);
+  assert.ok(tokens.includes('./fonts/FiraCode-latin.woff2'));
+  assert.ok(tokens.includes('--wts-font-features'));
+});
+
+test('bundled Fira Code fonts and geometric shape mode are wired', async () => {
+  for (const name of ['FiraCode-latin.woff2', 'FiraCode-latin-ext.woff2', 'OFL.txt']) {
+    await access(path.join(ROOT, 'src', 'fonts', name));
+  }
+  const css = await readFile(path.join(ROOT, 'src', 'components.css'), 'utf8');
+  assert.ok(css.includes('.wts-switch-geo'), 'geometric switch variant exists');
+  assert.ok(css.includes('--wts-poly-oct'), 'circle-to-polygon octagon geometry exists');
+  assert.ok(css.includes(':root:not([data-wts-shape="rounded"])'), 'geometric mode is the default');
+  assert.match(css, /wts-ring-btn::before[\s\S]*?conic-gradient/, 'ring button gets a polygon conic gauge');
+  assert.match(css, /wts-fab-action::before[\s\S]*?--wts-poly-oct/, 'FAB action polygon face keeps label unclipped');
+  assert.match(css, /\.wts-select-panel\s*\{[\s\S]*?gap:\s*4px/, 'select options have spacing');
+  assert.match(css, /\.wts-float-field\.is-invalid\s*>\s*\.wts-float-label/, 'invalid label turns danger');
+  assert.match(css, /wts-dock[\s\S]*?radial-gradient[\s\S]*?--wts-notch-width/, 'dock accent lip follows notch');
+  const html = await readFile(path.join(ROOT, 'playground', 'index.html'), 'utf8');
+  for (const marker of [
+    'demo-shape-toggle',
+    'wts-switch-geo',
+    'data-sidebar-side="left"',
+    'data-sidebar-side="right"',
+    'demo-ligatures',
+  ]) {
+    assert.ok(html.includes(marker), `playground includes ${marker}`);
+  }
+  const script = await readFile(path.join(ROOT, 'playground', 'playground.js'), 'utf8');
+  assert.ok(script.includes('applyShape'));
+  assert.ok(script.includes("data-wts-shape"));
+  const serve = await readFile(path.join(ROOT, 'scripts', 'serve.mjs'), 'utf8');
+  assert.ok(serve.includes("'.woff2': 'font/woff2'"));
+  const playgroundCss = await readFile(path.join(ROOT, 'playground', 'playground.css'), 'utf8');
+  assert.match(
+    playgroundCss,
+    /:root:not\(\[data-wts-shape="rounded"\]\)\s+\.demo-theme-btn[\s\S]*?clip-path:\s*polygon/,
+    'theme swatches become polygons in geometric mode'
+  );
 });
 
 test('animated controls and dock notch rules are present', async () => {
@@ -107,6 +147,86 @@ test('animated controls and dock notch rules are present', async () => {
   assert.ok(motion.includes('wts-toast-in'));
   assert.ok(motion.includes('wts-dialog-out'));
   assert.ok(motion.includes('wts-spin'));
+});
+
+test('new layout, form, overlay and data components are wired', async () => {
+  const html = await readFile(path.join(ROOT, 'playground', 'index.html'), 'utf8');
+  for (const marker of [
+    'wts-grid',
+    'wts-panel',
+    'wts-input-group',
+    'wts-form-adorn',
+    'wts-accordion',
+    'wts-collapse',
+    'wts-avatar',
+    'wts-btn-group',
+    'wts-chip-row',
+    'wts-popover',
+    'wts-scrollspy',
+    'wts-sidenav',
+    'wts-list',
+    'wts-pie-chart',
+    'wts-color-picker',
+    'wts-date-picker',
+    'wts-hour-picker',
+    'demo-popover',
+    'demo-sidenav',
+    'demo-select',
+    'demo-color',
+    'demo-date-picker',
+    'demo-hour-picker',
+  ]) {
+    assert.ok(html.includes(marker), `playground includes ${marker}`);
+  }
+  assert.ok(html.includes('<script src="./standalone.js"></script>'));
+  assert.equal(/<script[^>]+type=["']module["'][^>]+playground\.js/.test(html), false);
+
+  const css = await readFile(path.join(ROOT, 'src', 'components.css'), 'utf8');
+  for (const marker of [
+    '.wts-grid',
+    '.wts-grid-2',
+    '.wts-panel',
+    '.wts-input-group-addon',
+    '.wts-form-adorn',
+    '.wts-btn-group',
+    '.wts-chip-row',
+    '.wts-accordion',
+    'wts-collapse',
+    '.wts-avatar',
+    '.wts-popover',
+    '.wts-scrollspy',
+    '.wts-sidenav',
+    '.wts-list',
+    '.wts-pie-chart',
+    '.wts-calendar-dialog',
+    '.wts-calendar-month-grid',
+    '.wts-calendar-year-grid',
+    '.wts-calendar-load',
+    '.wts-color-popover',
+    '.wts-picker-panel',
+    '.wts-hour-grid',
+    '.wts-color-trigger',
+  ]) {
+    assert.ok(css.includes(marker), `components.css includes ${marker}`);
+  }
+  const script = await readFile(path.join(ROOT, 'playground', 'playground.js'), 'utf8');
+  const geoHtml = await readFile(path.join(ROOT, 'playground', 'index.html'), 'utf8');
+  const geoCss = await readFile(path.join(ROOT, 'src', 'components.css'), 'utf8');
+  assert.ok(geoHtml.includes('wts-chart-line-geo'), 'chart includes straight geometric line');
+  assert.ok(geoCss.includes('.wts-chart-line-geo'), 'chart geometry CSS exists');
+  assert.ok(geoCss.includes('calc(var(--wts-geo-cut) + 2px)'), 'geometric clip bleed prevents Firefox border clipping');
+  assert.ok(geoCss.includes('rx: 0px'), 'chart bars become square-edged in geometric mode');
+  assert.ok(script.includes('pieSegments'));
+  assert.ok(script.includes('wts-chip-remove'));
+  const calendar = await readFile(path.join(ROOT, 'src', 'components', 'calendar.js'), 'utf8');
+  assert.ok(calendar.includes('_openPicker'));
+  assert.ok(calendar.includes('_loadPreviousYears'));
+  assert.ok(calendar.includes('_loadNextYears'));
+  assert.ok(calendar.includes('data-wts-calendar-picker'));
+  const pkg = JSON.parse(await readFile(path.join(ROOT, 'package.json'), 'utf8'));
+  for (const key of ['./collapse', './sidenav', './popover', './scrollspy', './pie-chart', './color-picker', './picker']) {
+    assert.ok(key in pkg.exports, `package exports ${key}`);
+  }
 });
 
 test('playground covers extras and form/loader states', async () => {
@@ -242,6 +362,8 @@ test('sync script copies the source tree into a target directory', async () => {
     await access(path.join(dir, 'components', 'autocomplete.js'));
     await access(path.join(dir, 'index.js'));
     await access(path.join(dir, 'register.js'));
+    await access(path.join(dir, 'fonts', 'FiraCode-latin.woff2'));
+    await access(path.join(dir, 'fonts', 'OFL.txt'));
     await access(path.join(dir, 'wts-ui.min.css'));
     await access(path.join(dir, 'wts-ui.min.js'));
   } finally {
@@ -258,12 +380,16 @@ test('build script emits single-line minified CSS and a runnable single-line JS 
     });
     const css = await readFile(path.join(dir, 'wts-ui.min.css'), 'utf8');
     const js = await readFile(path.join(dir, 'wts-ui.min.js'), 'utf8');
+    const classic = await readFile(path.join(dir, 'wts-ui.playground.js'), 'utf8');
     assert.equal(/[\r\n]/.test(css), false, 'CSS is single-line');
     assert.equal(/[\r\n]/.test(js), false, 'JS is single-line');
+    assert.equal(/[\r\n]/.test(classic), false, 'Classic playground bundle is single-line');
     assert.equal(/\/\*/.test(css), false, 'CSS comments removed');
     assert.ok(css.includes('.wts-float-field'), 'CSS includes floating field');
     assert.ok(css.includes('.wts-autocomplete-panel'), 'CSS includes autocomplete');
     assert.ok(js.includes('wts-autocomplete'), 'JS bundle registers autocomplete');
+    const vm = await import('node:vm');
+    new vm.Script(classic, { filename: 'wts-ui.playground.js' });
 
     const mod = await import(`${pathToFileURL(path.join(dir, 'wts-ui.min.js')).href}?t=${Date.now()}`);
     for (const name of ['toast', 'setWtsLocale', 'WtsAutocomplete', 'WtsCalendar', 'WtsCommandPalette', 'WtsOtpInput', 'enhanceDocks']) {
