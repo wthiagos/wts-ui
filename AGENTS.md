@@ -59,7 +59,13 @@ local-first web UI projects (starting with `gym-obsidian` and the
   `data-wts-has-notch` (not a class) because the MutationObserver watches
   class/aria-current mutations; adding a class inside `updateDockNotch` caused
   an infinite MutationObserver loop. `<wts-select>` provides the styled strict
-  select panel; native `.wts-select` stays as fallback. Themes live in
+  select panel; native `.wts-select` stays as fallback. `lightbox.js` ships
+  `openLightbox()` / `enhanceLightboxes()` on native `.wts-dialog.wts-lightbox`
+  (side panel node supported); `numeric-input.js` exports the shared
+  `sanitizeNumericInput()` mask helper; `.wts-stats`/`.wts-stat` (and
+  `.wts-stats-ledger`) cover dashboard stat cards. `<wts-calendar>` supports
+  `view="YYYY-MM"` and `marked="ISO,ISO"`/`markedDates` with `.is-marked` dots
+  and emits `wts-month-change` for prev/next navigation too. Themes live in
   `themes.css` (`dracula` default, `dark`, `light`, `ubuntu`) with
   `setWtsTheme()`/`data-wts-theme`. Geometric classes and `.wts-article`/
   `.wts-prose` cover new visual styles and article UIs. `.wts-switch-geo` is
@@ -103,9 +109,19 @@ local-first web UI projects (starting with `gym-obsidian` and the
   get polygon clips too. Geometric clip polygons carry a **2px outward bleed**
   (e.g. `calc(var(--wts-geo-cut) + 2px) -2px`) so Firefox does not clip 1px
   right/bottom borders at fractional scales; preserve the bleed when editing
-  clip shapes. `.wts-chart-bar` gets `rx: 0` + chamfered top clip in geometric
-  mode; `.wts-chart-line` hides in favor of `.wts-chart-line-geo` (straight
-  segments; hidden in rounded mode); `.wts-chart-dot` clips to a diamond;
+  clip shapes. Corner accent gradients on clipped controls must use
+  `background-origin: border-box` so diagonal corner segments line up with the
+  clipped border edge. `.wts-table-wrap` paints its border with `padding: 1px;
+  border-width: 0; box-shadow: inset 0 0 0 1px var(--wts-line)` and keeps its
+  corner pseudo overlays at `0` so they never create stray scrollbars. Radio
+  check-box state changes are instant (no transition/visibility ghost) and
+  borderless octagon icons (`.wts-dropzone-icon`, `.wts-weather-icon`) get a
+  geometric border so their corner segments match straight edges. `.wts-chart-bar` gets `rx: 0`
+  + chamfered top clip in geometric mode; `.wts-chart-line` hides in favor of
+  `.wts-chart-line-geo` (straight segments; hidden in rounded mode); chart
+  dots should be `<polygon class="wts-chart-dot" points="...">` diamonds
+  (CSS clip-path on SVG circles is unreliable, so `.wts-chart-dot` has
+  `clip-path: none`);
   `prepareChart()` and motion draw animation include both line paths. Custom
   color picker (`color-picker.js`, no native OS
   dialog) and date/hour picker fields (`picker.js`, panels appended to body,
@@ -124,15 +140,22 @@ local-first web UI projects (starting with `gym-obsidian` and the
   `<wts-collapse>`, `<wts-pie-chart>`, `.wts-sidenav`, `.wts-popover`,
   `.wts-list`, `.wts-accordion`, `.wts-avatar`, `.wts-btn-group`,
   `.wts-input-group`/`.wts-form-adorn`, `.wts-grid`/`.wts-panel`; their JS
-  modules live in `src/components/collapse.js`, `sidenav.js`, `popover.js`,
-  `scrollspy.js`, `pie-chart.js` and must stay Node-import-safe.
+  modules live in `src/components/collapse.js`, `accordion.js`, `sidenav.js`,
+  `popover.js`, `scrollspy.js`, `pie-chart.js` and must stay Node-import-safe.
+  Accordion `<details>` groups are animated by `accordion.js` (prevents native
+  toggle, animates height/opacity, replicates exclusive `name` groups); collapse
+  panels animate the same way. Toast corner accents use `--wts-toast-border`
+  per type, and `.wts-toast-close` centers its cross with pseudo bars so the
+  hover rotation never drifts.
 - Locale strings live in `src/i18n.js` for both `pt-BR` and `en-US`; new
   components must add both and refresh on `wts-locale-change` / `locale` attr.
 - Floating-label inputs use `.wts-float-field` with an input that has
   `placeholder=" "` so the CSS-only `:placeholder-shown` animation works.
 - `<wts-autocomplete>` defaults to free-text autocomplete; `strict` makes it a
   strict combobox. Keep both modes working.
-- `scripts/build.mjs` is the only bundler/minifier: zero dependencies, outputs
+- `scripts/build.mjs` minifier must preserve whitespace before `:` in selectors
+  (descendant combinators such as `:root:not([data-wts-shape="rounded"]) :is(...)`
+  rely on it); tests reject `rounded"]):is(`. It is the only bundler/minifier: zero dependencies, outputs
   single-line `dist/wts-ui.min.css` and `dist/wts-ui.min.js`, validates the
   bundle, and emits classic `playground/standalone.js` for direct `file://`
   opening (ES modules are CORS-blocked under `file://`). `playground/index.html`

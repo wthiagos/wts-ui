@@ -4,7 +4,10 @@
  *   <nav class="wts-scrollspy"><a href="#section-a">A</a> ...</nav>
  */
 export function enhanceScrollspy(root = document) {
-  root.querySelectorAll?.('.wts-scrollspy').forEach((spy) => {
+  const spies = [];
+  if (root instanceof Element && root.matches?.('.wts-scrollspy, [data-wts-scrollspy]')) spies.push(root);
+  root.querySelectorAll?.('.wts-scrollspy, [data-wts-scrollspy]').forEach((spy) => spies.push(spy));
+  spies.forEach((spy) => {
     if (!(spy instanceof HTMLElement) || spy._wtsScrollspy) return;
     spy._wtsScrollspy = true;
     const links = [...spy.querySelectorAll('a[href^="#"]')];

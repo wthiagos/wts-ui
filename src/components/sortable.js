@@ -148,30 +148,31 @@ export class WtsSortable extends HTMLElementBase {
     document.addEventListener('pointercancel', this._onPointerEnd);
   }
 
-  _withFlip(mutator, exclude = null) {
+  _withFlip(mutator) {
     const items = [...this.children].filter((child) =>
       child.classList.contains('wts-sortable-item')
     );
-    const before = new Map(items.map((item) => [item, item.offsetTop]));
+    const before = new Map(items.map((item) => [item, item.getBoundingClientRect().top]));
+    for (const item of items) {
+      item.getAnimations?.()
+        .filter((animation) => animation.id === 'wts-sortable-flip')
+        .forEach((animation) => animation.cancel());
+    }
     mutator();
     if (reducedMotion()) return;
 
     for (const item of items) {
-      if (item === exclude) continue;
       const first = before.get(item);
       if (first === undefined || typeof item.animate !== 'function') continue;
-      const last = item.offsetTop;
+      const last = item.getBoundingClientRect().top;
       const delta = first - last;
-      if (Math.abs(delta) < 1) continue;
-      item.getAnimations?.()
-        .filter((animation) => animation.id === 'wts-sortable-flip')
-        .forEach((animation) => animation.cancel());
+      if (Math.abs(delta) < 0.5) continue;
       const animation = item.animate(
         [
           { transform: `translateY(${delta}px)` },
           { transform: 'translateY(0)' },
         ],
-        { duration: 240, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+        { duration: 280, easing: 'cubic-bezier(0.22, 0.61, 0.36, 1)' }
       );
       animation.id = 'wts-sortable-flip';
     }
@@ -195,11 +196,11 @@ export class WtsSortable extends HTMLElementBase {
       }
     }
     if (reference) {
-      this._withFlip(() => this.insertBefore(item, reference), item);
+      this._withFlip(() => this.insertBefore(item, reference));
     } else if (siblings.length > 0) {
       const last = siblings[siblings.length - 1];
       if (item.previousElementSibling !== last) {
-        this._withFlip(() => this.append(item), item);
+        this._withFlip(() => this.append(item));
       }
     }
   }

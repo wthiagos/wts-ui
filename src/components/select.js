@@ -279,7 +279,8 @@ export class WtsSelect extends HTMLElementBase {
     else if (this.hasAttribute('aria-label')) this._trigger.setAttribute('aria-label', this.getAttribute('aria-label'));
     else {
       this._trigger.removeAttribute('aria-labelledby');
-      this._trigger.setAttribute('aria-label', strings['select.label']);
+      if (this.closest?.('label')) this._trigger.removeAttribute('aria-label');
+      else this._trigger.setAttribute('aria-label', strings['select.label']);
     }
     this._syncValue();
     this._renderList();

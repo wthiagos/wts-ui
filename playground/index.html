@@ -12,11 +12,71 @@
   <link rel="stylesheet" href="./playground.css">
 </head>
 <body class="demo-page">
+
+  <nav class="wts-sidenav demo-page-sidenav" id="playground-nav" aria-label="Navegação do playground" data-i18n-aria-label="pagenav.aria" data-wts-scrollspy>
+    <div class="wts-sidenav-head">
+      <span class="wts-sidenav-brand">
+        <span class="wts-brand-mark" aria-hidden="true">W</span>
+        <span class="wts-sidenav-brand-text">wts-ui <span class="wts-muted">/ playground</span></span>
+      </span>
+    </div>
+    <div class="wts-sidenav-nav">
+      <span class="wts-sidenav-group" data-i18n="pagenav.start">Início</span>
+      <a class="wts-sidenav-item" href="#overview"><span class="wts-sidenav-label" data-i18n="sidenav.overview">Visão geral</span></a>
+      <a class="wts-sidenav-item" href="#components"><span class="wts-sidenav-label" data-i18n="sidenav.components">Componentes</span></a>
+      <a class="wts-sidenav-item" href="#extra"><span class="wts-sidenav-label" data-i18n="sidenav.extra">Extras</span></a>
+      <a class="wts-sidenav-item" href="#motion"><span class="wts-sidenav-label" data-i18n="scrollspy.motion">Movimento</span></a>
+      <span class="wts-sidenav-group" data-i18n="pagenav.forms">Formulários e controles</span>
+      <a class="wts-sidenav-item" href="#fields"><span class="wts-sidenav-label" data-i18n="fields.title">Formulários e botões</span></a>
+      <a class="wts-sidenav-item" href="#autocomplete"><span class="wts-sidenav-label" data-i18n="autocomplete.title">Autocomplete / Combobox</span></a>
+      <a class="wts-sidenav-item" href="#fields2"><span class="wts-sidenav-label" data-i18n="fields2.title">Campos e estados</span></a>
+      <a class="wts-sidenav-item" href="#inputStates"><span class="wts-sidenav-label" data-i18n="inputStates.title">Estados de input</span></a>
+      <a class="wts-sidenav-item" href="#btnVariants"><span class="wts-sidenav-label" data-i18n="btnVariants.title">Botões: formas e estados</span></a>
+      <a class="wts-sidenav-item" href="#toggles"><span class="wts-sidenav-label" data-i18n="toggles.title">Toggles</span></a>
+      <a class="wts-sidenav-item" href="#controls"><span class="wts-sidenav-label" data-i18n="controls.title">Sliders, cor e quantidade</span></a>
+      <a class="wts-sidenav-item" href="#inputGroup"><span class="wts-sidenav-label" data-i18n="inputGroup.title">Input group e adornos</span></a>
+      <a class="wts-sidenav-item" href="#pickers"><span class="wts-sidenav-label" data-i18n="pickers.title">Date picker e hour picker</span></a>
+      <span class="wts-sidenav-group" data-i18n="pagenav.data">Dados e feedback</span>
+      <a class="wts-sidenav-item" href="#statsCards"><span class="wts-sidenav-label" data-i18n="statsCards.title">Cartões de estatística</span></a>
+      <a class="wts-sidenav-item" href="#otp"><span class="wts-sidenav-label" data-i18n="otp.title">OTP</span></a>
+      <a class="wts-sidenav-item" href="#calendar"><span class="wts-sidenav-label" data-i18n="calendar.title">Calendário</span></a>
+      <a class="wts-sidenav-item" href="#dropzone"><span class="wts-sidenav-label" data-i18n="dropzone.title">Upload</span></a>
+      <a class="wts-sidenav-item" href="#sortable"><span class="wts-sidenav-label" data-i18n="sortable.title">Lista ordenável</span></a>
+      <a class="wts-sidenav-item" href="#chart"><span class="wts-sidenav-label" data-i18n="chart.title">Gráfico animado</span></a>
+      <a class="wts-sidenav-item" href="#table"><span class="wts-sidenav-label" data-i18n="table.title">Tabela ordenável</span></a>
+      <a class="wts-sidenav-item" href="#empty"><span class="wts-sidenav-label" data-i18n="empty.title">Estado vazio</span></a>
+      <a class="wts-sidenav-item" href="#progress"><span class="wts-sidenav-label" data-i18n="progress.title">Progresso</span></a>
+      <a class="wts-sidenav-item" href="#list"><span class="wts-sidenav-label" data-i18n="list.title">Lista</span></a>
+      <a class="wts-sidenav-item" href="#pie"><span class="wts-sidenav-label" data-i18n="pie.title">Gráfico de pizza</span></a>
+      <a class="wts-sidenav-item" href="#lazy"><span class="wts-sidenav-label" data-i18n="lazy.title">Lazy loading</span></a>
+      <a class="wts-sidenav-item" href="#infinite"><span class="wts-sidenav-label" data-i18n="infinite.title">Scroll infinito</span></a>
+      <span class="wts-sidenav-group" data-i18n="pagenav.navig">Navegação e overlays</span>
+      <a class="wts-sidenav-item" href="#nav"><span class="wts-sidenav-label" data-i18n="nav.title">Navegação e abas</span></a>
+      <a class="wts-sidenav-item" href="#accordion"><span class="wts-sidenav-label" data-i18n="accordion.title">Accordion e collapse</span></a>
+      <a class="wts-sidenav-item" href="#btngroup"><span class="wts-sidenav-label" data-i18n="btngroup.title">Button group</span></a>
+      <a class="wts-sidenav-item" href="#carousel"><span class="wts-sidenav-label" data-i18n="carousel.title">Carrossel</span></a>
+      <a class="wts-sidenav-item" href="#tooltips"><span class="wts-sidenav-label" data-i18n="tooltips.title">Tooltips em 4 direções</span></a>
+      <a class="wts-sidenav-item" href="#popover"><span class="wts-sidenav-label" data-i18n="popover.title">Popover</span></a>
+      <a class="wts-sidenav-item" href="#scrollspy"><span class="wts-sidenav-label" data-i18n="scrollspy.title">Scrollspy</span></a>
+      <a class="wts-sidenav-item" href="#sidenav"><span class="wts-sidenav-label" data-i18n="sidenav.title">Side nav fixa</span></a>
+      <a class="wts-sidenav-item" href="#avatar"><span class="wts-sidenav-label" data-i18n="avatar.title">Avatares e chips</span></a>
+      <a class="wts-sidenav-item" href="#weather"><span class="wts-sidenav-label" data-i18n="weather.title">Clima</span></a>
+      <span class="wts-sidenav-group" data-i18n="pagenav.content">Conteúdo e layout</span>
+      <a class="wts-sidenav-item" href="#usage"><span class="wts-sidenav-label" data-i18n="usage.title">Como usar</span></a>
+      <a class="wts-sidenav-item" href="#glass"><span class="wts-sidenav-label" data-i18n="glass.title">Cards com efeito glass</span></a>
+      <a class="wts-sidenav-item" href="#code"><span class="wts-sidenav-label" data-i18n="code.title">Bloco de código</span></a>
+      <a class="wts-sidenav-item" href="#geo"><span class="wts-sidenav-label" data-i18n="geo.title">Geométricos</span></a>
+      <a class="wts-sidenav-item" href="#article"><span class="wts-sidenav-label" data-i18n="article.title">Artigo</span></a>
+      <a class="wts-sidenav-item" href="#layout"><span class="wts-sidenav-label" data-i18n="layout.title">Containers, grid e painel</span></a>
+      <span class="wts-sidenav-group" data-i18n="pagenav.motion">Movimento e tokens</span>
+      <a class="wts-sidenav-item" href="#motion-c1"><span class="wts-sidenav-label" data-i18n="motion.c1.title">Transições curtas</span></a>
+      <a class="wts-sidenav-item" href="#motion-c2"><span class="wts-sidenav-label" data-i18n="motion.c2.title">Pressão tátil</span></a>
+      <a class="wts-sidenav-item" href="#typography"><span class="wts-sidenav-label" data-i18n="typography.title">Tipografia e tokens</span></a>
+      <a class="wts-sidenav-item" href="#colors"><span class="wts-sidenav-label" data-i18n="colors.title">Tokens de cor</span></a>
+    </div>
+  </nav>
+
   <header class="wts-topbar">
-    <a class="wts-brand" href="#overview" aria-label="wts-ui playground">
-      <span class="wts-brand-mark" aria-hidden="true">W</span>
-      <span class="wts-brand-text">wts-ui <span class="wts-muted">/ playground</span></span>
-    </a>
     <div class="wts-topbar-actions">
       <div class="demo-themes" role="group" aria-label="Tema" data-i18n-aria-label="theme.group">
         <button class="demo-theme-btn demo-theme-dracula" type="button" data-set-theme="dracula" aria-pressed="true" aria-label="Dracula" data-i18n-aria-label="theme.dracula"></button>
@@ -56,6 +116,7 @@
         <div class="wts-row">
           <button class="wts-btn wts-btn-primary" type="button" id="demo-toast" data-i18n="hero.toast">Mostrar toast</button>
           <button class="wts-btn" type="button" data-wts-dialog-open="demo-dialog" data-i18n="hero.dialog">Abrir diálogo</button>
+          <button class="wts-btn" type="button" data-wts-lightbox="./lightbox-sample.svg" data-wts-lightbox-title="Exemplo de lightbox" data-i18n-data-wts-lightbox-title="lightbox.demoTitle" data-i18n="hero.lightbox">Abrir lightbox</button>
           <button class="wts-btn wts-btn-ghost" type="button" id="open-palette-btn" data-i18n="hero.palette">Paleta de comandos</button>
         </div>
       </div>
@@ -82,7 +143,7 @@
       </div>
 
       <div class="demo-grid wts-stagger">
-        <article class="wts-card wts-lift wts-stack">
+        <article id="fields" class="wts-card wts-lift wts-stack">
           <h3 data-i18n="fields.title">Formulários e botões</h3>
           <label class="wts-float-field">
             <input class="wts-input" type="search" placeholder=" " aria-label="Buscar exercício" data-i18n-aria-label="fields.searchLabel">
@@ -107,7 +168,7 @@
           </div>
         </article>
 
-        <article class="wts-card wts-stack">
+        <article id="autocomplete" class="wts-card wts-stack">
           <h3 data-i18n="autocomplete.title">Autocomplete / Combobox</h3>
           <p class="wts-muted wts-small" data-i18n="autocomplete.description">Padrão: texto livre com sugestões. Marque “Seleção estrita” para exigir um item da lista.</p>
           <wts-autocomplete id="demo-autocomplete" name="exercise" label="Exercício" data-i18n-label="autocomplete.exerciseLabel"></wts-autocomplete>
@@ -115,7 +176,7 @@
           <p class="wts-muted wts-small" data-i18n="autocomplete.hint">Digite para filtrar, use ↑ ↓ e Enter.</p>
         </article>
 
-        <article class="wts-card wts-stack">
+        <article id="fields2" class="wts-card wts-stack">
           <h3 data-i18n="fields2.title">Campos e estados</h3>
           <wts-select id="demo-select" name="muscle" label="Grupo muscular" value="chest" data-i18n-label="fields2.muscle"></wts-select>
           <label class="wts-field">
@@ -134,24 +195,60 @@
           </div>
         </article>
 
-        <article class="wts-card wts-stack">
+        <article id="statsCards" class="wts-card wts-stack">
+          <h3 data-i18n="statsCards.title">Cartões de estatística</h3>
+          <div class="wts-stats">
+            <div class="wts-stat is-lead">
+              <div class="wts-stat-value">12</div>
+              <div class="wts-stat-label" data-i18n="statsCards.thisMonth">Este mês</div>
+            </div>
+            <div class="wts-stat">
+              <div class="wts-stat-value">128</div>
+              <div class="wts-stat-label" data-i18n="statsCards.total">Total</div>
+            </div>
+            <div class="wts-stat">
+              <div class="wts-stat-value">45 min</div>
+              <div class="wts-stat-label" data-i18n="statsCards.duration">Duração média</div>
+            </div>
+          </div>
+          <div class="wts-stats-ledger">
+            <div class="wts-stat is-lead">
+              <div class="wts-stat-label" data-i18n="statsCards.thisMonth">Este mês</div>
+              <div class="wts-stat-value">12</div>
+            </div>
+            <div class="wts-stat">
+              <div class="wts-stat-label" data-i18n="statsCards.total">Total</div>
+              <div class="wts-stat-value">128</div>
+            </div>
+            <div class="wts-stat">
+              <div class="wts-stat-label" data-i18n="statsCards.duration">Duração média</div>
+              <div class="wts-stat-value">45 min</div>
+            </div>
+            <div class="wts-stat">
+              <div class="wts-stat-label" data-i18n="statsCards.volume">Volume</div>
+              <div class="wts-stat-value">50.317 kg</div>
+            </div>
+          </div>
+        </article>
+
+        <article id="otp" class="wts-card wts-stack">
           <h3 data-i18n="otp.title">OTP</h3>
           <p class="wts-muted wts-small" data-i18n="otp.description">Digite ou cole um código de 6 dígitos.</p>
           <wts-otp id="demo-otp" length="6" name="code"></wts-otp>
         </article>
 
-        <article class="wts-card wts-stack">
+        <article id="calendar" class="wts-card wts-stack">
           <h3 data-i18n="calendar.title">Calendário</h3>
-          <wts-calendar id="demo-calendar" value="2026-12-24" min="2026-12-01" max="2026-12-31" clearable></wts-calendar>
+          <wts-calendar id="demo-calendar" value="2026-12-24" min="2026-12-01" max="2026-12-31" marked="2026-12-02,2026-12-10,2026-12-24" clearable></wts-calendar>
           <p class="wts-muted wts-small"><span data-i18n="calendar.selected">Selecionado</span>: <strong id="calendar-value">2026-12-24</strong></p>
         </article>
 
-        <article class="wts-card wts-stack">
+        <article id="dropzone" class="wts-card wts-stack">
           <h3 data-i18n="dropzone.title">Upload</h3>
           <wts-dropzone id="demo-dropzone" multiple name="attachments"></wts-dropzone>
         </article>
 
-        <article class="wts-card wts-stack">
+        <article id="sortable" class="wts-card wts-stack">
           <h3 data-i18n="sortable.title">Lista ordenável</h3>
           <p class="wts-muted wts-small" data-i18n="sortable.description">Arraste pela alça ou use ↑ / ↓ com o foco na alça.</p>
           <wts-sortable id="demo-sortable">
@@ -161,7 +258,7 @@
           </wts-sortable>
         </article>
 
-        <article class="wts-card wts-stack">
+        <article id="chart" class="wts-card wts-stack">
           <h3 data-i18n="chart.title">Gráfico animado</h3>
           <svg id="demo-chart" class="wts-chart" viewBox="0 0 520 210" role="img" aria-label="Exemplo de gráfico de barras com linha de RPE" data-i18n-aria-label="chart.aria">
             <line class="wts-chart-grid" x1="30" y1="30" x2="500" y2="30"/>
@@ -178,12 +275,12 @@
             <rect class="wts-chart-bar" x="420" y="76" width="34" height="74" rx="6"/>
             <path class="wts-chart-line" d="M87 68 C120 54 135 92 157 82 S195 110 227 96 S280 76 297 84 S330 62 367 58 S410 76 437 66"/>
             <path class="wts-chart-line-geo" d="M87 68 L157 82 L227 96 L297 84 L367 58 L437 66"/>
-            <circle class="wts-chart-dot" cx="87" cy="68" r="4"/>
-            <circle class="wts-chart-dot" cx="157" cy="82" r="4"/>
-            <circle class="wts-chart-dot" cx="227" cy="96" r="4"/>
-            <circle class="wts-chart-dot" cx="297" cy="84" r="4"/>
-            <circle class="wts-chart-dot" cx="367" cy="58" r="4"/>
-            <circle class="wts-chart-dot" cx="437" cy="66" r="4"/>
+            <polygon class="wts-chart-dot" points="87,64 91,68 87,72 83,68"/>
+            <polygon class="wts-chart-dot" points="157,78 161,82 157,86 153,82"/>
+            <polygon class="wts-chart-dot" points="227,92 231,96 227,100 223,96"/>
+            <polygon class="wts-chart-dot" points="297,80 301,84 297,88 293,84"/>
+            <polygon class="wts-chart-dot" points="367,54 371,58 367,62 363,58"/>
+            <polygon class="wts-chart-dot" points="437,62 441,66 437,70 433,66"/>
           </svg>
           <div class="wts-row">
             <button class="wts-btn wts-btn-sm" type="button" id="replay-chart" data-i18n="chart.replay">Reproduzir gráfico</button>
@@ -191,7 +288,7 @@
           </div>
         </article>
 
-        <article class="wts-card wts-stack">
+        <article id="table" class="wts-card wts-stack">
           <h3 data-i18n="table.title">Tabela ordenável</h3>
           <div class="wts-table-wrap">
             <table class="wts-table" id="demo-table">
@@ -211,7 +308,7 @@
           </div>
         </article>
 
-        <article class="wts-card wts-stack">
+        <article id="empty" class="wts-card wts-stack">
           <h3 data-i18n="empty.title">Estado vazio</h3>
           <div class="wts-empty">
             <span class="wts-badge wts-badge-teal" data-i18n="empty.badge">Vazio</span>
@@ -221,7 +318,7 @@
           </div>
         </article>
 
-        <article class="wts-card wts-stack">
+        <article id="usage" class="wts-card wts-stack">
           <h3 data-i18n="usage.title">Como usar</h3>
           <pre class="demo-code"><code>&lt;link rel="stylesheet" href="/vendor/wts-ui/wts-ui.css"&gt;
 &lt;script type="module" src="/vendor/wts-ui/register.js"&gt;&lt;/script&gt;
@@ -231,7 +328,7 @@
         </article>
       </div>
 
-      <div class="wts-card wts-stack">
+      <div id="carousel" class="wts-card wts-stack">
         <h3 data-i18n="carousel.title">Carrossel</h3>
         <wts-carousel id="demo-carousel">
           <article class="wts-card demo-slide">
@@ -278,7 +375,7 @@
       </div>
 
       <div class="demo-grid">
-        <article class="wts-card wts-stack">
+        <article id="inputStates" class="wts-card wts-stack">
           <h3 data-i18n="inputStates.title">Estados de input</h3>
           <label class="wts-float-field">
             <input class="wts-input" type="email" placeholder=" " autocomplete="email">
@@ -305,7 +402,7 @@
           </div>
         </article>
 
-        <article class="wts-card wts-stack">
+        <article id="btnVariants" class="wts-card wts-stack">
           <h3 data-i18n="btnVariants.title">Botões: formas e estados</h3>
           <div class="wts-row">
             <button class="wts-btn wts-btn-rounded" type="button" data-i18n="btnVariants.rounded">Arredondado</button>
@@ -332,7 +429,7 @@
           </div>
         </article>
 
-        <article class="wts-card wts-stack">
+        <article id="toggles" class="wts-card wts-stack">
           <h3 data-i18n="toggles.title">Toggles</h3>
           <label class="wts-switch"><input type="checkbox" checked><span class="wts-switch-track" aria-hidden="true"></span><span data-i18n="toggles.notifications">Notificações</span></label>
           <label class="wts-switch"><input type="checkbox"><span class="wts-switch-track" aria-hidden="true"></span><span data-i18n="toggles.offline">Modo offline</span></label>
@@ -340,7 +437,7 @@
           <label class="wts-switch wts-switch-geo"><input type="checkbox" checked><span class="wts-switch-track" aria-hidden="true"></span><span data-i18n="toggles.geometric">Switch geométrico</span></label>
         </article>
 
-        <article class="wts-card wts-stack">
+        <article id="progress" class="wts-card wts-stack">
           <h3 data-i18n="progress.title">Progresso</h3>
           <progress class="wts-progress" value="68" max="100" data-i18n-aria-label="progress.aria">68%</progress>
           <div class="wts-row">
@@ -351,7 +448,7 @@
           </div>
         </article>
 
-        <article class="wts-card wts-stack">
+        <article id="nav" class="wts-card wts-stack">
           <h3 data-i18n="nav.title">Navegação e abas</h3>
           <nav data-i18n-aria-label="nav.breadcrumbAria" aria-label="Breadcrumb">
             <ol class="wts-breadcrumb">
@@ -378,7 +475,7 @@
           <div class="wts-tab-panel" id="line-panel-three" hidden data-i18n="tabs.yearBody">Resumo anual em andamento.</div>
         </article>
 
-        <article class="wts-card wts-stack">
+        <article id="controls" class="wts-card wts-stack">
           <h3 data-i18n="controls.title">Sliders, cor e quantidade</h3>
           <label class="wts-field">
             <span class="wts-label" data-i18n="controls.volume">Volume</span>
@@ -397,7 +494,7 @@
           </div>
         </article>
 
-        <article class="wts-card wts-stack">
+        <article id="weather" class="wts-card wts-stack">
           <h3 data-i18n="weather.title">Clima</h3>
           <div class="wts-weather" role="group" aria-label="Clima em São Paulo" data-i18n-aria-label="weather.aria">
             <div class="wts-weather-main">
@@ -417,7 +514,7 @@
           </div>
         </article>
 
-        <article class="wts-card wts-stack demo-glass-stage">
+        <article id="glass" class="wts-card wts-stack demo-glass-stage">
           <h3 data-i18n="glass.title">Cards com efeito glass</h3>
           <div class="demo-glass-grid">
             <div class="wts-card wts-card-glass">
@@ -433,7 +530,7 @@
           </div>
         </article>
 
-        <article class="wts-card wts-stack">
+        <article id="code" class="wts-card wts-stack">
           <h3 data-i18n="code.title">Bloco de código</h3>
           <div class="wts-code">
             <div class="wts-code-head">
@@ -446,7 +543,7 @@ toast('Saved', { type: 'success' });</code></pre>
           </div>
         </article>
 
-        <article class="wts-card wts-stack">
+        <article id="lazy" class="wts-card wts-stack">
           <h3 data-i18n="lazy.title">Lazy loading</h3>
           <div id="demo-lazy-skeleton" hidden>
             <span class="wts-skeleton wts-skeleton-lg"></span>
@@ -460,7 +557,7 @@ toast('Saved', { type: 'success' });</code></pre>
           <button class="wts-btn wts-btn-sm" type="button" id="demo-lazy-btn" data-i18n="lazy.button">Simular carregamento</button>
         </article>
 
-        <article class="wts-card wts-stack">
+        <article id="infinite" class="wts-card wts-stack">
           <h3 data-i18n="infinite.title">Scroll infinito</h3>
           <p class="wts-muted wts-small" data-i18n="infinite.description">Role o quadro para carregar mais itens (simulado localmente).</p>
           <wts-infinite-scroll id="demo-infinite" root-margin="60">
@@ -470,7 +567,7 @@ toast('Saved', { type: 'success' });</code></pre>
           </wts-infinite-scroll>
         </article>
 
-        <article class="wts-card wts-stack">
+        <article id="geo" class="wts-card wts-stack">
           <h3 data-i18n="geo.title">Geométricos</h3>
           <p class="wts-muted wts-small" data-i18n="geo.description">Cantos chanfrados, fita em setas e campo em polígono.</p>
           <p class="wts-muted wts-small" data-i18n="geo.modeHint">Ative “Geométrico” no topo para aplicar cortes chanfrados a todos os componentes.</p>
@@ -491,7 +588,7 @@ toast('Saved', { type: 'success' });</code></pre>
           </label>
         </article>
 
-        <article class="wts-card wts-stack">
+        <article id="article" class="wts-card wts-stack">
           <h3 data-i18n="article.title">Artigo</h3>
           <div class="wts-article">
             <div class="wts-article-media">
@@ -529,7 +626,7 @@ toast('Saved', { type: 'success' });</code></pre>
           </div>
         </article>
 
-        <article class="wts-card wts-stack">
+        <article id="tooltips" class="wts-card wts-stack">
           <h3 data-i18n="tooltips.title">Tooltips em 4 direções</h3>
           <p class="wts-muted wts-small" data-i18n="tooltips.description">Posicionamento com flip/clamp nas bordas da tela.</p>
           <div class="wts-row">
@@ -540,7 +637,7 @@ toast('Saved', { type: 'success' });</code></pre>
           </div>
         </article>
 
-        <article class="wts-card wts-stack">
+        <article id="layout" class="wts-card wts-stack">
           <h3 data-i18n="layout.title">Containers, grid e painel</h3>
           <p class="wts-muted wts-small" data-i18n="layout.note">Grid responsivo com painéis.</p>
           <div class="wts-grid wts-grid-3">
@@ -550,7 +647,7 @@ toast('Saved', { type: 'success' });</code></pre>
           </div>
         </article>
 
-        <article class="wts-card wts-stack">
+        <article id="inputGroup" class="wts-card wts-stack">
           <h3 data-i18n="inputGroup.title">Input group e adornos</h3>
           <label class="wts-form-adorn">
             <span class="wts-form-adorn-prefix wts-icon" aria-hidden="true">
@@ -565,7 +662,7 @@ toast('Saved', { type: 'success' });</code></pre>
           </div>
         </article>
 
-        <article class="wts-card wts-stack">
+        <article id="accordion" class="wts-card wts-stack">
           <h3 data-i18n="accordion.title">Accordion e collapse</h3>
           <div class="wts-accordion">
             <details class="wts-accordion-item" name="demo-accordion" open>
@@ -582,7 +679,7 @@ toast('Saved', { type: 'success' });</code></pre>
           </wts-collapse>
         </article>
 
-        <article class="wts-card wts-stack">
+        <article id="avatar" class="wts-card wts-stack">
           <h3 data-i18n="avatar.title">Avatares e chips</h3>
           <div class="wts-row">
             <span class="wts-avatar wts-avatar-lg" aria-label="Gym Log">GL</span>
@@ -601,7 +698,7 @@ toast('Saved', { type: 'success' });</code></pre>
           </div>
         </article>
 
-        <article class="wts-card wts-stack">
+        <article id="btngroup" class="wts-card wts-stack">
           <h3 data-i18n="btngroup.title">Button group</h3>
           <div class="wts-btn-group" role="group" aria-label="Período" data-i18n-aria-label="btngroup.aria">
             <button class="wts-btn" type="button" aria-pressed="true" data-i18n="btngroup.day">Dia</button>
@@ -610,7 +707,7 @@ toast('Saved', { type: 'success' });</code></pre>
           </div>
         </article>
 
-        <article class="wts-card wts-stack">
+        <article id="popover" class="wts-card wts-stack">
           <h3 data-i18n="popover.title">Popover</h3>
           <p class="wts-muted wts-small" data-i18n="popover.desc">Painel interativo posicionado pelo viewport.</p>
           <div class="wts-row">
@@ -618,7 +715,7 @@ toast('Saved', { type: 'success' });</code></pre>
           </div>
         </article>
 
-        <article class="wts-card wts-stack">
+        <article id="scrollspy" class="wts-card wts-stack">
           <h3 data-i18n="scrollspy.title">Scrollspy</h3>
           <nav class="wts-scrollspy" aria-label="Seções da página" data-i18n-aria-label="scrollspy.aria">
             <a href="#overview" data-i18n="scrollspy.overview">Visão geral</a>
@@ -628,7 +725,7 @@ toast('Saved', { type: 'success' });</code></pre>
           </nav>
         </article>
 
-        <article class="wts-card wts-stack">
+        <article id="sidenav" class="wts-card wts-stack">
           <h3 data-i18n="sidenav.title">Side nav fixa</h3>
           <p class="wts-muted wts-small" data-i18n="sidenav.desc">Navegação lateral fixa que colapsa para apenas ícones.</p>
           <div class="demo-sidenav-frame">
@@ -665,7 +762,7 @@ toast('Saved', { type: 'success' });</code></pre>
           </div>
         </article>
 
-        <article class="wts-card wts-stack">
+        <article id="list" class="wts-card wts-stack">
           <h3 data-i18n="list.title">Lista</h3>
           <ul class="wts-list">
             <li>
@@ -692,12 +789,12 @@ toast('Saved', { type: 'success' });</code></pre>
           </ul>
         </article>
 
-        <article class="wts-card wts-stack">
+        <article id="pie" class="wts-card wts-stack">
           <h3 data-i18n="pie.title">Gráfico de pizza</h3>
           <wts-pie-chart id="demo-pie" label="Distribuição de treino por grupo muscular" data-i18n-label="pie.aria"></wts-pie-chart>
         </article>
 
-        <article class="wts-card wts-stack">
+        <article id="pickers" class="wts-card wts-stack">
           <h3 data-i18n="pickers.title">Date picker e hour picker</h3>
           <p class="wts-muted wts-small" data-i18n="pickers.desc">Campos com painel próprio e botão de limpar/resetar.</p>
           <wts-date-picker id="demo-date-picker" name="session-date" value="2026-12-24" min="2026-12-01" max="2026-12-31" label="Data do treino" data-i18n-label="pickers.date" placeholder="Escolha uma data" data-i18n-placeholder="pickers.datePlaceholder"></wts-date-picker>
@@ -715,11 +812,11 @@ toast('Saved', { type: 'success' });</code></pre>
         <button class="wts-btn wts-btn-sm" type="button" id="replay-page" data-i18n="motion.replayPage">Repetir entrada</button>
       </div>
       <div class="demo-grid">
-        <article class="wts-card wts-lift wts-enter wts-stack">
+        <article id="motion-c1" class="wts-card wts-lift wts-enter wts-stack">
           <h3 data-i18n="motion.c1.title">Transições curtas</h3>
           <p class="wts-muted wts-small" data-i18n="motion.c1.body">Página, cartões e hover usam apenas transform e opacity. Tudo respeita prefers-reduced-motion.</p>
         </article>
-        <article class="wts-card wts-press wts-stack">
+        <article id="motion-c2" class="wts-card wts-press wts-stack">
           <h3 data-i18n="motion.c2.title">Pressão tátil</h3>
           <p class="wts-muted wts-small" data-i18n="motion.c2.body">Botões e itens do dock respondem ao toque com escala discreta e foco visível.</p>
           <div class="wts-row">
@@ -728,7 +825,7 @@ toast('Saved', { type: 'success' });</code></pre>
             <button class="wts-btn" type="button" id="demo-toast-stack" data-i18n="motion.toastStack">Empilhar 3 toasts</button>
           </div>
         </article>
-        <article class="wts-card wts-stack">
+        <article id="typography" class="wts-card wts-stack">
           <h3 data-i18n="typography.title">Tipografia e tokens</h3>
           <span class="wts-eyebrow">Eyebrow</span>
           <p class="demo-type-xl" data-i18n="typography.sample">Aa — título e números</p>
@@ -736,7 +833,7 @@ toast('Saved', { type: 'success' });</code></pre>
           <p class="demo-ligatures" aria-label="Exemplo de ligaduras"><code>a =&gt; b !== c &lt;= d -&gt; e</code></p>
           <p class="wts-tabular" data-i18n="typography.numbers">1.234,56 kg · 57 min · RPE 8</p>
         </article>
-        <article class="wts-card">
+        <article id="colors" class="wts-card">
           <h3 data-i18n="colors.title">Tokens de cor</h3>
           <div class="demo-swatches">
             <span class="demo-swatch demo-swatch-bg" title="bg"></span>

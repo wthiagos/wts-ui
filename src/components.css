@@ -74,7 +74,7 @@
 }
 
 .wts-btn:hover {
-  border-color: var(--wts-ink);
+  border-color: var(--wts-accent);
 }
 
 .wts-btn:active {
@@ -112,6 +112,24 @@
   min-height: 34px;
   padding: 6px 12px;
   font-size: 0.82rem;
+}
+
+.wts-btn-xs {
+  min-height: 30px;
+  padding: 5px 10px;
+  font-size: 0.75rem;
+  font-family: var(--wts-font-mono);
+}
+
+.wts-btn-link {
+  border-color: transparent;
+  background: transparent;
+  color: var(--wts-teal);
+}
+
+.wts-btn-link:hover {
+  border-color: var(--wts-line);
+  color: var(--wts-teal);
 }
 
 .wts-btn-icon {
@@ -466,6 +484,7 @@ wts-select {
 
 .wts-check-animated .wts-check-input[type="radio"] + .wts-check-box {
   border-radius: 50%;
+  transition: none;
 }
 
 .wts-check-animated .wts-check-input[type="radio"] + .wts-check-box::after {
@@ -476,6 +495,8 @@ wts-select {
   clip-path: none;
   background: var(--wts-accent-ink);
   transform: scale(0);
+  visibility: hidden;
+  transition: none;
 }
 
 .wts-check-animated .wts-check-input:indeterminate + .wts-check-box {
@@ -495,6 +516,7 @@ wts-select {
 .wts-check-animated .wts-check-input[type="radio"]:checked + .wts-check-box::after {
   transform: scale(1);
   opacity: 1;
+  visibility: visible;
 }
 
 .wts-check-animated .wts-check-input:active + .wts-check-box {
@@ -724,6 +746,76 @@ wts-autocomplete .wts-float-field {
   font-size: 0.84rem;
 }
 
+/* ---------- Stats ---------- */
+.wts-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: var(--wts-space-3);
+}
+
+.wts-stat {
+  background: var(--wts-surface);
+  border: 1px solid var(--wts-line);
+  border-radius: var(--wts-radius-lg);
+  padding: 14px 16px;
+  box-shadow: var(--wts-shadow-md);
+}
+
+.wts-stat-value {
+  font-family: var(--wts-font-display);
+  font-size: 1.9rem;
+  font-weight: 700;
+  line-height: 1.05;
+  font-variant-numeric: var(--wts-tabular);
+  overflow-wrap: anywhere;
+}
+
+.wts-stat-label {
+  font-family: var(--wts-font-mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--wts-muted);
+  margin-top: 5px;
+}
+
+.wts-stat.is-lead .wts-stat-value {
+  color: var(--wts-accent);
+  font-size: clamp(2rem, 3.4vw, 2.45rem);
+}
+
+.wts-stats-ledger {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(120px, 100%), 1fr));
+  gap: 1px;
+  background: var(--wts-line-soft);
+  border: 1px solid var(--wts-line);
+  border-radius: var(--wts-radius-lg);
+  overflow: hidden;
+  box-shadow: var(--wts-shadow-md);
+}
+
+.wts-stats-ledger .wts-stat {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  min-width: 0;
+}
+
+.wts-stats-ledger .wts-stat-label {
+  margin-top: 0;
+}
+
+.wts-stats-ledger .wts-stat-value {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.wts-stats-ledger .wts-stat.is-lead .wts-stat-value {
+  font-size: 1.8rem;
+}
+
 .wts-badge {
   display: inline-flex;
   align-items: center;
@@ -894,8 +986,9 @@ wts-autocomplete .wts-float-field {
   align-items: center;
   gap: var(--wts-space-3);
   padding: 11px 12px 11px 14px;
+  --wts-toast-border: var(--wts-line);
   border-radius: var(--wts-radius-md);
-  border: 1px solid var(--wts-line);
+  border: 1px solid var(--wts-toast-border);
   background: var(--wts-glass-bg-strong);
   color: var(--wts-ink);
   box-shadow: var(--wts-shadow-glass);
@@ -964,6 +1057,7 @@ wts-autocomplete .wts-float-field {
 }
 
 .wts-toast-close {
+  position: relative;
   flex: none;
   display: inline-flex;
   align-items: center;
@@ -975,8 +1069,29 @@ wts-autocomplete .wts-float-field {
   border-radius: 50%;
   background: transparent;
   color: var(--wts-muted);
-  font-size: 0.98rem;
-  line-height: 1;
+  font-size: 0;
+  line-height: 0;
+}
+
+.wts-toast-close::before,
+.wts-toast-close::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 10px;
+  height: 1.5px;
+  border-radius: 2px;
+  background: currentColor;
+  pointer-events: none;
+}
+
+.wts-toast-close::before {
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+
+.wts-toast-close::after {
+  transform: translate(-50%, -50%) rotate(-45deg);
 }
 
 .wts-toast-close:hover {
@@ -985,15 +1100,15 @@ wts-autocomplete .wts-float-field {
 }
 
 .wts-toast[data-type="success"] {
-  border-color: color-mix(in srgb, var(--wts-green) 45%, var(--wts-line));
+  --wts-toast-border: color-mix(in srgb, var(--wts-green) 45%, var(--wts-line));
 }
 
 .wts-toast[data-type="danger"] {
-  border-color: color-mix(in srgb, var(--wts-danger) 55%, var(--wts-line));
+  --wts-toast-border: color-mix(in srgb, var(--wts-danger) 55%, var(--wts-line));
 }
 
 .wts-toast[data-type="info"] {
-  border-color: color-mix(in srgb, var(--wts-teal) 45%, var(--wts-line));
+  --wts-toast-border: color-mix(in srgb, var(--wts-teal) 45%, var(--wts-line));
 }
 
 /* ---------- Dialog (native dialog) ---------- */
@@ -1047,6 +1162,73 @@ dialog.wts-dialog::backdrop {
   gap: var(--wts-space-2);
   padding: var(--wts-space-3) var(--wts-space-5) var(--wts-space-5);
   flex-wrap: wrap;
+}
+
+/* ---------- Lightbox ---------- */
+dialog.wts-lightbox {
+  width: min(960px, calc(100vw - 24px));
+  max-height: min(92vh, 880px);
+}
+
+.wts-lightbox .wts-lightbox-inner {
+  max-height: min(92vh, 880px);
+}
+
+.wts-lightbox-title {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.wts-lightbox-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--wts-space-4);
+  align-items: start;
+  padding-bottom: var(--wts-space-5);
+}
+
+.wts-lightbox-body.has-side {
+  grid-template-columns: minmax(0, 1fr) 190px;
+}
+
+.wts-lightbox-media {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--wts-space-2);
+  min-width: 0;
+}
+
+.wts-lightbox-media img {
+  width: 100%;
+  max-height: 70vh;
+  object-fit: contain;
+  border: 1px solid var(--wts-line-soft);
+  background: var(--wts-bg);
+}
+
+.wts-lightbox-caption {
+  font-size: var(--wts-text-sm);
+  color: var(--wts-muted);
+}
+
+.wts-lightbox-side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wts-space-2);
+  align-items: center;
+  min-width: 0;
+}
+
+@media (max-width: 640px) {
+  .wts-lightbox-body.has-side {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .wts-lightbox-side {
+    width: min(190px, 100%);
+    margin: 0 auto;
+  }
 }
 
 /* ---------- Glass topbar ---------- */
@@ -1843,7 +2025,16 @@ wts-carousel {
   min-width: 0;
 }
 
+.wts-carousel-stage {
+  display: flex;
+  align-items: center;
+  gap: var(--wts-space-2);
+  min-width: 0;
+}
+
 .wts-carousel-viewport {
+  flex: 1 1 auto;
+  min-width: 0;
   overflow-x: auto;
   overflow-y: hidden;
   scroll-snap-type: x mandatory;
@@ -1876,10 +2067,7 @@ wts-carousel {
 }
 
 .wts-carousel-btn {
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  z-index: 2;
+  flex: none;
   background: var(--wts-glass-bg-strong);
   border-color: var(--wts-glass-border);
   -webkit-backdrop-filter: blur(12px);
@@ -1887,15 +2075,7 @@ wts-carousel {
 }
 
 .wts-carousel-btn:active {
-  transform: translateY(-50%) scale(0.95);
-}
-
-.wts-carousel-btn[data-wts-dir="-1"] {
-  left: -10px;
-}
-
-.wts-carousel-btn[data-wts-dir="1"] {
-  right: -10px;
+  transform: scale(0.95);
 }
 
 .wts-carousel-btn[disabled] {
@@ -1950,6 +2130,7 @@ wts-sortable {
   display: flex;
   align-items: center;
   gap: var(--wts-space-2);
+  will-change: transform;
   min-height: 48px;
   padding: 8px 10px;
   border: 1px solid var(--wts-line);
@@ -2087,6 +2268,7 @@ wts-calendar {
 }
 
 .wts-calendar-day {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -2100,6 +2282,23 @@ wts-calendar {
   color: var(--wts-ink);
   font-size: 0.82rem;
   font-variant-numeric: var(--wts-tabular);
+}
+
+.wts-calendar-day.is-marked::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 4px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--wts-accent);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.wts-calendar-day.is-marked[aria-pressed="true"]::after {
+  background: var(--wts-accent-ink);
 }
 
 .wts-calendar-day:hover:not(:disabled) {
@@ -4118,6 +4317,10 @@ a.wts-article-title:hover {
   clip-path: var(--wts-poly-oct);
 }
 
+:root:not([data-wts-shape="rounded"]) :is(.wts-dropzone-icon, .wts-weather-icon) {
+  border: 1px solid var(--wts-shape-border);
+}
+
 :root:not([data-wts-shape="rounded"]) .wts-dock-item[aria-current="page"]::after,
 :root:not([data-wts-shape="rounded"]) .wts-dock-item.is-active::after {
   border-radius: 0;
@@ -4216,6 +4419,7 @@ a.wts-article-title:hover {
   .wts-article,
   .wts-glass-card,
   .wts-empty,
+  .wts-stat,
   .wts-calendar-box,
   .wts-dropzone,
   .wts-weather,
@@ -4237,6 +4441,7 @@ a.wts-article-title:hover {
   .wts-article,
   .wts-glass-card,
   .wts-empty,
+  .wts-stat,
   .wts-calendar-box,
   .wts-dropzone,
   .wts-weather
@@ -4249,6 +4454,7 @@ a.wts-article-title:hover {
   .wts-article,
   .wts-glass-card,
   .wts-empty,
+  .wts-stat,
   .wts-calendar-box,
   .wts-dropzone,
   .wts-weather,
@@ -4269,6 +4475,7 @@ a.wts-article-title:hover {
   .wts-article,
   .wts-glass-card,
   .wts-empty,
+  .wts-stat,
   .wts-calendar-box,
   .wts-dropzone,
   .wts-weather,
@@ -4288,6 +4495,48 @@ a.wts-article-title:hover {
   --wts-shape-fill: var(--wts-glass-bg-strong);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
+}
+
+:root:not([data-wts-shape="rounded"]) .wts-stats-ledger {
+  position: relative;
+  padding: 1px;
+  border-width: 0;
+  border-color: transparent;
+  border-radius: 0;
+  background: var(--wts-line-soft);
+  box-shadow: inset 0 0 0 1px var(--wts-shape-border);
+  clip-path: polygon(calc(12px + 2px) -2px, calc(100% + 2px) -2px, calc(100% + 2px) calc(100% - 12px - 2px), calc(100% - 12px - 2px) calc(100% + 2px), -2px calc(100% + 2px), -2px calc(12px + 2px));
+}
+
+:root:not([data-wts-shape="rounded"]) .wts-stats-ledger::before,
+:root:not([data-wts-shape="rounded"]) .wts-stats-ledger::after {
+  content: "";
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(135deg, transparent calc(50% - 1px), var(--wts-shape-border) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px));
+}
+
+:root:not([data-wts-shape="rounded"]) .wts-stats-ledger::before {
+  top: 0;
+  left: 0;
+}
+
+:root:not([data-wts-shape="rounded"]) .wts-stats-ledger::after {
+  right: 0;
+  bottom: 0;
+}
+
+:root:not([data-wts-shape="rounded"]) .wts-stats-ledger .wts-stat {
+  background: var(--wts-surface);
+  filter: none;
+}
+
+:root:not([data-wts-shape="rounded"]) .wts-stats-ledger .wts-stat::before,
+:root:not([data-wts-shape="rounded"]) .wts-stats-ledger .wts-stat::after {
+  display: none;
 }
 
 :root:not([data-wts-shape="rounded"]) .wts-weather {
@@ -4797,6 +5046,16 @@ button.wts-chip[aria-pressed="true"],
   border-color: var(--wts-accent);
 }
 
+.wts-accordion-content {
+  overflow: hidden;
+}
+
+.wts-accordion-item.is-closing > .wts-accordion-trigger::after {
+  margin-top: -4px;
+  transform: rotate(45deg);
+  border-color: var(--wts-muted);
+}
+
 .wts-accordion-panel {
   padding: 0 14px 14px;
   color: var(--wts-muted);
@@ -4850,6 +5109,10 @@ wts-collapse.is-open .wts-collapse-chevron {
   margin-top: 2px;
   transform: rotate(225deg);
   border-color: var(--wts-accent);
+}
+
+.wts-collapse-clip {
+  overflow: hidden;
 }
 
 .wts-collapse-panel {
@@ -5117,7 +5380,7 @@ wts-collapse.is-open .wts-collapse-chevron {
 }
 
 .wts-sidenav-item:hover,
-.wts-sidenav-item[aria-current="page"] {
+.wts-sidenav-item[aria-current] {
   background: var(--wts-accent-soft);
   color: var(--wts-accent);
 }
@@ -5444,6 +5707,11 @@ button.wts-list-item {
   clip-path: var(--wts-poly-oct);
 }
 
+:root:not([data-wts-shape="rounded"]) .wts-calendar-day.is-marked::after {
+  border-radius: 0;
+  clip-path: var(--wts-poly-diamond);
+}
+
 :root:not([data-wts-shape="rounded"]) :is(.wts-calendar-option, .wts-calendar-load) {
   border-radius: 0;
   clip-path: polygon(calc(5px + 2px) -2px, calc(100% + 2px) -2px, calc(100% + 2px) calc(100% - 5px - 2px), calc(100% - 5px - 2px) calc(100% + 2px), -2px calc(100% + 2px), -2px calc(5px + 2px));
@@ -5479,8 +5747,10 @@ button.wts-list-item {
   stroke-linecap: butt;
 }
 
+/* Prefer polygon points for chart dots; circle elements do not reliably
+   honor CSS basic-shape clipping on SVG geometry across renderers. */
 :root:not([data-wts-shape="rounded"]) .wts-chart-dot {
-  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+  clip-path: none;
 }
 
 /* ---------- Motion for the new interactive elements ---------- */
@@ -5978,6 +6248,7 @@ button.wts-list-item {
   background-repeat: no-repeat;
   background-size: 6px 6px, 6px 6px;
   background-position: top left, bottom right;
+  background-origin: border-box;
 }
 
 :root:not([data-wts-shape="rounded"]) .wts-picker-clear {
@@ -5993,6 +6264,7 @@ button.wts-list-item {
   background-repeat: no-repeat;
   background-size: 5px 5px, 5px 5px;
   background-position: top left, bottom right;
+  background-origin: border-box;
 }
 
 /* Popover panels for pickers use the same polygon outline + shadow as cards. */
@@ -6064,6 +6336,40 @@ button.wts-list-item {
   background-repeat: no-repeat;
   background-size: var(--wts-geo-cut, 6px) var(--wts-geo-cut, 6px);
   background-position: top left, bottom right;
+  background-origin: border-box;
+}
+
+:root:not([data-wts-shape="rounded"]) .wts-toast {
+  --wts-shape-border: var(--wts-toast-border);
+}
+
+:root:not([data-wts-shape="rounded"]) .wts-table-wrap {
+  position: relative;
+  padding: 1px;
+  border-width: 0;
+  background-image: none;
+  box-shadow: inset 0 0 0 1px var(--wts-line);
+}
+
+:root:not([data-wts-shape="rounded"]) .wts-table-wrap::before,
+:root:not([data-wts-shape="rounded"]) .wts-table-wrap::after {
+  content: "";
+  position: absolute;
+  width: var(--wts-geo-cut, 12px);
+  height: var(--wts-geo-cut, 12px);
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(135deg, transparent calc(50% - 1px), var(--wts-shape-border) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px));
+}
+
+:root:not([data-wts-shape="rounded"]) .wts-table-wrap::before {
+  top: 0;
+  left: 0;
+}
+
+:root:not([data-wts-shape="rounded"]) .wts-table-wrap::after {
+  right: 0;
+  bottom: 0;
 }
 
 :root:not([data-wts-shape="rounded"]) .wts-tabs-line .wts-tab {
@@ -6088,6 +6394,7 @@ button.wts-list-item {
   background-repeat: no-repeat;
   background-size: 30% 30%;
   background-position: top left, top right, bottom right, bottom left;
+  background-origin: border-box;
 }
 
 :root:not([data-wts-shape="rounded"]) .wts-fab-action::before {
@@ -6099,6 +6406,7 @@ button.wts-list-item {
   background-repeat: no-repeat;
   background-size: 30% 30%;
   background-position: top left, top right, bottom right, bottom left;
+  background-origin: border-box;
 }
 
 :root:not([data-wts-shape="rounded"]) wts-infinite-scroll {
@@ -6110,4 +6418,5 @@ button.wts-list-item {
   background-repeat: no-repeat;
   background-size: 8px 8px, 8px 8px;
   background-position: top left, bottom right;
+  background-origin: border-box;
 }

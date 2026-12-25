@@ -14,6 +14,72 @@
   gap: clamp(40px, 6vw, 64px);
 }
 
+.demo-main [id] {
+  scroll-margin-top: 82px;
+}
+
+.demo-page-sidenav {
+  --wts-sidenav-width: 232px;
+  width: var(--wts-sidenav-width);
+  z-index: 60;
+}
+
+.demo-page-sidenav .wts-sidenav-head {
+  padding: 12px 10px;
+}
+
+.demo-page-sidenav .wts-sidenav-brand {
+  font-size: 0.86rem;
+  text-decoration: none;
+  color: var(--wts-ink);
+}
+
+.demo-page-sidenav .wts-sidenav-nav {
+  gap: 2px;
+  padding: 8px 10px 22px;
+}
+
+.demo-page-sidenav .wts-sidenav-group {
+  margin: 12px 8px 4px;
+  font-size: 0.58rem;
+}
+
+.demo-page-sidenav .wts-sidenav-group:first-child {
+  margin-top: 2px;
+}
+
+.demo-page-sidenav .wts-sidenav-item {
+  min-height: 30px;
+  padding: 5px 9px;
+  font-size: 0.76rem;
+  line-height: 1.25;
+}
+
+.demo-page-sidenav .wts-sidenav-item[aria-current] {
+  background: var(--wts-accent-soft);
+  color: var(--wts-accent);
+}
+
+@media (min-width: 1024px) {
+  .demo-page {
+    padding-left: var(--wts-sidenav-width, 232px);
+  }
+
+  .demo-page .wts-dock {
+    left: calc(50% + 116px);
+  }
+}
+
+.demo-page .wts-topbar {
+  justify-content: flex-end;
+}
+
+@media (max-width: 1023px) {
+  .demo-page-sidenav {
+    display: none;
+  }
+}
+
 .demo-hero {
   display: grid;
   grid-template-columns: minmax(0, 1.15fr) minmax(280px, 0.85fr);
@@ -191,10 +257,6 @@
 
   .wts-topbar-actions {
     gap: 4px;
-  }
-
-  .wts-topbar .wts-brand-text {
-    display: none;
   }
 
   .demo-themes {
@@ -380,7 +442,29 @@
 }
 
 :root:not([data-wts-shape="rounded"]) .demo-locale {
+  position: relative;
   clip-path: polygon(calc(8px + 2px) -2px, calc(100% + 2px) -2px, calc(100% + 2px) calc(100% - 8px - 2px), calc(100% - 8px - 2px) calc(100% + 2px), -2px calc(100% + 2px), -2px calc(8px + 2px));
+}
+
+:root:not([data-wts-shape="rounded"]) .demo-locale::before,
+:root:not([data-wts-shape="rounded"]) .demo-locale::after {
+  content: "";
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(135deg, transparent calc(50% - 1px), var(--wts-shape-border) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px));
+}
+
+:root:not([data-wts-shape="rounded"]) .demo-locale::before {
+  top: -1px;
+  left: -1px;
+}
+
+:root:not([data-wts-shape="rounded"]) .demo-locale::after {
+  right: -1px;
+  bottom: -1px;
 }
 
 :root:not([data-wts-shape="rounded"]) .demo-locale-btn {
@@ -400,9 +484,5 @@
 @media (max-width: 480px) {
   .demo-main {
     padding-top: 18px;
-  }
-
-  .wts-topbar .wts-brand-text .wts-muted {
-    display: none;
   }
 }

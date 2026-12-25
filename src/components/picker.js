@@ -114,6 +114,7 @@ export class WtsDatePicker extends HTMLElementBase {
       clearLabel: getStrings(this.getAttribute('locale') ?? undefined)['datePicker.clear'],
     });
     this._field = field;
+    if (this.getAttribute('name')) field.hidden.name = this.getAttribute('name');
     if (field.trigger) {
       field.trigger.disabled = this._isDisabled();
       field.clear.disabled = this._isDisabled();
@@ -399,6 +400,7 @@ export class WtsHourPicker extends HTMLElementBase {
       clearLabel: getStrings(this.getAttribute('locale') ?? undefined)['hourPicker.clear'],
     });
     this._field = field;
+    if (this.getAttribute('name')) field.hidden.name = this.getAttribute('name');
     field.trigger.addEventListener('click', () => {
       if (this._isDisabled()) return;
       if (this._open) this.close();

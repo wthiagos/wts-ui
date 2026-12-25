@@ -224,9 +224,106 @@ test('new layout, form, overlay and data components are wired', async () => {
   assert.ok(calendar.includes('_loadNextYears'));
   assert.ok(calendar.includes('data-wts-calendar-picker'));
   const pkg = JSON.parse(await readFile(path.join(ROOT, 'package.json'), 'utf8'));
-  for (const key of ['./collapse', './sidenav', './popover', './scrollspy', './pie-chart', './color-picker', './picker']) {
+  for (const key of ['./accordion', './collapse', './sidenav', './popover', './scrollspy', './pie-chart', './color-picker', './picker']) {
     assert.ok(key in pkg.exports, `package exports ${key}`);
   }
+});
+
+test('toast accents and accordion animations are wired', async () => {
+  const css = await readFile(path.join(ROOT, 'src', 'components.css'), 'utf8');
+  assert.match(css, /--wts-toast-border:/, 'toasts expose a per-type border token');
+  assert.match(css, /--wts-shape-border:\s*var\(--wts-toast-border\)/, 'toast corner accents follow the toast border color');
+  assert.match(css, /\.wts-toast-close::before,[\s\S]*?\.wts-toast-close::after/, 'toast close glyph is centered with pseudo bars');
+  assert.ok(css.includes('.wts-accordion-content'), 'accordion content wrapper clips the height animation');
+  assert.match(css, /\.wts-accordion-item\.is-closing/, 'accordion chevron closes immediately during exit animation');
+  assert.match(css, /\.wts-collapse-clip\s*\{[\s\S]*?overflow:\s*hidden/, 'collapse clip wrapper clips the height animation');
+  const accordion = await readFile(path.join(ROOT, 'src', 'components', 'accordion.js'), 'utf8');
+  assert.ok(accordion.includes('enhanceAccordions'));
+  assert.ok(accordion.includes('.animate('));
+  assert.ok(accordion.includes('prefers-reduced-motion'));
+  const collapse = await readFile(path.join(ROOT, 'src', 'components', 'collapse.js'), 'utf8');
+  assert.ok(collapse.includes('panel.animate('));
+  const pkg = JSON.parse(await readFile(path.join(ROOT, 'package.json'), 'utf8'));
+  assert.ok('./accordion' in pkg.exports);
+});
+
+test('lightbox, stat cards and marked calendar are wired', async () => {
+  const css = await readFile(path.join(ROOT, 'src', 'components.css'), 'utf8');
+  for (const marker of ['.wts-lightbox', '.wts-stats', '.wts-stat', '.wts-calendar-day.is-marked']) {
+    assert.ok(css.includes(marker), `components.css includes ${marker}`);
+  }
+  assert.match(
+    css,
+    /\.wts-stats-ledger\s*\{[\s\S]*?grid-template-columns:\s*repeat\(auto-fit, minmax\(min\(120px, 100%\), 1fr\)\)/,
+    'stat ledger wraps responsively inside narrow cards instead of clipping values'
+  );
+  assert.match(css, /\.wts-stats-ledger::before,\s*:root:not\(\[data-wts-shape="rounded"\]\) \.wts-stats-ledger::after/, 'stat ledger corner borders paint above its cells');
+  assert.match(css, /\.wts-table-wrap::before,\s*:root:not\(\[data-wts-shape="rounded"\]\) \.wts-table-wrap::after/, 'table wrap corner borders paint above its header cells');
+  const html = await readFile(path.join(ROOT, 'playground', 'index.html'), 'utf8');
+  for (const marker of ['data-wts-lightbox', 'wts-stats', 'marked="2026-12-02']) {
+    assert.ok(html.includes(marker), `playground includes ${marker}`);
+  }
+  const script = await readFile(path.join(ROOT, 'playground', 'playground.js'), 'utf8');
+  assert.ok(script.includes('lightbox.demoTitle'));
+  const lightbox = await readFile(path.join(ROOT, 'src', 'components', 'lightbox.js'), 'utf8');
+  assert.ok(lightbox.includes('openLightbox'));
+  assert.ok(lightbox.includes('data-wts-lightbox'));
+  assert.ok(lightbox.includes("body.classList.add('has-side')"), 'side panels toggle the horizontal lightbox layout');
+  await access(path.join(ROOT, 'playground', 'lightbox-sample.svg'));
+  const pkg = JSON.parse(await readFile(path.join(ROOT, 'package.json'), 'utf8'));
+  for (const key of ['./lightbox', './numeric-input']) {
+    assert.ok(key in pkg.exports, `package exports ${key}`);
+  }
+});
+
+test('carousel layout and hover borders are wired', async () => {
+  const css = await readFile(path.join(ROOT, 'src', 'components.css'), 'utf8');
+  assert.match(css, /\.wts-carousel-stage\s*\{[\s\S]*?display:\s*flex/, 'carousel content sits in a flex stage');
+  assert.match(css, /\.wts-carousel-viewport\s*\{[\s\S]*?flex:\s*1 1 auto/, 'viewport expands between carousel buttons');
+  assert.match(css, /\.wts-carousel-btn\[disabled\]\s*\{[\s\S]*?display:\s*none/, 'disabled carousel controls hide');
+  assert.doesNotMatch(css, /\.wts-carousel-btn\s*\{[^}]*position:\s*absolute/, 'carousel buttons no longer overlay slides');
+  assert.match(css, /\.wts-btn:hover\s*\{[\s\S]*?border-color:\s*var\(--wts-accent\)/, 'buttons use accent hover border instead of white');
+  const carousel = await readFile(path.join(ROOT, 'src', 'components', 'carousel.js'), 'utf8');
+  assert.ok(carousel.includes('wts-carousel-stage'));
+  assert.ok(carousel.includes('stage.append(prev, viewport, next)'));
+  assert.ok(carousel.includes('scrollLeft <= 4'));
+  const playgroundCss = await readFile(path.join(ROOT, 'playground', 'playground.css'), 'utf8');
+  assert.match(playgroundCss, /\.demo-locale::before,\s*[\s\S]*?\.demo-locale::after/, 'locale switch paints geometric corner borders');
+});
+
+test('geometric corner accents align to clipped edges', async () => {
+  const css = await readFile(path.join(ROOT, 'src', 'components.css'), 'utf8');
+  assert.match(css, /background-size:\s*var\(--wts-geo-cut, 6px\) var\(--wts-geo-cut, 6px\);[\s\S]*?background-origin:\s*border-box;/, 'cut-corner controls align corner accents to the border box');
+  assert.match(css, /background-size:\s*30% 30%;[\s\S]*?background-origin:\s*border-box;/, 'octagon controls align all four corner accents to the border box');
+  assert.match(css, /\.wts-table-wrap\s*\{[\s\S]*?padding:\s*1px;[\s\S]*?border-width:\s*0;/, 'table wraps paint their border inside the scroll box');
+  assert.match(css, /\.wts-table-wrap::before\s*\{[\s\S]*?top:\s*0;[\s\S]*?left:\s*0;/, 'table corner accents do not overflow the scroll box');
+  assert.match(css, /\.wts-chart-dot\s*\{[\s\S]*?clip-path:\s*none;/, 'chart dots use polygon markup instead of CSS clipping');
+  const html = await readFile(path.join(ROOT, 'playground', 'index.html'), 'utf8');
+  assert.match(html, /<polygon class="wts-chart-dot"/, 'playground chart dots are polygons');
+  assert.doesNotMatch(html, /<circle class="wts-chart-dot"/, 'playground chart dots are not circles');
+});
+
+test('playground fixed sidenav groups every card anchor', async () => {
+  const html = await readFile(path.join(ROOT, 'playground', 'index.html'), 'utf8');
+  const navMatch = html.match(/<nav class="wts-sidenav demo-page-sidenav"[\s\S]*?<\/nav>/);
+  assert.ok(navMatch, 'playground has a fixed sidenav');
+  const nav = navMatch[0];
+  assert.ok(nav.includes('data-wts-scrollspy'), 'fixed sidenav uses the scrollspy attribute');
+  for (const marker of ['pagenav.start', 'pagenav.forms', 'pagenav.data', 'pagenav.navig', 'pagenav.content', 'pagenav.motion']) {
+    assert.ok(nav.includes(marker), `sidenav group ${marker} exists`);
+  }
+  const hrefs = [...nav.matchAll(/href="#([^"]+)"/g)].map((match) => match[1]);
+  assert.ok(hrefs.length >= 40, 'sidenav links every component card');
+  const missing = hrefs.filter((id) => !html.includes(`id="${id}"`));
+  assert.deepEqual(missing, [], 'every sidenav anchor target exists');
+  const css = await readFile(path.join(ROOT, 'playground', 'playground.css'), 'utf8');
+  assert.match(css, /\.demo-page\s*\{[\s\S]*?padding-left:\s*var\(--wts-sidenav-width/, 'desktop content clears the fixed sidenav');
+  const script = await readFile(path.join(ROOT, 'playground', 'playground.js'), 'utf8');
+  for (const locale of ["'pagenav.aria'", "'pagenav.forms'", "'pagenav.data'", "'pagenav.motion'"]) {
+    assert.ok(script.includes(locale), `playground i18n includes ${locale}`);
+  }
+  const scrollspy = await readFile(path.join(ROOT, 'src', 'components', 'scrollspy.js'), 'utf8');
+  assert.ok(scrollspy.includes('data-wts-scrollspy'), 'scrollspy supports non-list containers');
 });
 
 test('playground covers extras and form/loader states', async () => {
@@ -385,6 +482,17 @@ test('build script emits single-line minified CSS and a runnable single-line JS 
     assert.equal(/[\r\n]/.test(js), false, 'JS is single-line');
     assert.equal(/[\r\n]/.test(classic), false, 'Classic playground bundle is single-line');
     assert.equal(/\/\*/.test(css), false, 'CSS comments removed');
+    assert.equal(
+      css.includes(':root:not([data-wts-shape="rounded"]):is('),
+      false,
+      'minifier must preserve descendant combinator spaces before :is()'
+    );
+    assert.ok(
+      css.includes(':root:not([data-wts-shape="rounded"]) :is('),
+      'minified CSS keeps descendant geometric selectors'
+    );
+    assert.ok(css.includes('dialog.wts-lightbox'), 'minified CSS includes lightbox rules');
+    assert.ok(css.includes('.wts-calendar-day.is-marked'), 'minified CSS includes marked calendar day rules');
     assert.ok(css.includes('.wts-float-field'), 'CSS includes floating field');
     assert.ok(css.includes('.wts-autocomplete-panel'), 'CSS includes autocomplete');
     assert.ok(js.includes('wts-autocomplete'), 'JS bundle registers autocomplete');
@@ -392,7 +500,7 @@ test('build script emits single-line minified CSS and a runnable single-line JS 
     new vm.Script(classic, { filename: 'wts-ui.playground.js' });
 
     const mod = await import(`${pathToFileURL(path.join(dir, 'wts-ui.min.js')).href}?t=${Date.now()}`);
-    for (const name of ['toast', 'setWtsLocale', 'WtsAutocomplete', 'WtsCalendar', 'WtsCommandPalette', 'WtsOtpInput', 'enhanceDocks']) {
+    for (const name of ['toast', 'setWtsLocale', 'WtsAutocomplete', 'WtsCalendar', 'WtsCommandPalette', 'WtsOtpInput', 'enhanceDocks', 'openLightbox', 'sanitizeNumericInput', 'parseMarkedDates']) {
       assert.ok(name in mod, `bundle exports ${name}`);
     }
     assert.equal(mod.WTS_LOCALES.includes('pt-BR'), true);
