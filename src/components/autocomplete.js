@@ -9,6 +9,7 @@
  *         wts-autocomplete-open, wts-autocomplete-close, plus native change.
  */
 import { getStrings, translate, watchWtsLocale } from '../i18n.js';
+import { attachPanelTapGuard } from './tap-guard.js';
 
 const HTMLElementBase = globalThis.HTMLElement ?? class {};
 let autocompleteCounter = 0;
@@ -72,7 +73,6 @@ export class WtsAutocomplete extends HTMLElementBase {
     this._selected = null;
     this._blurTimer = null;
     this._pickedTimer = null;
-    this._pointerPicked = false;
     this._optionEls = [];
     this._uid = `wts-autocomplete-${++autocompleteCounter}`;
   }
@@ -122,8 +122,14 @@ export class WtsAutocomplete extends HTMLElementBase {
     input.addEventListener('focus', () => this._onFocus());
     input.addEventListener('blur', () => this._onBlur());
     input.addEventListener('keydown', (event) => this._onKeydown(event));
-    panel.addEventListener('pointerdown', (event) => this._onPanelPointerDown(event));
-    panel.addEventListener('click', (event) => this._onPanelClick(event));
+    this._detachTapGuard = attachPanelTapGuard(panel, {
+      optionSelector: '.wts-autocomplete-option',
+      onTap: (option) => {
+        if (!this._open) return;
+        const index = Number(option.dataset.index);
+        if (Number.isInteger(index)) this._select(this._filtered[index]);
+      },
+    });
 
     this._applyLocale();
     this._syncDisabled();
@@ -135,6 +141,8 @@ export class WtsAutocomplete extends HTMLElementBase {
 
   disconnectedCallback() {
     this._unwatchLocale?.();
+    this._detachTapGuard?.();
+    this._detachTapGuard = null;
     if (this._blurTimer) clearTimeout(this._blurTimer);
     if (this._pickedTimer) clearTimeout(this._pickedTimer);
   }
@@ -369,6 +377,7 @@ export class WtsAutocomplete extends HTMLElementBase {
     this.classList.add('is-open');
     this._input.setAttribute('aria-expanded', 'true');
     if (!wasOpen) {
+      this._detachTapGuard?.reset();
       this.dispatchEvent(new CustomEvent('wts-autocomplete-open', { bubbles: true }));
     }
   }
@@ -385,35 +394,6 @@ export class WtsAutocomplete extends HTMLElementBase {
     if (wasOpen) {
       this.dispatchEvent(new CustomEvent('wts-autocomplete-close', { bubbles: true }));
     }
-  }
-
-  _onPanelPointerDown(event) {
-    const option = event.target instanceof Element
-      ? event.target.closest('.wts-autocomplete-option')
-      : null;
-    if (!option) return;
-    event.preventDefault();
-    const index = Number(option.dataset.index);
-    if (!Number.isInteger(index)) return;
-    this._pointerPicked = true;
-    this._select(this._filtered[index]);
-    setTimeout(() => {
-      this._pointerPicked = false;
-    }, 0);
-  }
-
-  _onPanelClick(event) {
-    if (this._pointerPicked) {
-      this._pointerPicked = false;
-      return;
-    }
-    if (!this._open) return;
-    const option = event.target instanceof Element
-      ? event.target.closest('.wts-autocomplete-option')
-      : null;
-    if (!option) return;
-    const index = Number(option.dataset.index);
-    if (Number.isInteger(index)) this._select(this._filtered[index]);
   }
 
   _select(item) {
