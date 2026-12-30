@@ -8,6 +8,7 @@
  * Events: change (bubbles), wts-select ({ value, label, item })
  */
 import { getStrings, watchWtsLocale } from '../i18n.js';
+import { attachPanelTapGuard } from './tap-guard.js';
 
 const HTMLElementBase = globalThis.HTMLElement ?? class {};
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -58,8 +59,6 @@ export class WtsSelect extends HTMLElementBase {
     this._selected = null;
     this._active = -1;
     this._open = false;
-    this._pointerPress = null;
-    this._suppressOptionClick = false;
     this._uid = `wts-select-${++selectCounter}`;
     this._onDocumentPointer = this._onDocumentPointer.bind(this);
   }
@@ -141,51 +140,13 @@ export class WtsSelect extends HTMLElementBase {
         if (this._open && !this.contains(document.activeElement)) this._close();
       }, 120);
     });
-    panel.addEventListener('pointerdown', (event) => {
-      const option = event.target instanceof Element ? event.target.closest('.wts-select-option') : null;
-      if (!option) {
-        this._pointerPress = null;
-        return;
-      }
-      this._suppressOptionClick = false;
-      this._pointerPress = { x: event.clientX, y: event.clientY };
-    });
-    panel.addEventListener('pointermove', (event) => {
-      if (!this._pointerPress) return;
-      const dx = event.clientX - this._pointerPress.x;
-      const dy = event.clientY - this._pointerPress.y;
-      if (Math.hypot(dx, dy) > 8) {
-        this._pointerPress = null;
-        this._suppressOptionClick = true;
-      }
-    });
-    panel.addEventListener('pointerup', () => {
-      this._pointerPress = null;
-    });
-    panel.addEventListener('pointercancel', () => {
-      if (!this._pointerPress) return;
-      this._pointerPress = null;
-      this._suppressOptionClick = true;
-    });
-    panel.addEventListener(
-      'scroll',
-      () => {
-        if (!this._pointerPress) return;
-        this._pointerPress = null;
-        this._suppressOptionClick = true;
+    this._detachTapGuard = attachPanelTapGuard(panel, {
+      optionSelector: '.wts-select-option',
+      onTap: (option) => {
+        if (!this._open) return;
+        const index = Number(option.dataset.index);
+        if (Number.isInteger(index)) this._select(index);
       },
-      true
-    );
-    panel.addEventListener('click', (event) => {
-      if (!this._open) return;
-      if (this._suppressOptionClick) {
-        this._suppressOptionClick = false;
-        return;
-      }
-      const option = event.target instanceof Element ? event.target.closest('.wts-select-option') : null;
-      if (!option) return;
-      const index = Number(option.dataset.index);
-      if (Number.isInteger(index)) this._select(index);
     });
 
     this._applyLocale();
@@ -197,6 +158,8 @@ export class WtsSelect extends HTMLElementBase {
 
   disconnectedCallback() {
     this._unwatchLocale?.();
+    this._detachTapGuard?.();
+    this._detachTapGuard = null;
     document.removeEventListener('pointerdown', this._onDocumentPointer);
   }
 
@@ -256,8 +219,7 @@ export class WtsSelect extends HTMLElementBase {
     if (this._open || this._disabled()) return;
     if (this._items.length === 0) return;
     this._open = true;
-    this._pointerPress = null;
-    this._suppressOptionClick = false;
+    this._detachTapGuard?.reset();
     this._panel.hidden = false;
     this.classList.add('is-open');
     this._trigger.setAttribute('aria-expanded', 'true');
