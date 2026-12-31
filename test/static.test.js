@@ -449,6 +449,19 @@ test('serve script sends strict security headers and the playground uses a stric
   assert.doesNotMatch(html, /unsafe-inline/);
 });
 
+test('source avoids HTML sinks blocked by Trusted Types', async () => {
+  const files = (await walk(path.join(ROOT, 'src'))).filter((file) => file.endsWith('.js'));
+  for (const file of files) {
+    const source = await readFile(file, 'utf8');
+    const relative = path.relative(ROOT, file);
+    assert.doesNotMatch(
+      source,
+      /\b(?:innerHTML|outerHTML)\b|insertAdjacentHTML/,
+      `${relative} uses an HTML sink blocked by Trusted Types`
+    );
+  }
+});
+
 test('sync script copies the source tree into a target directory', async () => {
   const dir = await mkdtemp(path.join(tmpdir(), 'wts-ui-sync-'));
   try {

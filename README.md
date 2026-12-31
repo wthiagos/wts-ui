@@ -10,8 +10,9 @@ local-first projects (starting with [gym-obsidian](../gym-obsidian) and the
 - **Bundled Fira Code** (SIL OFL 1.1) with programming ligatures enabled,
   self-hosted as small WOFF2 subsets (no font CDN requests).
 - **pt-BR + en-US** built in for every component label and ARIA string.
-- **CSP-friendly**: no inline styles or inline event handlers, so it works with
-  `style-src 'self'` / `script-src 'self'`.
+- **CSP and Trusted Types friendly**: no inline styles, inline event handlers or
+  HTML sinks such as `innerHTML`, so it works with `style-src 'self'`,
+  `script-src 'self'` and `require-trusted-types-for 'script'`.
 - **Playground** in [`playground/`](./playground/index.html) showing every
   component with a PT / EN switch. Open it via `node scripts/serve.mjs`, or
   directly from the filesystem (`file://`) after `node scripts/build.mjs` —
