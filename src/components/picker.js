@@ -10,8 +10,24 @@ import { computeTooltipPosition } from './tooltip.js';
 import { parseIsoDate, toIsoDate } from './calendar.js';
 
 const HTMLElementBase = globalThis.HTMLElement ?? class {};
+const SVG_NS = 'http://www.w3.org/2000/svg';
 let datePickerCounter = 0;
 let hourPickerCounter = 0;
+
+function createPickerIcon(shapes) {
+  const svg = document.createElementNS(SVG_NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('fill', 'none');
+  svg.setAttribute('stroke', 'currentColor');
+  svg.setAttribute('stroke-width', '2');
+  svg.setAttribute('stroke-linecap', 'round');
+  for (const [tag, attrs] of shapes) {
+    const node = document.createElementNS(SVG_NS, tag);
+    for (const [name, value] of Object.entries(attrs)) node.setAttribute(name, value);
+    svg.append(node);
+  }
+  return svg;
+}
 
 export function normalizeHourValue(value) {
   if (value === null || value === undefined || value === '') return '';
@@ -128,7 +144,12 @@ export class WtsDatePicker extends HTMLElementBase {
       if (this._isDisabled()) return;
       this.reset();
     });
-    field.icon.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>';
+    field.icon.replaceChildren(
+      createPickerIcon([
+        ['rect', { x: '3', y: '5', width: '18', height: '16', rx: '2' }],
+        ['path', { d: 'M3 10h18M8 3v4M16 3v4' }],
+      ])
+    );
     this._applyLocale();
     this._syncDisplay();
     this._unwatchLocale = watchWtsLocale(this, () => this._applyLocale());
@@ -410,7 +431,12 @@ export class WtsHourPicker extends HTMLElementBase {
       if (this._isDisabled()) return;
       this.reset();
     });
-    field.icon.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+    field.icon.replaceChildren(
+      createPickerIcon([
+        ['circle', { cx: '12', cy: '12', r: '9' }],
+        ['path', { d: 'M12 7v5l3 2' }],
+      ])
+    );
     this._applyLocale();
     this._syncDisplay();
     this._unwatchLocale = watchWtsLocale(this, () => this._applyLocale());
