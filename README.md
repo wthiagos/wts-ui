@@ -90,6 +90,22 @@ Tests use Node built-ins only (`node:test`, `node:assert/strict`), check pure
 utilities, locale strings, static CSP rules, CSS balance, package exports, and
 the sync and build scripts (including importing the minified bundle).
 
+Browser smoke tests use `@playwright/test` as the only devDependency (the kit
+keeps zero runtime dependencies). They run headless by default against the
+playground built from `src/` and cover `wts-select` (dropdown, keyboard and
+touch scrolling), `wts-autocomplete` (filtering, strict mode) and the date/hour
+pickers:
+
+```sh
+npm install
+npx playwright install firefox   # Chromium runs on system Edge via channel msedge
+npm run test:e2e
+```
+
+Reports, traces and on-demand deterministic screenshots go to the ignored
+`playwright-report/` folder and are pruned after 7 days. Screenshots are never
+committed.
+
 ### Sync into a raw static project
 
 For projects that cannot or should not install npm packages (for example

@@ -19,12 +19,13 @@ async function walk(dir) {
   return files;
 }
 
-test('package.json exposes existing source files and has no dependencies', async () => {
+test('package.json exposes existing source files and has no runtime dependencies', async () => {
   const pkg = JSON.parse(await readFile(path.join(ROOT, 'package.json'), 'utf8'));
   assert.equal(pkg.private, true);
   assert.equal(pkg.type, 'module');
   assert.equal(pkg.dependencies, undefined);
-  assert.equal(pkg.devDependencies, undefined);
+  assert.deepEqual(Object.keys(pkg.devDependencies ?? {}), ['@playwright/test']);
+  assert.match(pkg.devDependencies['@playwright/test'], /^\d+\.\d+\.\d+$/);
   assert.ok(pkg.exports['.']);
   for (const [key, target] of Object.entries(pkg.exports)) {
     const file = path.resolve(ROOT, target);

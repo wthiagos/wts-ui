@@ -7,6 +7,9 @@ local-first web UI projects (starting with `gym-obsidian` and the
 ## Commands
 
 - Tests: `node --test`
+- Browser smoke tests: `npm run test:e2e` (Playwright, headless, Chromium via
+  system Edge `channel: "msedge"` and Firefox; devDependency only, reports in
+  ignored `playwright-report/`)
 - Build single-line bundles: `node scripts/build.mjs` (or `npm run build`)
 - Serve the static playground: `node scripts/serve.mjs` (opens `http://127.0.0.1:4321/playground/`)
 - Copy source + minified bundles into a raw static project: `node scripts/sync.mjs <target-dir>`
@@ -168,7 +171,8 @@ local-first web UI projects (starting with `gym-obsidian` and the
 - All upstream library conversions are original vanilla implementations. Do
   not copy upstream source or add their scripts/installers. MIT-licensed
   inspirations are listed in the README for attribution.
-- Never commit `.env`, credentials, `node_modules`, or generated artifacts.
+- Never commit `.env`, credentials, `node_modules`, or generated artifacts
+  (including `playwright-report/`, which is ignored and pruned after 7 days).
 - Never commit directly to `main` or `master`; work on a topic branch.
   Conventional Commits in English. Never push or open a PR without explicit
   approval.

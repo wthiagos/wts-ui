@@ -3,6 +3,7 @@ node_modules/
 dist/
 playground/standalone.js
 coverage/
+playwright-report/
 _site/
 *.tgz
 
