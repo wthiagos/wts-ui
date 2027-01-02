@@ -1,5 +1,5 @@
-import { readdir, rm, stat } from 'node:fs/promises';
-import path from 'node:path';
+const { readdir, rm, stat } = require('node:fs/promises');
+const path = require('node:path');
 
 const REPORT_DIR = path.resolve('playwright-report');
 const MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
@@ -27,6 +27,6 @@ async function removeOldEntries(dir, cutoff) {
 }
 
 /* Playwright artifacts stay at most seven days in playwright-report/. */
-export default async function globalSetup() {
+module.exports = async function globalSetup() {
   await removeOldEntries(REPORT_DIR, Date.now() - MAX_AGE_MS);
-}
+};

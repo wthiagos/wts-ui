@@ -9,7 +9,9 @@ local-first web UI projects (starting with `gym-obsidian` and the
 - Tests: `node --test`
 - Browser smoke tests: `npm run test:e2e` (Playwright, headless, Chromium via
   system Edge `channel: "msedge"` and Firefox; devDependency only, reports in
-  ignored `playwright-report/`)
+  ignored `playwright-report/`). The config and global setup are CommonJS
+  (`playwright.config.cjs`, `e2e/global-setup.cjs`) so Playwright loads them
+  with `require` instead of its ESM loader; keep them `.cjs`.
 - Build single-line bundles: `node scripts/build.mjs` (or `npm run build`)
 - Serve the static playground: `node scripts/serve.mjs` (opens `http://127.0.0.1:4321/playground/`)
 - Copy source + minified bundles into a raw static project: `node scripts/sync.mjs <target-dir>`
