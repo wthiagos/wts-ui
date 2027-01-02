@@ -1,6 +1,6 @@
-import { defineConfig } from '@playwright/test';
+const { defineConfig } = require('@playwright/test');
 
-export default defineConfig({
+module.exports = defineConfig({
   testDir: './e2e',
   outputDir: './playwright-report/test-results',
   fullyParallel: true,
@@ -10,7 +10,7 @@ export default defineConfig({
     ['list'],
     ['html', { outputFolder: 'playwright-report/html', open: 'never' }],
   ],
-  globalSetup: './e2e/global-setup.js',
+  globalSetup: './e2e/global-setup.cjs',
   use: {
     baseURL: 'http://127.0.0.1:4321',
     headless: true,

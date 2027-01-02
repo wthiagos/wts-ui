@@ -61,7 +61,7 @@
     "build": "node scripts/build.mjs",
     "prepare": "node scripts/build.mjs",
     "test": "node --test",
-    "test:e2e": "playwright test",
+    "test:e2e": "playwright test --config playwright.config.cjs",
     "serve": "node scripts/serve.mjs",
     "sync": "node scripts/sync.mjs"
   },
