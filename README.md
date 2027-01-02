@@ -520,9 +520,10 @@ import { setWtsLocale } from 'wts-ui/i18n';
 - **Dropzone** (`<wts-dropzone>`): click/drag-drop file picker, file list with
   formatted sizes, `wts-files` event, no upload/network behavior.
 - **Sortable list** (`<wts-sortable>`): pointer/touch drag handle plus
-  ArrowUp/Down/Home/End keyboard reordering, `wts-reorder` event. Reorders use
-  FLIP animations (WAAPI, `wts-sortable-flip`) so siblings glide into place
-  during drag and keyboard moves.
+  ArrowUp/Down/Home/End keyboard reordering, `wts-reorder` event. The dragged
+  item follows the pointer, while reorders use FLIP animations (WAAPI,
+  `wts-sortable-flip`) so only siblings glide into place during drag and
+  keyboard moves.
 - **Table** (`table.wts-table`): responsive scroll wrap, sticky header, numeric
   cells, and optional sortable headers via `button[data-wts-sort]`.
 - **Carousel** (`<wts-carousel>`): scroll-snap viewport, native touch swipe,

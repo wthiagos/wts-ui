@@ -124,20 +124,30 @@ export class WtsSortable extends HTMLElementBase {
     });
   }
 
+  _items() {
+    return [...this.children].filter((child) =>
+      child.classList.contains('wts-sortable-item')
+    );
+  }
+
   _order() {
-    return [...this.children]
-      .filter((item) => item.classList.contains('wts-sortable-item'))
-      .map((item, index) => item.dataset.id ?? String(index));
+    return this._items().map((item, index) => item.dataset.id ?? String(index));
   }
 
   _beginDrag(item, handle, event) {
+    const listTop = this.getBoundingClientRect().top;
     this._drag = {
       item,
       handle,
       pointerId: event.pointerId,
       before: this._order(),
+      grabOffset: event.clientY - (listTop + item.offsetTop),
     };
+    item.getAnimations?.()
+      .filter((animation) => animation.id === 'wts-sortable-flip')
+      .forEach((animation) => animation.cancel());
     item.classList.add('is-dragging');
+    this._positionDragged(event.clientY);
     try {
       handle.setPointerCapture(event.pointerId);
     } catch {
@@ -148,11 +158,23 @@ export class WtsSortable extends HTMLElementBase {
     document.addEventListener('pointercancel', this._onPointerEnd);
   }
 
-  _withFlip(mutator) {
-    const items = [...this.children].filter((child) =>
-      child.classList.contains('wts-sortable-item')
+  _positionDragged(clientY) {
+    const drag = this._drag;
+    if (!drag) return;
+    const listTop = this.getBoundingClientRect().top;
+    const layoutTop = drag.item.offsetTop;
+    const translate = clientY - listTop - drag.grabOffset - layoutTop;
+    drag.item.style.setProperty('--wts-sortable-drag-y', `${translate}px`);
+  }
+
+  _withFlip(mutator, draggedItem = null) {
+    const items = this._items();
+    const animatedItems = draggedItem
+      ? items.filter((item) => item !== draggedItem)
+      : items;
+    const before = new Map(
+      animatedItems.map((item) => [item, item.getBoundingClientRect().top])
     );
-    const before = new Map(items.map((item) => [item, item.getBoundingClientRect().top]));
     for (const item of items) {
       item.getAnimations?.()
         .filter((animation) => animation.id === 'wts-sortable-flip')
@@ -161,7 +183,7 @@ export class WtsSortable extends HTMLElementBase {
     mutator();
     if (reducedMotion()) return;
 
-    for (const item of items) {
+    for (const item of animatedItems) {
       const first = before.get(item);
       if (first === undefined || typeof item.animate !== 'function') continue;
       const last = item.getBoundingClientRect().top;
@@ -184,25 +206,26 @@ export class WtsSortable extends HTMLElementBase {
     event.preventDefault();
     const { item } = drag;
     const y = event.clientY - this.getBoundingClientRect().top;
-    const siblings = [...this.children].filter(
-      (child) => child !== item && child.classList.contains('wts-sortable-item')
-    );
+    const siblings = this._items().filter((child) => child !== item);
     let reference = null;
     for (const sibling of siblings) {
       const midpoint = sibling.offsetTop + sibling.offsetHeight / 2;
       if (y < midpoint) {
-        if (item.nextElementSibling !== sibling) reference = sibling;
+        reference = sibling;
         break;
       }
     }
     if (reference) {
-      this._withFlip(() => this.insertBefore(item, reference));
-    } else if (siblings.length > 0) {
+      if (item.nextElementSibling !== reference) {
+        this._withFlip(() => this.insertBefore(item, reference), item);
+      }
+    } else {
       const last = siblings[siblings.length - 1];
-      if (item.previousElementSibling !== last) {
-        this._withFlip(() => this.append(item));
+      if (last && item.previousElementSibling !== last) {
+        this._withFlip(() => this.append(item), item);
       }
     }
+    this._positionDragged(event.clientY);
   }
 
   _onPointerEnd(event) {
@@ -210,6 +233,7 @@ export class WtsSortable extends HTMLElementBase {
     if (!drag || event.pointerId !== drag.pointerId) return;
     this._drag = null;
     drag.item.classList.remove('is-dragging');
+    drag.item.style.removeProperty('--wts-sortable-drag-y');
     try {
       drag.handle.releasePointerCapture(event.pointerId);
     } catch {

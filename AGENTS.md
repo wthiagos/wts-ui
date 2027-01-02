@@ -57,7 +57,10 @@ local-first web UI projects (starting with `gym-obsidian` and the
   select/autocomplete panels use `gap: 4px` and distinguish selected
   (accent-soft/accent text) from hover/keyboard active (neutral surface).
 - Sortable FLIP uses `offsetTop` (not transformed rects) so pointer drag never
-  shakes siblings. The dock notch is 27×22px with the dot inside at `top:-8px`
+  shakes siblings. Destination is chosen only from the pointer and sibling
+  midpoints; `_withFlip` excludes the dragged item, which follows the pointer
+  through `--wts-sortable-drag-y` (`translate`) so FLIP never fights it. The dock
+  notch is 27×22px with the dot inside at `top:-8px`
   and a purple accent lip traced inside the cutout via the dock's radial
   background; never add an inset top highlight to `.wts-dock` itself (it would
   draw a straight rule across the notch). `dock.js` marks the dock with

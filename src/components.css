@@ -2143,10 +2143,13 @@ wts-sortable {
 }
 
 .wts-sortable-item.is-dragging {
+  position: relative;
+  z-index: 1;
   border-color: var(--wts-accent);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--wts-accent) 18%, transparent);
   opacity: 0.92;
   scale: 1.012;
+  translate: 0 var(--wts-sortable-drag-y, 0px);
 }
 
 .wts-sortable-handle {
