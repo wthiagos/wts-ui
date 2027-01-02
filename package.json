@@ -61,7 +61,11 @@
     "build": "node scripts/build.mjs",
     "prepare": "node scripts/build.mjs",
     "test": "node --test",
+    "test:e2e": "playwright test",
     "serve": "node scripts/serve.mjs",
     "sync": "node scripts/sync.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1"
   }
 }
